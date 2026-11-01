@@ -1,26 +1,86 @@
 extends CharacterBody2D
-## Tymczasowy gracz (etap 1): ruch WSAD i kolizje. Pełny ruch (bieg, kucanie, bezwładność) w etapie 2.
+## Gracz: WSAD (ruch względem świata, z bezwładnością), Shift = bieg, Ctrl = kucanie,
+## natychmiastowe celowanie myszą, kursor-celownik i zielona linia od lufy do kursora.
+## Skala: 1 px = 1 cm.
 
-const SPEED := 200.0
 const RADIUS := 9.0
+const WALK_SPEED := 140.0
+const RUN_SPEED := 260.0
+const CROUCH_SPEED := 70.0
+const ACCEL := 1000.0  # przyspieszenie px/s^2 (delikatna bezwładność)
+const DECEL := 1300.0  # hamowanie px/s^2
+const MUZZLE_DIST := 17.0
+
+## Promień słyszalności ruchu (px) do ustalenia; kucanie = bezgłośnie.
+const NOISE_WALK := 40.0
+const NOISE_RUN := 400.0
+const NOISE_CROUCH := 0.0
+
+const BODY_COLOR := Color(0.2, 0.45, 0.9)
+const BODY_COLOR_CROUCH := Color(0.09, 0.2, 0.42)
+
+var crouching := false
+var running := false
+var aim_angle := 0.0
+## Mnożnik widoczności dla przeciwników (kucanie = 50% mniej).
+var visibility := 1.0
+var noise_radius := 0.0
 
 
 func _ready() -> void:
 	var cam := Camera2D.new()
 	cam.name = "Camera"
 	add_child(cam)
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
+
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _physics_process(delta: float) -> void:
 	var dir := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
-	velocity = dir.normalized() * SPEED
+	crouching = Input.is_physical_key_pressed(KEY_CTRL)
+	running = Input.is_physical_key_pressed(KEY_SHIFT) and not crouching
+	var speed := CROUCH_SPEED if crouching else (RUN_SPEED if running else WALK_SPEED)
+	var target := dir.normalized() * speed
+	var rate := ACCEL if dir != Vector2.ZERO else DECEL
+	velocity = velocity.move_toward(target, rate * delta)
+
 	# Własne kolizje koło-kafelek (gładkie ślizganie, bez zacinania na szwach fizyki).
-	position = (get_parent() as Node2D).call("resolve_circle", position + velocity * delta, RADIUS)
+	var new_pos: Vector2 = (get_parent() as Node2D).call("resolve_circle", position + velocity * delta, RADIUS)
+	# Po zderzeniu zostaje tylko składowa ruchu, która faktycznie się wykonała.
+	velocity = (new_pos - position) / delta if delta > 0.0 else velocity
+	position = new_pos
+
+	visibility = 0.5 if crouching else 1.0
+	var moving := velocity.length() > 10.0
+	noise_radius = 0.0
+	if moving:
+		noise_radius = NOISE_CROUCH if crouching else (NOISE_RUN if running else NOISE_WALK)
+
+
+func _process(_delta: float) -> void:
+	aim_angle = (get_global_mouse_position() - global_position).angle()
 	queue_redraw()
 
 
+func muzzle_position() -> Vector2:
+	return global_position + Vector2.from_angle(aim_angle) * MUZZLE_DIST
+
+
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, RADIUS, Color(0.2, 0.45, 0.9))
-	draw_line(Vector2.ZERO, get_local_mouse_position().normalized() * RADIUS * 1.8, Color.WHITE, 2.0)
+	var aim := Vector2.from_angle(aim_angle)
+	var mouse := get_local_mouse_position()
+	# zielona linia lufa -> kursor
+	draw_line(aim * MUZZLE_DIST, mouse, Color(0.2, 1.0, 0.2, 0.8), 1.5)
+	# postać i broń
+	draw_circle(Vector2.ZERO, RADIUS, BODY_COLOR_CROUCH if crouching else BODY_COLOR)
+	draw_line(aim * RADIUS * 0.6, aim * MUZZLE_DIST, Color(0.85, 0.85, 0.85), 3.0)
+	# kursor-celownik
+	var ch := Color(0.3, 1.0, 0.3)
+	draw_arc(mouse, 8.0, 0.0, TAU, 24, ch, 1.5)
+	for d in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		draw_line(mouse + d * 4.0, mouse + d * 12.0, ch, 1.5)

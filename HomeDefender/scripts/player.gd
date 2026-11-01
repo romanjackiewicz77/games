@@ -6,23 +6,18 @@ const RADIUS := 9.0
 
 
 func _ready() -> void:
-	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
-	var shape := CollisionShape2D.new()
-	var circle := CircleShape2D.new()
-	circle.radius = RADIUS
-	shape.shape = circle
-	add_child(shape)
 	var cam := Camera2D.new()
 	cam.name = "Camera"
 	add_child(cam)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var dir := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	velocity = dir.normalized() * SPEED
-	move_and_slide()
+	# Własne kolizje koło-kafelek (gładkie ślizganie, bez zacinania na szwach fizyki).
+	position = (get_parent() as Node2D).call("resolve_circle", position + velocity * delta, RADIUS)
 	queue_redraw()
 
 

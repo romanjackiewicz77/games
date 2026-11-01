@@ -57,25 +57,78 @@ func is_blocked(c: int, r: int) -> bool:
 	return grid[r][c] == "#" or grid[r][c] == "F"
 
 
+## Wypycha koło (pos, radius) z zablokowanych kafelków; zwraca poprawioną pozycję.
+func resolve_circle(pos: Vector2, radius: float) -> Vector2:
+	for _i in 4:
+		var moved := false
+		var c0 := int(floor((pos.x - radius) / TILE))
+		var c1 := int(floor((pos.x + radius) / TILE))
+		var r0 := int(floor((pos.y - radius) / TILE))
+		var r1 := int(floor((pos.y + radius) / TILE))
+		for r in range(r0, r1 + 1):
+			for c in range(c0, c1 + 1):
+				if not is_blocked(c, r):
+					continue
+				var rect := Rect2(c * TILE, r * TILE, TILE, TILE)
+				var closest := Vector2(
+					clampf(pos.x, rect.position.x, rect.end.x), clampf(pos.y, rect.position.y, rect.end.y))
+				var d := pos - closest
+				var dist := d.length()
+				if dist >= radius:
+					continue
+				if dist > 0.0001:
+					pos += d / dist * (radius - dist)
+				else:
+					# środek koła w kafelku: wypchnij najkrótszą drogą
+					var to_edges := [pos.x - rect.position.x, rect.end.x - pos.x, pos.y - rect.position.y, rect.end.y - pos.y]
+					var dirs := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
+					var best := 0
+					for k in 4:
+						if to_edges[k] < to_edges[best]:
+							best = k
+					pos += dirs[best] * (to_edges[best] + radius)
+				moved = true
+		if not moved:
+			break
+	return pos
+
+
 func _build_collision() -> void:
 	var body := StaticBody2D.new()
 	body.name = "Walls"
 	add_child(body)
+	# Łączenie kafelków w jak największe prostokąty usuwa szwy, na których zacina się ruch.
+	var used: Array[PackedByteArray] = []
 	for r in rows:
-		var c := 0
-		while c < cols:
-			if not is_blocked(c, r):
-				c += 1
+		var line := PackedByteArray()
+		line.resize(cols)
+		used.append(line)
+	for r in rows:
+		for c in cols:
+			if used[r][c] == 1 or not is_blocked(c, r):
 				continue
-			var start := c
-			while c < cols and is_blocked(c, r):
-				c += 1
+			var w := 1
+			while c + w < cols and used[r][c + w] == 0 and is_blocked(c + w, r):
+				w += 1
+			var h := 1
+			while r + h < rows and _run_free(used, c, r + h, w):
+				h += 1
+			for rr in range(r, r + h):
+				for cc in range(c, c + w):
+					used[rr][cc] = 1
 			var shape := CollisionShape2D.new()
 			var rect := RectangleShape2D.new()
-			rect.size = Vector2(c - start, 1) * TILE
+			rect.size = Vector2(w, h) * TILE
 			shape.shape = rect
-			shape.position = Vector2(start + (c - start) * 0.5, r + 0.5) * TILE
+			shape.position = Vector2(c + w * 0.5, r + h * 0.5) * TILE
 			body.add_child(shape)
+
+
+func _run_free(used: Array[PackedByteArray], c: int, r: int, w: int) -> bool:
+	for cc in range(c, c + w):
+		if used[r][cc] == 1 or not is_blocked(cc, r):
+			return false
+	return true
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

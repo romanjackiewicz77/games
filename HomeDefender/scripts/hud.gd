@@ -41,7 +41,7 @@ func _process(_delta: float) -> void:
 		_center.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))
 	elif level.countdown > 0.0:
 		_center.text = "Fala %d zaliczona!\nNastępna za %d s" % [level.wave, ceili(level.countdown)]
-		_center.remove_theme_color_override("font_color")
+		_center.add_theme_color_override("font_color", Color(0.0, 0.5, 0.1))
 	elif level.event_time > 0.0:
 		_center.text = level.event_text
 		_center.remove_theme_color_override("font_color")

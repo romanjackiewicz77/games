@@ -13,7 +13,6 @@ const ICON_TIME := 7.0
 const SHOT_HEARING_RANGE := 1000.0
 const BULLET_SPEED := 1100.0
 const SLOW_BULLET_SPEED := 350.0
-const SPREAD := deg_to_rad(8.0)
 const MUZZLE := 30.0
 
 const BulletScript := preload("res://scripts/bullet.gd")
@@ -21,9 +20,9 @@ const BloodScript := preload("res://scripts/blood.gd")
 
 # unik, zapominanie strzału, strzał w zwolnionym tempie, nagroda pd
 const KINDS := [
-	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "xp": 10},
-	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "xp": 20},
-	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "xp": 40},
+	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "spread": 25.0, "xp": 10},
+	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "spread": 10.0, "xp": 20},
+	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "spread": 3.0, "xp": 40},
 ]
 
 enum State { SEARCH, ALERT, ATTACK }
@@ -205,7 +204,7 @@ func _try_shoot(delta: float) -> void:
 		return
 	var b := Node2D.new()
 	b.set_script(BulletScript)
-	b.direction = Vector2.from_angle(facing + randf_range(-SPREAD, SPREAD))
+	b.direction = Vector2.from_angle(facing + deg_to_rad(randf_range(-k["spread"], k["spread"])))
 	b.position = position + b.direction * MUZZLE
 	b.from_player = false
 	b.color = Color(1.0, 0.6, 0.1)

@@ -89,6 +89,15 @@ func _try_dodge(pos: Vector2, dir: Vector2) -> void:
 	_dodge_time = 0.22
 
 
+## Wołanie od kolegi z grupy: idź w stronę gracza (bez ikony „!").
+func call_alert(pos: Vector2) -> void:
+	if state != State.SEARCH:
+		return
+	_last_known = pos
+	state = State.ALERT
+	_goto(pos)
+
+
 func _hear(pos: Vector2) -> void:
 	if _sees or state == State.ATTACK:
 		return
@@ -118,12 +127,16 @@ func _physics_process(delta: float) -> void:
 		State.ATTACK:
 			if _sees:
 				aim_target = (player.position - position).angle()
-				if position.distance_to(player.position) > 250.0:
+				var slot: Vector2 = get_parent().director.slot_pos(self)
+				var near := position.distance_to(player.position) < 220.0
+				if not near and position.distance_to(slot) > 40.0:
 					move_speed = 110.0
 					_repath_timer -= delta
 					if _repath_timer <= 0.0:
 						_repath_timer = 0.5
-						_goto(player.position)
+						_goto(slot)
+						if _path.is_empty():
+							_goto(player.position)
 				_try_shoot(delta)
 			else:
 				move_speed = 150.0
@@ -189,6 +202,7 @@ func _update_state(delta: float) -> void:
 		if _see_timer >= NOTICE_TIME and state != State.ATTACK:
 			state = State.ATTACK
 			_repath_timer = 0.0
+			get_parent().director.alert_group(self)
 	else:
 		_see_timer = 0.0
 		if state == State.ATTACK:
@@ -225,7 +239,7 @@ func _hear_player(delta: float) -> void:
 
 func _try_shoot(delta: float) -> void:
 	_shoot_cd -= delta
-	if _shoot_cd > 0.0 or _see_timer < NOTICE_TIME:
+	if _shoot_cd > 0.0 or _see_timer < NOTICE_TIME or not get_parent().director.may_shoot(self):
 		return
 	var aim := (player.position - position).angle()
 	if absf(angle_difference(facing, aim)) > 0.25:

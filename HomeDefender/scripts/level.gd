@@ -6,6 +6,8 @@ const PlayerScript := preload("res://scripts/player.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const EnemyScript := preload("res://scripts/enemy.gd")
 const START_ENEMIES := 4
+const DirectorScript := preload("res://scripts/director.gd")
+var director: Node
 var _astar: AStarGrid2D
 const TILE := 12.0
 
@@ -31,6 +33,9 @@ func _ready() -> void:
 	player = PlayerScript.new()
 	player.position = player_start
 	add_child(player)
+	director = DirectorScript.new()
+	director.player = player
+	add_child(director)
 	_build_nav()
 	player.shot_fired.connect(_on_player_shot)
 	_spawn_enemies(START_ENEMIES)

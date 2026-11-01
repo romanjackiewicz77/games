@@ -366,7 +366,7 @@ func _entry_zones() -> Array:
 
 
 func _spawn_enemies(count: int, wave := 1) -> void:
-	director.wave = wave
+	director.boosted = false
 	var zones := _entry_zones()
 	if wave == 1:
 		zones = [zones.pick_random()]

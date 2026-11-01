@@ -30,11 +30,12 @@ const FLANK_STILL := 8.0       # tyle sekund bezruchu gracza uruchamia okrążan
 const MAX_SHOOTERS := 3
 const BODY_SEE := 350.0
 var _heat := {}
-var wave := 1
+var boosted := false
 
-## Każda kolejna fala: +40% (liniowo) do zasięgu wezwania, czasu utraty celu, dokładności i limitu strzelców.
+## Po pierwszym wykrytym strzale: +40% do zasięgu wezwania, czasu utraty celu, dokładności i limitu strzelców
+## (jednorazowo, do zabicia wszystkich przeciwników fali).
 func boost() -> float:
-	return 1.0 + 0.4 * (wave - 1)
+	return 1.4 if boosted else 1.0
 var _still_pos := Vector2.ZERO
 var _still_time := 0.0
 var _flank_cd := 0.0

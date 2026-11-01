@@ -168,4 +168,4 @@ Reakcja na strzał/hałas: przeciwnik idzie w tamtą stronę, ale zatrzymuje si�
 
 - **Strzał z dystansu**: przeciwnik, który widzi gracza, stoi w miejscu i strzela z maksymalnej odległości (nie podchodzi).
 
-- **Skalowanie fal**: każda kolejna fala daje +40% (liniowo: x1,0 / 1,4 / 1,8 / 2,2…) do: zasięgu wezwania grupy (600 px), czasu utraty celu (4,5 s), dokładności (mniejszy rozrzut) i limitu strzelców w salwie (3). Fala 1 bez zmian.
+- **Wzmocnienie po strzale**: po pierwszym wykrytym strzale gracza przeciwnicy dostają jednorazowo +40% do: zasięgu wezwania grupy (600 px), czasu utraty celu (4,5 s), dokładności (mniejszy rozrzut) i limitu strzelców w salwie (3). Trwa do zabicia wszystkich przeciwników fali; nowa fala zaczyna bez wzmocnienia.

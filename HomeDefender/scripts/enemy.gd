@@ -99,6 +99,7 @@ func react_shot(pos: Vector2, dir: Vector2, silenced: bool) -> void:
 		return
 	var d := position.distance_to(pos)
 	if d < SHOT_HEARING_RANGE and randf() < 0.3 + 0.7 * (1.0 - d / SHOT_HEARING_RANGE):
+		get_parent().director.boosted = true
 		_hear(pos)
 
 

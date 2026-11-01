@@ -165,3 +165,5 @@ Reakcja na strzał/hałas: przeciwnik idzie w tamtą stronę, ale zatrzymuje si�
 - **Ciała**: zabity przeciwnik zostawia „ślad" na 60 s; kto go zobaczy (≤350 px, w polu widzenia) krzyczy „Man down!", a grupa w zasięgu 600 px idzie na miejsce.
 - **Adaptacja**: dyrektor liczy czas gracza w pomieszczeniach; zwiadowcy/lider częściej wybierają pokoje, w których gracz spędza dużo czasu (bonus do 60 s).
 - **Fair play**: Amator ma min. 0,6 s do pierwszego strzału; rozrzut rośnie z dystansem (od 500 px do ×2 przy 1000 px).
+
+- **Strzał z dystansu**: przeciwnik, który widzi gracza, stoi w miejscu i strzela z maksymalnej odległości (nie podchodzi).

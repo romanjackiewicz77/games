@@ -190,16 +190,7 @@ func _physics_process(delta: float) -> void:
 				aim_target = res.y
 			elif _sees:
 				aim_target = (player.position - position).angle()
-				var slot: Vector2 = get_parent().director.slot_pos(self)
-				var near := position.distance_to(player.position) < 220.0
-				if not near and position.distance_to(slot) > 40.0:
-					move_speed = 150.0
-					_repath_timer -= delta
-					if _repath_timer <= 0.0:
-						_repath_timer = 0.5
-						_goto(slot)
-						if _path.is_empty():
-							_goto(player.position)
+				# widzi gracza: strzela z miejsca, z maksymalnej odległości, bez podchodzenia
 				_try_shoot(delta)
 			else:
 				move_speed = 250.0

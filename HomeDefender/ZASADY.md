@@ -148,3 +148,6 @@ Mapa może mieć kilka wejść (znak E). Fala 1 pojawia się tylko w jednym wej�
 Na mapie: niebieskie pola (P) = możliwe miejsca startu gracza (losowane), czerwone pola (E) = wejścia przeciwników. Lewe wejście jest otwarte przez ścianę do wnętrza.
 
 Patrol: co 8–16 s szukający gwałtownie obraca się tyłem do kierunku marszu i patrzy tam przez 4 s (w ataku/alercie nie). HUD pokazuje liczbę przeciwników pozostałych do zabicia.
+
+## Pamięć pomieszczeń i wysoka czujność
+Mapa jest dzielona automatycznie na pomieszczenia (ok. 10). Grupa pamięta, kiedy w którym ktoś był; lider i oddelegowany idą do najdawniej nieodwiedzonych. Pierwsze oddelegowanie po 10 s. Strzałka oddelegowania: ciemna zieleń, przezroczystość 50%. Po wejściu do nowego pomieszczenia (nikt tam nie był 90 s) jeden Średniak/Zawodowiec (nie zwiadowca) wchodzi na 20 s w tryb dużej czujności: pole widzenia ×2, staje w punkcie z najlepszą widocznością i rozgląda się dookoła. Jednocześnie tylko jeden; alert/atak przerywa.

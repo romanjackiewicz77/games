@@ -19,7 +19,12 @@ const SAYINGS := [
 	"Check over there. Alone.", "You, search that area!", "Go. We'll hold here.",
 	"Sweep that side. Quietly.", "Take a look. Stay sharp.", "Move out, find him!",
 	"Clear that zone. Report back.", "Eyes open. Go!"]
-const FIRST_DELEGATE := 20.0  # tyle trwa wstępne zabezpieczanie obszaru przez grupę
+const FIRST_DELEGATE := 10.0  # tyle trwa wstępne zabezpieczanie obszaru przez grupę
+const VIGIL_NEW_AFTER := 90.0  # pomieszczenie uznane za „nowe", jeśli nikt w nim nie był tyle sekund
+
+var visited := {}
+var _clock := 0.0
+var _rooms_ready := false
 
 var leader: Node2D
 var _delegate_timer := FIRST_DELEGATE
@@ -34,10 +39,13 @@ var _attackers: Array = []
 
 
 func _manage_group(delta: float) -> void:
+	_clock += delta
 	var all := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion())
 	if all.is_empty():
 		leader = null
 		return
+	var lvl: Node = all[0].get_parent()
+	_track_rooms(all, lvl)
 	var best = all[0]
 	for e in all:
 		if e.kind > best.kind or (e.kind == best.kind and e.get_instance_id() < best.get_instance_id()):
@@ -59,20 +67,65 @@ func _manage_group(delta: float) -> void:
 	var cands := all.filter(func(e): return e.role == e.Role.FOLLOWER and e.state == e.State.SEARCH)
 	if not scouts.is_empty() or cands.is_empty():
 		return
-	var lvl := leader.get_parent()
-	for _i in 20:
-		var t: Vector2 = leader.position + Vector2.from_angle(randf() * TAU) * randf_range(400.0, 1000.0)
-		if lvl.find_path(leader.position, t).size() > 2:
-			var s = cands.pick_random()
-			s.role = s.Role.SCOUT
-			s.scout_target = t
-			s._scout_time = 25.0
-			s._goto(t)
-			leader._arrow_target = t
-			leader._arrow_time = ARROW_TIME
-			leader._say_text = SAYINGS.pick_random()
-			_delegate_timer = randf_range(20.0, 30.0)
-			return
+	var busy := _busy_rooms(lvl)
+	var t := search_target(leader.position, busy)
+	if t != Vector2.ZERO:
+		var s = cands.pick_random()
+		s.role = s.Role.SCOUT
+		s.scout_target = t
+		s._scout_time = 25.0
+		s._goto(t)
+		leader._arrow_target = t
+		leader._arrow_time = ARROW_TIME
+		leader._say_text = SAYINGS.pick_random()
+		_delegate_timer = randf_range(20.0, 30.0)
+
+
+## Pamięć pomieszczeń: kiedy ostatnio ktoś w nich był. Wejście do nowego pomieszczenia
+## uruchamia wysoką czujność jednego „dobrego" przeciwnika.
+func _track_rooms(all: Array, lvl: Node) -> void:
+	var vigilant := all.any(func(e): return e._vigil_time > 0.0)
+	for e in all:
+		if e.state != e.State.SEARCH:
+			continue
+		var r: int = lvl.room_of(e.position)
+		if r < 0:
+			continue
+		if _rooms_ready and not vigilant and _attackers.is_empty() and e.kind >= 1 \
+				and e.role != e.Role.SCOUT and _clock - visited.get(r, -1e9) > VIGIL_NEW_AFTER:
+			e.start_vigil(lvl.best_view_spot(r, e.SIGHT_RANGE))
+			vigilant = true
+		visited[r] = _clock
+	_rooms_ready = true
+
+
+func _busy_rooms(lvl: Node) -> Array:
+	var busy := [lvl.room_of(leader.position)]
+	if not leader._path.is_empty():
+		busy.append(lvl.room_of(leader._path[leader._path.size() - 1]))
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.role == e.Role.SCOUT:
+			busy.append(lvl.room_of(e.scout_target))
+	return busy
+
+
+## Cel przeszukania: najdawniej odwiedzone pomieszczenie (z lekką preferencją bliskich).
+func search_target(from: Vector2, skip: Array = []) -> Vector2:
+	var lvl := leader.get_parent() if leader != null else null
+	if lvl == null:
+		return Vector2.ZERO
+	var best := -1
+	var best_score := INF
+	for r in lvl.room_centers.size():
+		if r in skip:
+			continue
+		var score: float = visited.get(r, -1e6) + from.distance_to(lvl.room_centers[r]) / 100.0
+		if score < best_score:
+			best_score = score
+			best = r
+	if best < 0:
+		return Vector2.ZERO
+	return lvl.room_centers[best]
 
 
 func _process(delta: float) -> void:

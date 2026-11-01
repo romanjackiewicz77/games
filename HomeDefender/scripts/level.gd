@@ -29,6 +29,7 @@ var _plan: Texture2D
 
 func _ready() -> void:
 	_load_map()
+	_build_rooms()
 	player_start = player_spots.pick_random()
 	_plan = load(plan_path) as Texture2D
 	_build_collision()
@@ -66,6 +67,117 @@ func _load_map() -> void:
 					player_spots.append(center)
 				"E":
 					enemy_spawns.append(center)
+
+
+## Pomieszczenia: rdzenie = kafelki oddalone od ścian o >= 4 kafelki (wąskie drzwi rozdzielają rdzenie),
+## reszta przypisana do najbliższego rdzenia.
+var ROOM_ERODE := 6
+var room_id := PackedInt32Array()
+var room_centers: Array[Vector2] = []
+var room_tiles: Array = []
+
+
+func _is_open(c: int, r: int) -> bool:
+	return not (c < 0 or r < 0 or c >= cols or r >= rows or grid[r][c] == "#")
+
+
+func _build_rooms() -> void:
+	var core := PackedByteArray()
+	core.resize(rows * cols)
+	for r in rows:
+		for c in cols:
+			if not _is_open(c, r):
+				continue
+			var ok := true
+			for dy in range(-ROOM_ERODE, ROOM_ERODE + 1):
+				for dx in range(-ROOM_ERODE, ROOM_ERODE + 1):
+					if dx * dx + dy * dy < ROOM_ERODE * ROOM_ERODE and not _is_open(c + dx, r + dy):
+						ok = false
+						break
+				if not ok:
+					break
+			core[r * cols + c] = 1 if ok else 0
+	room_id.resize(rows * cols)
+	room_id.fill(-1)
+	var queue: Array[Vector2i] = []
+	var count := 0
+	for start in rows * cols:
+		if core[start] == 0 or room_id[start] != -1:
+			continue
+		var comp: Array[Vector2i] = []
+		var stack: Array[Vector2i] = [Vector2i(start % cols, start / cols)]
+		room_id[start] = count
+		while not stack.is_empty():
+			var t: Vector2i = stack.pop_back()
+			comp.append(t)
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n: Vector2i = t + d
+				if _is_open(n.x, n.y) and core[n.y * cols + n.x] == 1 and room_id[n.y * cols + n.x] == -1:
+					room_id[n.y * cols + n.x] = count
+					stack.append(n)
+		if comp.size() < 6:
+			for t in comp:
+				room_id[t.y * cols + t.x] = -2
+			continue
+		queue.append_array(comp)
+		count += 1
+	for i in rows * cols:
+		if room_id[i] == -2:
+			room_id[i] = -1
+	var head := 0
+	while head < queue.size():
+		var t := queue[head]
+		head += 1
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = t + d
+			if _is_open(n.x, n.y) and room_id[n.y * cols + n.x] == -1:
+				room_id[n.y * cols + n.x] = room_id[t.y * cols + t.x]
+				queue.append(n)
+	room_tiles.clear()
+	for i in count:
+		room_tiles.append([])
+	for r in rows:
+		for c in cols:
+			var id := room_id[r * cols + c]
+			if id >= 0 and grid[r][c] != "F":
+				room_tiles[id].append((Vector2(c, r) + Vector2(0.5, 0.5)) * TILE)
+	room_centers.clear()
+	for id in count:
+		var sum := Vector2.ZERO
+		for p in room_tiles[id]:
+			sum += p
+		var mid: Vector2 = sum / maxf(room_tiles[id].size(), 1)
+		var best: Vector2 = mid
+		var best_d := INF
+		for p in room_tiles[id]:
+			if p.distance_to(mid) < best_d:
+				best_d = p.distance_to(mid)
+				best = p
+		room_centers.append(best)
+
+
+func room_of(pos: Vector2) -> int:
+	var c := int(pos.x / TILE)
+	var r := int(pos.y / TILE)
+	if c < 0 or r < 0 or c >= cols or r >= rows:
+		return -1
+	return room_id[r * cols + c]
+
+
+## Punkt w pomieszczeniu, z którego widać największy obszar.
+func best_view_spot(room: int, max_range: float) -> Vector2:
+	var tiles: Array = room_tiles[room]
+	var best: Vector2 = room_centers[room]
+	var best_score := -1.0
+	for _i in 40:
+		var p: Vector2 = tiles.pick_random()
+		var score := 0.0
+		for k in 16:
+			score += ray_dist(p, Vector2.from_angle(TAU * k / 16.0), max_range)
+		if score > best_score:
+			best_score = score
+			best = p
+	return best
 
 
 func is_blocked(c: int, r: int) -> bool:

@@ -36,6 +36,8 @@ var _scout_time := 0.0
 var _arrow_target := Vector2.ZERO
 var _arrow_time := 0.0
 var _say_text := ""
+var _vigil_time := 0.0
+const VIGIL_TIME := 20.0
 var _pause := 0.0
 var _t := 0.0
 var _back_time := 0.0
@@ -167,6 +169,10 @@ func _physics_process(delta: float) -> void:
 				if _path_i >= _path.size():
 					_goto(_last_known)
 	_fov = deg_to_rad(KINDS[kind]["fov_shoot"] if (state == State.ATTACK and _sees) else KINDS[kind]["fov_search"])
+	if state != State.SEARCH:
+		_vigil_time = 0.0
+	elif _vigil_time > 0.0:
+		_fov *= 2.0
 
 	var vel := Vector2.ZERO
 	if _dodge_time > 0.0:
@@ -182,15 +188,18 @@ func _physics_process(delta: float) -> void:
 			if is_nan(aim_target) and state != State.SEARCH:
 				aim_target = vel.angle()
 	if is_nan(aim_target) and state == State.SEARCH:
-		_back_cd -= delta
-		if _back_cd <= 0.0 and _back_time <= 0.0:
-			_back_time = 4.0
-			_back_cd = randf_range(8.0, 16.0)
-		if _back_time > 0.0:
-			_back_time -= delta
-			aim_target = _look_base + PI
+		if _vigil_time > 0.0:
+			aim_target = sin(_t * 0.7) * PI
 		else:
-			aim_target = _look_base + sin(_t * 1.6 + float(get_instance_id() % 7)) * 0.9
+			_back_cd -= delta
+			if _back_cd <= 0.0 and _back_time <= 0.0:
+				_back_time = 4.0
+				_back_cd = randf_range(8.0, 16.0)
+			if _back_time > 0.0:
+				_back_time -= delta
+				aim_target = _look_base + PI
+			else:
+				aim_target = _look_base + sin(_t * 1.6 + float(get_instance_id() % 7)) * 0.9
 	if not is_nan(aim_target):
 		facing = rotate_toward(facing, aim_target, (14.0 if _back_time > 0.0 else 6.0) * delta)
 	if vel != Vector2.ZERO:
@@ -379,8 +388,17 @@ func _try_shoot(delta: float) -> void:
 	get_parent().add_child(b)
 
 
+## Bardzo duża czujność: idź w najlepsze miejsce widokowe i rozglądaj się z podwójnym polem widzenia.
+func start_vigil(spot: Vector2) -> void:
+	_vigil_time = VIGIL_TIME
+	_goto(spot)
+
+
 ## Ostrożne poszukiwanie: lider prowadzi, reszta trzyma szyk, zwiadowca przeszukuje wskazany obszar.
 func _search_step(delta: float) -> float:
+	if _vigil_time > 0.0:
+		_vigil_time -= delta
+		return 90.0 if _path_i < _path.size() else 0.0
 	if _pause > 0.0:
 		_pause -= delta
 		return 0.0
@@ -388,7 +406,11 @@ func _search_step(delta: float) -> float:
 		Role.LEADER:
 			if _path_i >= _path.size():
 				_pause = 1.0
-				_pick_patrol()
+				var t: Vector2 = get_parent().director.search_target(position, [get_parent().room_of(position)])
+				if t != Vector2.ZERO:
+					_goto(t)
+				if _path.is_empty() or t == Vector2.ZERO:
+					_pick_patrol()
 			return 70.0
 		Role.SCOUT:
 			_scout_time -= delta
@@ -445,7 +467,7 @@ func _draw() -> void:
 	if _arrow_time > 0.0:
 		var to := _arrow_target - position
 		var dir := to.normalized()
-		var arrow_col := Color(0.0, 0.4, 0.1, 0.95)
+		var arrow_col := Color(0.0, 0.4, 0.1, 0.5)
 		draw_line(dir * RADIUS, to, arrow_col, 3.0)
 		draw_line(to, to - dir.rotated(0.5) * 24.0, arrow_col, 3.0)
 		draw_line(to, to - dir.rotated(-0.5) * 24.0, arrow_col, 3.0)

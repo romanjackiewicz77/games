@@ -126,7 +126,7 @@ func _physics_process(delta: float) -> void:
 						_goto(player.position)
 				_try_shoot(delta)
 			else:
-				move_speed = 130.0
+				move_speed = 150.0
 				if _path_i >= _path.size():
 					_goto(_last_known)
 	_fov = deg_to_rad(KINDS[kind]["fov_shoot"] if (state == State.ATTACK and _sees) else KINDS[kind]["fov_search"])

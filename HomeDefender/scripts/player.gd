@@ -38,12 +38,41 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+const DOUBLE_TAP := 0.3
+var crouch_lock := false
+var run_lock := false
+var _last_ctrl := -1.0
+var _last_shift := -1.0
+
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if event.physical_keycode == KEY_CTRL:
+		if crouch_lock:
+			crouch_lock = false
+			_last_ctrl = -1.0
+		elif now - _last_ctrl < DOUBLE_TAP:
+			crouch_lock = true
+		else:
+			_last_ctrl = now
+	elif event.physical_keycode == KEY_SHIFT:
+		if run_lock:
+			run_lock = false
+			_last_shift = -1.0
+		elif now - _last_shift < DOUBLE_TAP:
+			run_lock = true
+		else:
+			_last_shift = now
+
+
 func _physics_process(delta: float) -> void:
 	var dir := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
-	crouching = Input.is_physical_key_pressed(KEY_CTRL)
-	running = Input.is_physical_key_pressed(KEY_SHIFT) and not crouching
+	crouching = crouch_lock or Input.is_physical_key_pressed(KEY_CTRL)
+	running = (run_lock or Input.is_physical_key_pressed(KEY_SHIFT)) and not crouching
 	var speed := CROUCH_SPEED if crouching else (RUN_SPEED if running else WALK_SPEED)
 	var target := dir.normalized() * speed
 	var rate := ACCEL if dir != Vector2.ZERO else DECEL

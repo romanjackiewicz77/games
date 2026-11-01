@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 			_spawn_chips()
 			queue_free()
 			return
-		if ch == "F":
+		if ch == "F" or ch == "B":
 			energy -= FURNITURE_ENERGY_LOSS
 			if randf() < FURNITURE_STOP_CHANCE or energy <= 0.2:
 				queue_free()

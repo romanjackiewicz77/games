@@ -6,6 +6,7 @@ const PlayerScript := preload("res://scripts/player.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const EnemyScript := preload("res://scripts/enemy.gd")
 const START_ENEMIES := 4
+const BED_SIGHT := 140.0  # widoczność przez łóżka: 20% zasięgu wzroku (700 px)
 const DirectorScript := preload("res://scripts/director.gd")
 var director: Node
 var _astar: AStarGrid2D
@@ -139,7 +140,7 @@ func _build_rooms() -> void:
 	for r in rows:
 		for c in cols:
 			var id := room_id[r * cols + c]
-			if id >= 0 and grid[r][c] != "F":
+			if id >= 0 and grid[r][c] != "F" and grid[r][c] != "B":
 				room_tiles[id].append((Vector2(c, r) + Vector2(0.5, 0.5)) * TILE)
 	room_centers.clear()
 	for id in count:
@@ -173,7 +174,7 @@ func best_view_spot(room: int, max_range: float) -> Vector2:
 		var p: Vector2 = tiles.pick_random()
 		var score := 0.0
 		for k in 16:
-			score += ray_dist(p, Vector2.from_angle(TAU * k / 16.0), max_range)
+			score += ray_dist(p, Vector2.from_angle(TAU * k / 16.0), max_range, BED_SIGHT)
 		if score > best_score:
 			best_score = score
 			best = p
@@ -183,7 +184,7 @@ func best_view_spot(room: int, max_range: float) -> Vector2:
 func is_blocked(c: int, r: int) -> bool:
 	if c < 0 or r < 0 or r >= rows or c >= cols:
 		return true
-	return grid[r][c] == "#" or grid[r][c] == "F"
+	return grid[r][c] == "#" or grid[r][c] == "F" or grid[r][c] == "B"
 
 
 ## Wypycha koło (pos, radius) z zablokowanych kafelków; zwraca poprawioną pozycję.
@@ -267,7 +268,7 @@ func tile_char(c: int, r: int) -> String:
 
 
 ## Odległość (px) od `from` wzdłuż `dir` (jednostkowy) do pierwszej ściany/mebla, max `max_dist`.
-func ray_dist(from: Vector2, dir: Vector2, max_dist: float) -> float:
+func ray_dist(from: Vector2, dir: Vector2, max_dist: float, bed_range := -1.0) -> float:
 	var p := from / TILE
 	var cell := Vector2i(p.floor())
 	if is_blocked(cell.x, cell.y):
@@ -293,8 +294,10 @@ func ray_dist(from: Vector2, dir: Vector2, max_dist: float) -> float:
 			t_max.y += t_delta.y
 			cell.y += step.y
 		if t >= limit:
-			return max_dist
-		if is_blocked(cell.x, cell.y):
+			return limit * TILE
+		if bed_range >= 0.0 and tile_char(cell.x, cell.y) == "B":
+			limit = minf(limit, bed_range / TILE)
+		elif is_blocked(cell.x, cell.y):
 			return t * TILE
 	return max_dist
 
@@ -304,7 +307,7 @@ func has_line_of_sight(a: Vector2, b: Vector2) -> bool:
 	var len := d.length()
 	if len < 1.0:
 		return true
-	return ray_dist(a, d / len, len) >= len
+	return ray_dist(a, d / len, len, BED_SIGHT) >= len
 
 
 func _build_nav() -> void:
@@ -407,7 +410,7 @@ func _draw() -> void:
 			var color := Color(0, 0, 0, 0)
 			match grid[r][c]:
 				"#": color = Color(1, 0, 0, 0.45)
-				"F": color = Color(0, 0.4, 1, 0.45)
+				"F", "B": color = Color(0, 0.4, 1, 0.45)
 				"E": color = Color(1, 1, 0, 0.8)
 				"P": color = Color(0, 1, 0, 0.8)
 			if color.a > 0:

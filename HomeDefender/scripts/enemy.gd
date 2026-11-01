@@ -507,7 +507,7 @@ func _draw_fov() -> void:
 	for i in n + 1:
 		var a := facing - _fov * 0.5 + _fov * float(i) / n
 		var dir := Vector2.from_angle(a)
-		pts.append(dir * lvl.ray_dist(position, dir, SIGHT_RANGE))
+		pts.append(dir * lvl.ray_dist(position, dir, SIGHT_RANGE, lvl.BED_SIGHT))
 	var base := Color(1, 0.1, 0.1) if state == State.ATTACK else Color(0.1, 0.85, 0.1)
 	if not Geometry2D.triangulate_polygon(pts).is_empty():
 		draw_colored_polygon(pts, Color(base, 0.12))

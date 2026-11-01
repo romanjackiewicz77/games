@@ -1,0 +1,52 @@
+extends CanvasLayer
+## HUD na dole ekranu: broń, naboje, HP. Spacja = pauza, R po śmierci = restart.
+
+var player: Node
+var _label: Label
+var _center: Label
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var bar := ColorRect.new()
+	bar.color = Color(0, 0, 0, 0.6)
+	bar.anchor_top = 1.0
+	bar.anchor_right = 1.0
+	bar.anchor_bottom = 1.0
+	bar.offset_top = -44.0
+	add_child(bar)
+	_label = Label.new()
+	_label.add_theme_font_size_override("font_size", 22)
+	_label.anchor_top = 1.0
+	_label.anchor_right = 1.0
+	_label.anchor_bottom = 1.0
+	_label.offset_top = -40.0
+	_label.offset_left = 20.0
+	add_child(_label)
+	_center = Label.new()
+	_center.add_theme_font_size_override("font_size", 48)
+	_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_center.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(_center)
+
+
+func _process(_delta: float) -> void:
+	_label.text = "%s     Naboje: %d     HP: %d / %d" % [
+		player.weapon_name, player.ammo, ceili(player.hp), ceili(player.max_hp)]
+	if player.dead:
+		_center.text = "KONIEC GRY\nR - od nowa"
+	elif get_tree().paused:
+		_center.text = "PAUZA"
+	else:
+		_center.text = ""
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_SPACE and not player.dead:
+		get_tree().paused = not get_tree().paused
+	elif event.keycode == KEY_R and player.dead:
+		get_tree().paused = false
+		get_tree().reload_current_scene()

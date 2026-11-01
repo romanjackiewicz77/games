@@ -3,6 +3,7 @@ extends Node2D
 ## Skala: 1 kafelek = 12 cm = 12 px (1 px = 1 cm). F1 – podgląd siatki, F2 – widok całej mapy.
 
 const PlayerScript := preload("res://scripts/player.gd")
+const HudScript := preload("res://scripts/hud.gd")
 const TILE := 12.0
 
 @export_file("*.txt") var map_path := "res://maps/map_01.txt"
@@ -27,6 +28,9 @@ func _ready() -> void:
 	player = PlayerScript.new()
 	player.position = player_start
 	add_child(player)
+	var hud := HudScript.new()
+	hud.player = player
+	add_child(hud)
 
 
 func _load_map() -> void:
@@ -129,6 +133,12 @@ func _run_free(used: Array[PackedByteArray], c: int, r: int, w: int) -> bool:
 		if used[r][cc] == 1 or not is_blocked(cc, r):
 			return false
 	return true
+
+
+func tile_char(c: int, r: int) -> String:
+	if c < 0 or r < 0 or r >= rows or c >= cols:
+		return "#"
+	return grid[r][c]
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

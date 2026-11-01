@@ -39,6 +39,45 @@ func _exit_tree() -> void:
 
 
 const DOUBLE_TAP := 0.3
+const BulletScript := preload("res://scripts/bullet.gd")
+const HIT_DAMAGE := 0.99  # trafiony gracz traci 99% maks. HP
+
+signal shot_fired(position: Vector2, silenced: bool)
+signal died
+
+var max_hp := 100.0
+var hp := 100.0
+var ammo := 8  # pistolet: na start jeden magazynek
+var weapon_name := "Pistolet"
+var dead := false
+
+
+func shoot() -> void:
+	if dead or get_tree().paused or ammo <= 0:
+		return
+	var level := get_parent()
+	var muzzle := muzzle_position()
+	# lufa wsunięta w ścianę/mebel: pocisk zaczyna od środka gracza
+	var tile := Vector2i((muzzle / level.TILE).floor())
+	if level.is_blocked(tile.x, tile.y):
+		muzzle = global_position
+	ammo -= 1
+	var b := Node2D.new()
+	b.set_script(BulletScript)
+	b.position = muzzle
+	b.direction = Vector2.from_angle(aim_angle)
+	level.add_child(b)
+	shot_fired.emit(muzzle, false)
+
+
+func take_hit() -> void:
+	if dead:
+		return
+	hp = maxf(hp - max_hp * HIT_DAMAGE, 0.0)
+	if hp <= 0.0:
+		dead = true
+		velocity = Vector2.ZERO
+		died.emit()
 const RING_INTERVAL := 0.4
 const RING_LIFETIME := 1.2
 var _rings: Array = []
@@ -50,6 +89,10 @@ var _last_shift := -1.0
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		shoot()
+		return
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -79,6 +122,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if dead:
+		return
 	var dir := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))

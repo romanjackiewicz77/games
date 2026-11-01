@@ -9,8 +9,8 @@ const SIGHT_RANGE := 700.0
 const NOTICE_TIME := 0.25
 const ICON_TIME := 7.0
 const SHOT_HEARING_RANGE := 1000.0
-const BULLET_SPEED := 1100.0
-const SLOW_BULLET_SPEED := 350.0
+const BULLET_SPEED := 2600.0
+const SLOW_BULLET_SPEED := 1950.0
 const MUZZLE := 30.0
 
 const BulletScript := preload("res://scripts/bullet.gd")

@@ -35,6 +35,7 @@ var scout_target := Vector2.ZERO
 var _scout_time := 0.0
 var _arrow_target := Vector2.ZERO
 var _arrow_time := 0.0
+var _say_text := ""
 var _pause := 0.0
 var _t := 0.0
 var _back_time := 0.0
@@ -444,16 +445,37 @@ func _draw() -> void:
 	if _arrow_time > 0.0:
 		var to := _arrow_target - position
 		var dir := to.normalized()
-		var arrow_col := Color(1, 1, 1, 0.9)
+		var arrow_col := Color(0.0, 0.4, 0.1, 0.95)
 		draw_line(dir * RADIUS, to, arrow_col, 3.0)
 		draw_line(to, to - dir.rotated(0.5) * 24.0, arrow_col, 3.0)
 		draw_line(to, to - dir.rotated(-0.5) * 24.0, arrow_col, 3.0)
+		_draw_bubble(_say_text)
 	draw_circle(Vector2.ZERO, RADIUS, col)
 	draw_line(Vector2.from_angle(facing) * RADIUS * 0.6, Vector2.from_angle(facing) * MUZZLE,
 		Color(0.15, 0.15, 0.15), 6.0)
 	if _icon_time > 0.0:
 		var font := ThemeDB.fallback_font
 		draw_string(font, Vector2(-5, -16), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.9, 0.05, 0.05))
+
+
+## Komiksowa chmurka z tekstem nad głową.
+func _draw_bubble(text: String) -> void:
+	var font := ThemeDB.fallback_font
+	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
+	var rect := Rect2(Vector2(-size.x * 0.5 - 12.0, -RADIUS - 46.0 - size.y), size + Vector2(24.0, 14.0))
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(1, 1, 1, 0.95)
+	box.border_color = Color(0.1, 0.1, 0.1)
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(14)
+	draw_style_box(box, rect)
+	var tail_y := rect.end.y
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-10, tail_y - 2.0), Vector2(10, tail_y - 2.0), Vector2(0, tail_y + 14.0)]), Color(1, 1, 1, 0.95))
+	draw_line(Vector2(-10, tail_y - 1.0), Vector2(0, tail_y + 14.0), Color(0.1, 0.1, 0.1), 2.0)
+	draw_line(Vector2(10, tail_y - 1.0), Vector2(0, tail_y + 14.0), Color(0.1, 0.1, 0.1), 2.0)
+	draw_string(font, rect.position + Vector2(12.0, size.y + 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
+		Color(0.05, 0.05, 0.05))
 
 
 func _draw_fov() -> void:

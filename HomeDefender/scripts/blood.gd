@@ -4,7 +4,6 @@ extends Node2D
 const LIFETIME := 5.0
 
 var permanent := false  # plama gracza zostaje na stałe
-var permanent := false  # plama gracza zostaje na stałe
 var _age := 0.0
 var _blobs: Array = []
 

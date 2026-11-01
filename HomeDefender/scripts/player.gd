@@ -58,7 +58,7 @@ var weapon := 0  # 0 = pistolet, 1 = strzelba
 var _cooldown := 0.0
 const GrenadeScript := preload("res://scripts/grenade.gd")
 const SHELLS_MAX := 2
-const PELLETS := 6
+const PELLETS := 20
 const PELLET_SPREAD := 9.0
 const PELLET_LIFE := 0.2
 const SHOTGUN_DELAY := 0.6
@@ -124,6 +124,7 @@ func shoot() -> void:
 			p.position = muzzle
 			p.direction = Vector2.from_angle(aim_angle + deg_to_rad(randf_range(-PELLET_SPREAD, PELLET_SPREAD)))
 			p.life = PELLET_LIFE
+			p.pellet_size = randf_range(2.5, 5.0)
 			level.add_child(p)
 		shot_fired.emit(muzzle, Vector2.from_angle(aim_angle), false)
 		return

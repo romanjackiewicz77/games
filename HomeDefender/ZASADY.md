@@ -175,3 +175,5 @@ Reakcja na strzał/hałas: przeciwnik idzie w tamtą stronę, ale zatrzymuje si�
 - Granat (PPM): **2 na start, bez dodatkowych**; rzut w kierunku kursora (siła ~ odległość), toczy się z tarciem, 2 odbicia od ścian (3. = wybuch), wybucha po zatrzymaniu; promień zabicia 140 px (z linią widzenia, **zabija też gracza**), przeciwnicy w 900 px słyszą wybuch (aktywuje wzmocnienie +40%).
 - Przedmioty (po 1 losowo na mapie): magazynek +4, apteczka (pełne HP), strzelba (+2 łuski i przełączenie), silencer (**na stałe**: strzały pistoletem są niesłyszalne). Zabity przeciwnik zostawia magazynek +2.
 - Ikony rysowane kodem (brak plików apteczka.png / strzelba.png w repo).
+
+- Strzelba: **20 śrucin**, każda wielkości odprysku ściany (2,5–5 px). Apteczkę można podnieść tylko przy HP < 100%.

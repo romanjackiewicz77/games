@@ -11,6 +11,7 @@ const FURNITURE_ENERGY_LOSS := 0.35
 
 var direction := Vector2.RIGHT
 var life := LIFETIME
+var pellet_size := 0.0  # > 0: śrucina rysowana jak odprysk ściany
 var energy := 1.0
 var speed := SPEED
 var from_player := true
@@ -73,4 +74,7 @@ func _spawn_chips() -> void:
 
 
 func _draw() -> void:
+	if pellet_size > 0.0:
+		draw_rect(Rect2(Vector2.ONE * -pellet_size * 0.5, Vector2.ONE * pellet_size), color)
+		return
 	draw_line(-direction * 15.0, Vector2.ZERO, color, 6.0)

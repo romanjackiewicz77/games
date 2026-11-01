@@ -14,6 +14,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	if player.dead or position.distance_to(player.position) > PICK_DIST:
 		return
+	if type == "medkit" and player.hp >= player.max_hp:
+		return
 	player.pickup(type)
 	queue_free()
 

@@ -3,6 +3,8 @@ extends Node2D
 
 const LIFETIME := 5.0
 
+var permanent := false  # plama gracza zostaje na stałe
+var permanent := false  # plama gracza zostaje na stałe
 var _age := 0.0
 var _blobs: Array = []
 
@@ -15,6 +17,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if permanent:
+		queue_redraw()
+		return
 	_age += delta
 	if _age >= LIFETIME:
 		queue_free()
@@ -23,6 +28,6 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var a := clampf(LIFETIME - _age, 0.0, 1.0) * 0.85
+	var a := 0.85 if permanent else clampf(LIFETIME - _age, 0.0, 1.0) * 0.85
 	for b in _blobs:
 		draw_circle(b["p"], b["r"], Color(0.55, 0.02, 0.02, a))

@@ -60,7 +60,7 @@ const GrenadeScript := preload("res://scripts/grenade.gd")
 const SHELLS_MAX := 2
 const PELLETS := 20
 const PELLET_SPREAD := 9.0
-const PELLET_LIFE := 0.2
+const PELLET_LIFE := 0.5  # przy połowie prędkości = zasięg ok. 925 px
 const SHOTGUN_DELAY := 0.6
 var dead := false
 var xp := 0  # suma punktów doświadczenia z całej gry
@@ -126,6 +126,7 @@ func shoot() -> void:
 			p.position = muzzle
 			p.direction = Vector2.from_angle(aim_angle + deg_to_rad(randf_range(-PELLET_SPREAD, PELLET_SPREAD)))
 			p.life = PELLET_LIFE
+			p.speed = p.SPEED * 0.5
 			p.pellet_size = randf_range(2.5, 5.0)
 			level.add_child(p)
 		shot_fired.emit(muzzle, Vector2.from_angle(aim_angle), false)
@@ -146,6 +147,11 @@ func take_hit() -> void:
 	if hp <= 0.0:
 		dead = true
 		velocity = Vector2.ZERO
+		var blood := Node2D.new()
+		blood.set_script(preload("res://scripts/blood.gd"))
+		blood.permanent = true
+		blood.position = position
+		get_parent().add_child(blood)
 		died.emit()
 const RING_INTERVAL := 0.4
 const RING_LIFETIME := 1.2

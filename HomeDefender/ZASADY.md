@@ -191,3 +191,6 @@ Zabity przeciwnik zostawia losowo (po 1/3): magazynek (+2), granat (+1, bez limi
 ## Dropy (zmiana) i granaty przeciwników
 Drop: magazynek 50%, naboje do strzelby 35%, granat 15%.
 Ka¿dy przeciwnik ma 1 granat. Rzuca go, gdy widzi gracza z 170–330 px (po 5 s tarczy). Tylko jeden rzut na 12–20 s (nie wszyscy naraz). Granat przeciwnika rani tylko gracza, nie przeciwników i nie wywo³uje boostu.
+
+## Strzelba i œmieræ gracza
+Œruciny lec¹ z po³ow¹ prêdkoœci (1850 px/s), ale ¿yj¹ 0,5 s, czyli zasiêg ok. 925 px (wczeœniej 740). Po œmierci gracza zostaje na sta³e plama krwi.

@@ -250,7 +250,8 @@ func _draw_fov() -> void:
 		var a := facing - _fov * 0.5 + _fov * float(i) / n
 		var dir := Vector2.from_angle(a)
 		pts.append(dir * lvl.ray_dist(position, dir, SIGHT_RANGE))
-	draw_colored_polygon(pts, Color(1, 0.1, 0.1, 0.12))
-	var edge := Color(1, 0.1, 0.1, 0.6)
+	var base := Color(1, 0.1, 0.1) if state == State.ATTACK else Color(0.1, 0.85, 0.1)
+	draw_colored_polygon(pts, Color(base, 0.12))
+	var edge := Color(base, 0.6)
 	draw_line(Vector2.ZERO, pts[1], edge, 1.5)
 	draw_line(Vector2.ZERO, pts[pts.size() - 1], edge, 1.5)

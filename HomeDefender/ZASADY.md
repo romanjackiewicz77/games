@@ -196,3 +196,5 @@ Ka¿dy przeciwnik ma 1 granat. Rzuca go, gdy widzi gracza z 170–330 px (po 5 s ta
 Œruciny lec¹ z po³ow¹ prêdkoœci (1850 px/s), ale ¿yj¹ 0,5 s, czyli zasiêg ok. 925 px (wczeœniej 740). Po œmierci gracza zostaje na sta³e plama krwi.
 
 Wybuch granatu (tak¿e przeciwnika) zabija gracza w promieniu 140 px z lini¹ widzenia, niezale¿nie od HP.
+
+Zasiêg rzutu granatem +50%: gracz ok. 450 px (by³o 300), przeciwnik rzuca z 170–495 px.

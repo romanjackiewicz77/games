@@ -32,7 +32,7 @@ const BODY_SEE := 350.0
 var _heat := {}
 var boosted := false
 const GRENADE_MIN := 170.0
-const GRENADE_MAX := 330.0
+const GRENADE_MAX := 495.0
 var _grenade_cd := 15.0
 
 ## Po pierwszym wykrytym strzale: +40% do zasięgu wezwania, czasu utraty celu, dokładności i limitu strzelców

@@ -132,3 +132,7 @@ Ikona znika z mapy po podniesieniu. Gracz podnosi przedmiot, podchodząc do nieg
 - Czy granaty mają limit i skąd się je bierze?
 - Po zdobyciu strzelby: czy jej amunicja jest osobna od pistoletu (magazynki 2 i 4 naboje)?
 - Czy silencer działa na stałe, czy ma ograniczoną liczbę strzałów?
+
+## Taktyka ataku (kryjówki)
+Po zauważeniu gracza przeciwnik z szansą zależną od typu (Amator 15%, Średniak 85%, Zawodowiec 100%) idzie za osłonę (bez linii widzenia do gracza), czeka 1–2,5 s, wychyla się na ok. 1,6 s, oddaje jeden strzał (czas zauważenia 0,08 s) i wraca do osłony. Bez osłony/miejsca do wychylenia walczy otwarcie.
+

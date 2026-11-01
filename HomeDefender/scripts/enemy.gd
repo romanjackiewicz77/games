@@ -18,12 +18,19 @@ const BloodScript := preload("res://scripts/blood.gd")
 
 # unik, zapominanie strzału, strzał w zwolnionym tempie, nagroda pd
 const KINDS := [
-	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "spread": 25.0, "fov_search": 35.0, "fov_shoot": 5.0, "xp": 10},
-	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "spread": 10.0, "fov_search": 55.0, "fov_shoot": 25.0, "xp": 20},
-	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "spread": 3.0, "fov_search": 75.0, "fov_shoot": 75.0, "xp": 40},
+	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "cover": 0.15, "spread": 25.0, "fov_search": 35.0, "fov_shoot": 5.0, "xp": 10},
+	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "cover": 0.85, "spread": 10.0, "fov_search": 55.0, "fov_shoot": 25.0, "xp": 20},
+	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "cover": 1.0, "spread": 3.0, "fov_search": 75.0, "fov_shoot": 75.0, "xp": 40},
 ]
 
 enum State { SEARCH, ALERT, ATTACK }
+enum Tac { OPEN, TO_COVER, HIDE, PEEK }
+
+const PEEK_NOTICE := 0.08
+
+var _tac := Tac.OPEN
+var _tac_timer := 0.0
+var _peek_shot := false
 
 var kind := 0
 var player: Node2D
@@ -125,7 +132,11 @@ func _physics_process(delta: float) -> void:
 			if _path_i >= _path.size():
 				state = State.SEARCH
 		State.ATTACK:
-			if _sees:
+			if _tac != Tac.OPEN:
+				var res := _tactic_step(delta)
+				move_speed = res.x
+				aim_target = res.y
+			elif _sees:
 				aim_target = (player.position - position).angle()
 				var slot: Vector2 = get_parent().director.slot_pos(self)
 				var near := position.distance_to(player.position) < 220.0
@@ -202,6 +213,7 @@ func _update_state(delta: float) -> void:
 		if _see_timer >= NOTICE_TIME and state != State.ATTACK:
 			state = State.ATTACK
 			_repath_timer = 0.0
+			_start_tactic()
 			get_parent().director.alert_group(self)
 	else:
 		_see_timer = 0.0
@@ -224,6 +236,88 @@ func _can_see_player() -> bool:
 	return get_parent().has_line_of_sight(position, player.position)
 
 
+## Taktyka ataku: podejdź do kryjówki (bez linii widzenia do gracza), przeczekaj,
+## wychyl się na krótko, strzel i wróć do osłony.
+func _start_tactic() -> void:
+	_tac = Tac.OPEN
+	if randf() < KINDS[kind]["cover"]:
+		_go_cover()
+
+
+func _go_cover() -> bool:
+	var lvl := get_parent()
+	var best := Vector2.ZERO
+	var best_len := 100000
+	for _i in 40:
+		var t := position + Vector2.from_angle(randf() * TAU) * randf_range(40.0, 350.0)
+		if lvl.is_blocked(floori(t.x / lvl.TILE), floori(t.y / lvl.TILE)):
+			continue
+		if t.distance_to(player.position) < 150.0 or lvl.has_line_of_sight(t, player.position):
+			continue
+		var p: PackedVector2Array = lvl.find_path(position, t)
+		if not p.is_empty() and p.size() < best_len:
+			best = t
+			best_len = p.size()
+	if best_len == 100000:
+		_tac = Tac.OPEN
+		return false
+	_goto(best)
+	_tac = Tac.TO_COVER
+	return true
+
+
+func _find_peek() -> bool:
+	var lvl := get_parent()
+	var best := Vector2.ZERO
+	var best_len := 19
+	for _i in 30:
+		var t := position + Vector2.from_angle(randf() * TAU) * randf_range(25.0, 160.0)
+		if lvl.is_blocked(floori(t.x / lvl.TILE), floori(t.y / lvl.TILE)):
+			continue
+		if t.distance_to(player.position) > SIGHT_RANGE * 0.8 \
+				or not lvl.has_line_of_sight(t, player.position):
+			continue
+		var p: PackedVector2Array = lvl.find_path(position, t)
+		if not p.is_empty() and p.size() < best_len:
+			best = t
+			best_len = p.size()
+	if best_len == 19:
+		return false
+	_goto(best)
+	return true
+
+
+## Zwraca Vector2(prędkość, kąt celowania lub NAN).
+func _tactic_step(delta: float) -> Vector2:
+	match _tac:
+		Tac.TO_COVER:
+			if _path_i >= _path.size():
+				_tac = Tac.HIDE
+				_tac_timer = randf_range(1.0, 2.5)
+			return Vector2(150.0, NAN)
+		Tac.HIDE:
+			_tac_timer -= delta
+			if _sees:
+				_try_shoot(delta)
+			if _tac_timer <= 0.0:
+				if _find_peek():
+					_tac = Tac.PEEK
+					_tac_timer = 1.6
+					_peek_shot = false
+				else:
+					_tac = Tac.OPEN
+			return Vector2(0.0, (_last_known - position).angle())
+		Tac.PEEK:
+			_tac_timer -= delta
+			_try_shoot(delta)
+			if _peek_shot or _tac_timer <= 0.0:
+				_peek_shot = false
+				if not _go_cover():
+					_tac = Tac.OPEN
+			return Vector2(150.0, (player.position - position).angle())
+	return Vector2(0.0, NAN)
+
+
 func _hear_player(delta: float) -> void:
 	_hear_timer -= delta
 	if _hear_timer > 0.0 or player.dead:
@@ -239,12 +333,15 @@ func _hear_player(delta: float) -> void:
 
 func _try_shoot(delta: float) -> void:
 	_shoot_cd -= delta
-	if _shoot_cd > 0.0 or _see_timer < NOTICE_TIME or not get_parent().director.may_shoot(self):
+	if _shoot_cd > 0.0 or not get_parent().director.may_shoot(self):
+		return
+	if _see_timer < (PEEK_NOTICE if _tac == Tac.PEEK else NOTICE_TIME):
 		return
 	var aim := (player.position - position).angle()
 	if absf(angle_difference(facing, aim)) > 0.25:
 		return
 	_shoot_cd = randf_range(0.9, 1.5)
+	_peek_shot = true
 	var k: Dictionary = KINDS[kind]
 	if randf() < k["forget"]:
 		return

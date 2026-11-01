@@ -5,7 +5,7 @@ extends Node2D
 const PlayerScript := preload("res://scripts/player.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const EnemyScript := preload("res://scripts/enemy.gd")
-const START_ENEMIES := 4
+const START_ENEMIES := 2
 const PickupScript := preload("res://scripts/pickup.gd")
 const BED_SIGHT := 140.0  # widoczność przez łóżka: 20% zasięgu wzroku (700 px)
 const DirectorScript := preload("res://scripts/director.gd")

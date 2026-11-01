@@ -204,4 +204,4 @@ Granat gracza spada dok³adnie w miejscu kursora (do 450 px); dalej leci na maksy
 Drop z przeciwnika wylatuje po ³uku 25–75 px od miejsca œmierci (0,35 s), nie mo¿na go podnieœæ w locie; l¹duje tylko na wolnym polu.
 
 ## Fale (etap 6, czêœæ 1)
-Po zabiciu wszystkich przeciwników: +1 wygrana, +30 pd, +5% maks. HP, pe³ne leczenie, 5 s odliczania, potem nastêpna fala z o 2 przeciwników wiêcej (start 4). Fala 1: jedno wejœcie, kolejne: wszystkie. HUD pokazuje numer fali i wygrane. Uwaga: obra¿enia od trafienia to procent maks. HP, wiêc +5% maks. HP nie zwiêksza realnie wytrzyma³oœci (do decyzji).
+Po zabiciu wszystkich przeciwników: +1 wygrana, +30 pd, +5% maks. HP, pe³ne leczenie, 5 s odliczania, potem nastêpna fala z o 2 przeciwników wiêcej (start 2). Fala 1: jedno wejœcie, kolejne: wszystkie. HUD pokazuje numer fali i wygrane. Uwaga: obra¿enia od trafienia to procent maks. HP, wiêc +5% maks. HP nie zwiêksza realnie wytrzyma³oœci (do decyzji).

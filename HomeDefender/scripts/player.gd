@@ -4,7 +4,7 @@ extends CharacterBody2D
 ## Skala: 1 px = 1 cm.
 
 const RADIUS := 18.0
-const WALK_SPEED := 140.0
+const WALK_SPEED := 190.0
 const RUN_SPEED := 260.0
 const CROUCH_SPEED := 70.0
 const ACCEL := 1000.0  # przyspieszenie px/s^2 (delikatna bezwładność)

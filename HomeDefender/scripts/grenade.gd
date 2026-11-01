@@ -2,7 +2,7 @@ extends Node2D
 ## Granat: toczy się z tarciem, odbija się od ścian (max 2 odbicia, trzecie = wybuch),
 ## po zatrzymaniu od razu wybucha. Zabija w promieniu wybuchu (z linią widzenia), także gracza.
 
-const FRICTION := 700.0
+const FRICTION := 580.0
 const BLAST_RADIUS := 140.0
 const NOISE_RADIUS := 900.0
 const MAX_BOUNCES := 2

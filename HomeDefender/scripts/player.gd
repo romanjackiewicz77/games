@@ -48,7 +48,7 @@ signal died
 var max_hp := 100.0
 var hp := 100.0
 var ammo := 8  # pistolet: na start jeden magazynek
-var weapon_name := "Pistolet"
+var weapon_name := "Pistol"
 var dead := false
 
 
@@ -179,7 +179,7 @@ func _draw() -> void:
 			Color(c.r, c.g, c.b, 0.75 * fade), 2.0)
 	# zielona linia lufa -> kursor
 	var line_col := BODY_COLOR_CROUCH if crouching else BODY_COLOR
-	line_col.a = 0.9
+	line_col.a = 0.5
 	draw_line(aim * MUZZLE_DIST, mouse, line_col, 1.5)
 	# postać i broń
 	draw_circle(Vector2.ZERO, RADIUS, BODY_COLOR_CROUCH if crouching else BODY_COLOR)

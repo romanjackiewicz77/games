@@ -42,4 +42,4 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_line(-direction * 10.0, Vector2.ZERO, Color(1.0, 0.85, 0.3), 2.0)
+	draw_line(-direction * 10.0, Vector2.ZERO, Color(1.0, 0.1, 0.1), 2.0)

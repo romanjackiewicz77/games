@@ -43,14 +43,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var left := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion()).size()
 	var combo_text := ("x%d" % mini(level.combo, 5)) if level.combo > 1 else ""
-	var vals := ["Fala %d" % level.wave, "Wygrane: %d" % level.wins, player.weapon_name(), "Ammo: %d" % player.weapon_ammo(), "Grenades: %d" % player.grenades, "HP: %d / %d" % [ceili(player.hp), ceili(player.max_hp)], "XP: %d" % player.xp, "Wynik: %d %s" % [level.score, combo_text], "Enemies: %d" % left]
+	var vals := ["Wave %d" % level.wave, "Wins: %d" % level.wins, player.weapon_name(), "Ammo: %d" % player.weapon_ammo(), "Grenades: %d" % player.grenades, "HP: %d / %d" % [ceili(player.hp), ceili(player.max_hp)], "XP: %d" % player.xp, "Score: %d %s" % [level.score, combo_text], "Enemies: %d" % left]
 	for k in _cells.size():
 		_cells[k].text = vals[k]
 	if player.dead:
-		_center.text = "GAME OVER\nFala %d   Zabici: %d   Wynik: %d\nNajlepszy wynik: %d\nR - restart" % [level.wave, level.kills, level.score, maxi(level.best_score(), level.score)]
+		_center.text = "GAME OVER\nWave %d   Kills: %d   Score: %d\nBest score: %d\nR - restart" % [level.wave, level.kills, level.score, maxi(level.best_score(), level.score)]
 		_center.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))
 	elif level.countdown > 0.0:
-		_center.text = "Fala %d zaliczona!\nNastępna za %d s" % [level.wave, ceili(level.countdown)]
+		_center.text = "Wave %d cleared!\nNext in %d s" % [level.wave, ceili(level.countdown)]
 		_center.add_theme_color_override("font_color", Color(0.0, 0.5, 0.1))
 	elif level.event_time > 0.0:
 		_center.text = level.event_text

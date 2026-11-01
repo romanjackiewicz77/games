@@ -98,7 +98,7 @@ func on_enemy_killed(e: Node) -> void:
 	score += gain
 	kills += 1
 	if e.stealth_kill:
-		event_text = "Cicha eliminacja! x2"
+		event_text = "Silent kill! x2"
 		event_time = 1.5
 	else:
 		hitstop()
@@ -131,10 +131,10 @@ func _start_event() -> void:
 			_dark = CanvasModulate.new()
 			add_child(_dark)
 		_dark.color = Color(0.4, 0.4, 0.55)
-		event_text = "Zgaszono światło! Przeciwnicy widzą krócej"
+		event_text = "Lights out! Enemies see less"
 	else:
 		_alarm_timer = randf_range(8.0, 14.0)
-		event_text = "Uwaga: ktoś włączy alarm..."
+		event_text = "Warning: someone may trigger an alarm..."
 	event_time = 4.0
 
 
@@ -153,7 +153,7 @@ func _process(delta: float) -> void:
 		_alarm_timer -= delta
 		if _alarm_timer <= 0.0:
 			Sfx.play("alarm")
-			event_text = "ALARM! Posiłki!"
+			event_text = "ALARM! Reinforcements!"
 			event_time = 3.0
 			_spawn_enemies(maxi(2, (START_ENEMIES + 2 * (wave - 1)) / 2), wave, true)
 			return

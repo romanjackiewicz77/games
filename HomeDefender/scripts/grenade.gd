@@ -8,6 +8,7 @@ const NOISE_RADIUS := 900.0
 const MAX_BOUNCES := 2
 const BOOM_TIME := 0.45
 const ENEMY_FUSE := 1.7  # granat przeciwnika wybucha tyle sekund po zatrzymaniu
+const PLAYER_FUSE := 3.0  # granat gracza: tyle sekund po zatrzymaniu
 
 var vel := Vector2.ZERO
 var hostile := false  # granat przeciwnika: rani tylko gracza
@@ -24,18 +25,15 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	var lvl := get_parent()
-	if hostile and vel == Vector2.ZERO:
+	if vel == Vector2.ZERO:
 		_fuse += delta
-		if _fuse >= ENEMY_FUSE:
+		if _fuse >= (ENEMY_FUSE if hostile else PLAYER_FUSE):
 			_explode()
 		return
 	var speed := maxf(vel.length() - FRICTION * delta, 0.0)
 	vel = vel.normalized() * speed
 	if speed < 15.0:
-		if hostile:
-			vel = Vector2.ZERO
-		else:
-			_explode()
+		vel = Vector2.ZERO
 		return
 	var t: float = lvl.TILE
 	var nx := position.x + vel.x * delta
@@ -47,10 +45,7 @@ func _physics_process(delta: float) -> void:
 		_bounces += 1
 		Sfx.play_at("bounce", position, -6.0)
 		if _bounces > MAX_BOUNCES:
-			if hostile:
-				vel = Vector2.ZERO
-			else:
-				_explode()
+			vel = Vector2.ZERO
 			return
 		if bx or not by:
 			vel.x = -vel.x

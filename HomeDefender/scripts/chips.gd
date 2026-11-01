@@ -9,7 +9,7 @@ var _age := 0.0
 
 
 func _ready() -> void:
-	for i in 6:
+	for i in 12:
 		var dir := normal.rotated(randf_range(-1.1, 1.1))
 		_chips.append({"dir": dir, "speed": randf_range(90.0, 220.0), "size": randf_range(1.5, 3.0)})
 

@@ -207,3 +207,5 @@ Drop z przeciwnika wylatuje po ³uku 25–75 px od miejsca œmierci (0,35 s), nie mo
 Po zabiciu wszystkich przeciwników: +1 wygrana, +30 pd, +5% maks. HP, pe³ne leczenie, 5 s odliczania, potem nastêpna fala z o 2 przeciwników wiêcej (start 2). Fala 1: jedno wejœcie, kolejne: wszystkie. HUD pokazuje numer fali i wygrane. Uwaga: obra¿enia od trafienia to procent maks. HP, wiêc +5% maks. HP nie zwiêksza realnie wytrzyma³oœci (do decyzji).
 
 Od 8. fali wszyscy przeciwnicy s¹ Zawodowcami.
+
+Zasiêg rzutu granatem +25%: gracz do 560 px, przeciwnik 170–620 px.

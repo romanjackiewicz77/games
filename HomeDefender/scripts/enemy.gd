@@ -162,7 +162,7 @@ func _update_state(delta: float) -> void:
 		_see_timer = 0.0
 		if state == State.ATTACK:
 			_lost_timer += delta
-			if _lost_timer > 1.5:
+			if _lost_timer > 4.5:
 				state = State.ALERT
 				_goto(_last_known)
 

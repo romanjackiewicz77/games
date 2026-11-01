@@ -21,7 +21,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var go := event is InputEventMouseButton and event.pressed
+	var go: bool = event is InputEventMouseButton and event.pressed
 	if event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		go = true
 	if go:

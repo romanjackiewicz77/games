@@ -27,6 +27,12 @@ var player: CharacterBody2D
 var show_grid := false
 var overview := false
 var _plan: Texture2D
+var wave := 1
+var wins := 0
+var countdown := 0.0  # >0: odliczanie do następnej fali
+const WAVE_PAUSE := 5.0
+const WAVE_BONUS_XP := 30
+const WAVE_HP_BONUS := 0.05
 
 
 func _ready() -> void:
@@ -48,7 +54,27 @@ func _ready() -> void:
 		_spawn_pickup(t, _random_floor_pos())
 	var hud := HudScript.new()
 	hud.player = player
+	hud.level = self
 	add_child(hud)
+
+
+func _process(delta: float) -> void:
+	if player.dead:
+		return
+	if countdown > 0.0:
+		countdown -= delta
+		if countdown <= 0.0:
+			wave += 1
+			_spawn_enemies(START_ENEMIES + 2 * (wave - 1), wave)
+		return
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not e.is_queued_for_deletion():
+			return
+	wins += 1
+	player.xp += WAVE_BONUS_XP
+	player.max_hp *= 1.0 + WAVE_HP_BONUS
+	player.hp = player.max_hp
+	countdown = WAVE_PAUSE
 
 
 func _load_map() -> void:

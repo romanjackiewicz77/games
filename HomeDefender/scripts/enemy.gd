@@ -44,6 +44,9 @@ var _dodge_vel := Vector2.ZERO
 var _dodge_time := 0.0
 var _fov := FOV_SEARCH
 var _sees := false
+var _stuck_time := 0.0
+var _stuck_count := 0
+var _free_time := 0.0
 
 
 func _ready() -> void:
@@ -136,7 +139,7 @@ func _physics_process(delta: float) -> void:
 		vel = _dodge_vel
 	elif move_speed > 0.0 and _path_i < _path.size():
 		var to := _path[_path_i] - position
-		if to.length() < 4.0:
+		if to.length() < 8.0:
 			_path_i += 1
 		else:
 			vel = to.normalized() * move_speed
@@ -145,8 +148,39 @@ func _physics_process(delta: float) -> void:
 	if not is_nan(aim_target):
 		facing = rotate_toward(facing, aim_target, 6.0 * delta)
 	if vel != Vector2.ZERO:
+		var before := position
 		position = get_parent().resolve_circle(position + vel * delta, RADIUS)
+		_check_stuck(delta, vel, position.distance_to(before))
+	else:
+		_stuck_time = 0.0
 	queue_redraw()
+
+
+## Gdy przeciwnik chce iść, a prawie się nie przesuwa: omiń punkt, odskocz w bok, w końcu zmień cel.
+func _check_stuck(delta: float, vel: Vector2, moved: float) -> void:
+	if _dodge_time > 0.0 or moved >= vel.length() * delta * 0.3:
+		_stuck_time = 0.0
+		_free_time += delta
+		if _free_time > 1.5:
+			_stuck_count = 0
+		return
+	_free_time = 0.0
+	_stuck_time += delta
+	if _stuck_time < 0.5:
+		return
+	_stuck_time = 0.0
+	_stuck_count += 1
+	if _stuck_count >= 3:
+		_stuck_count = 0
+		if state == State.SEARCH:
+			_pick_patrol()
+		else:
+			_goto(_last_known)
+		return
+	if _path_i < _path.size() - 1:
+		_path_i += 1
+	_dodge_vel = vel.normalized().orthogonal() * (1.0 if randf() < 0.5 else -1.0) * 120.0
+	_dodge_time = 0.3
 
 
 func _update_state(delta: float) -> void:

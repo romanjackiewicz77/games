@@ -30,7 +30,7 @@ var _plan: Texture2D
 var wave := 1
 var wins := 0
 var countdown := 0.0  # >0: odliczanie do następnej fali
-const WAVE_PAUSE := 5.0
+const WAVE_PAUSE := 7.0
 const MenuScript := preload("res://scripts/menu.gd")
 const COMBO_TIME := 4.0
 var started := false

@@ -39,6 +39,10 @@ func _exit_tree() -> void:
 
 
 const DOUBLE_TAP := 0.3
+const RING_INTERVAL := 0.4
+const RING_LIFETIME := 1.2
+var _rings: Array = []
+var _ring_timer := 0.0
 var crouch_lock := false
 var run_lock := false
 var _last_ctrl := -1.0
@@ -91,8 +95,18 @@ func _physics_process(delta: float) -> void:
 		noise_radius = NOISE_CROUCH if crouching else (NOISE_RUN if running else NOISE_WALK)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	aim_angle = (get_global_mouse_position() - global_position).angle()
+	if running and noise_radius > 0.0:
+		_ring_timer -= delta
+		if _ring_timer <= 0.0:
+			_ring_timer = RING_INTERVAL
+			_rings.append({"pos": global_position, "age": 0.0})
+	else:
+		_ring_timer = 0.0
+	for r in _rings:
+		r["age"] += delta
+	_rings = _rings.filter(func(r): return r["age"] < RING_LIFETIME)
 	queue_redraw()
 
 
@@ -103,6 +117,11 @@ func muzzle_position() -> Vector2:
 func _draw() -> void:
 	var aim := Vector2.from_angle(aim_angle)
 	var mouse := get_local_mouse_position()
+	# fala hałasu: rozszerzające się kręgi (linia 50% przezroczysta), zanikają przy granicy
+	for r in _rings:
+		var t: float = r["age"] / RING_LIFETIME
+		draw_arc(to_local(r["pos"]), NOISE_RUN * t, 0.0, TAU, 64,
+			Color(1, 1, 1, 0.5 * (1.0 - t)), 2.0)
 	# zielona linia lufa -> kursor
 	var line_col := BODY_COLOR_CROUCH if crouching else BODY_COLOR
 	line_col.a = 0.9

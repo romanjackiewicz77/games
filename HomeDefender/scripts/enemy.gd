@@ -37,6 +37,8 @@ var _arrow_target := Vector2.ZERO
 var _arrow_time := 0.0
 var _pause := 0.0
 var _t := 0.0
+var _back_time := 0.0
+var _back_cd := randf_range(4.0, 12.0)
 var _look_base := 0.0
 var _tac := Tac.OPEN
 var _tac_timer := 0.0
@@ -179,9 +181,17 @@ func _physics_process(delta: float) -> void:
 			if is_nan(aim_target) and state != State.SEARCH:
 				aim_target = vel.angle()
 	if is_nan(aim_target) and state == State.SEARCH:
-		aim_target = _look_base + sin(_t * 1.6 + float(get_instance_id() % 7)) * 0.9
+		_back_cd -= delta
+		if _back_cd <= 0.0 and _back_time <= 0.0:
+			_back_time = 4.0
+			_back_cd = randf_range(8.0, 16.0)
+		if _back_time > 0.0:
+			_back_time -= delta
+			aim_target = _look_base + PI
+		else:
+			aim_target = _look_base + sin(_t * 1.6 + float(get_instance_id() % 7)) * 0.9
 	if not is_nan(aim_target):
-		facing = rotate_toward(facing, aim_target, 6.0 * delta)
+		facing = rotate_toward(facing, aim_target, (14.0 if _back_time > 0.0 else 6.0) * delta)
 	if vel != Vector2.ZERO:
 		var before := position
 		position = get_parent().resolve_circle(position + vel * delta, RADIUS)

@@ -146,3 +146,5 @@ Mapa może mieć kilka wejść (znak E). Fala 1 pojawia się tylko w jednym wej�
 
 
 Na mapie: niebieskie pola (P) = możliwe miejsca startu gracza (losowane), czerwone pola (E) = wejścia przeciwników. Lewe wejście jest otwarte przez ścianę do wnętrza.
+
+Patrol: co 8–16 s szukający gwałtownie obraca się tyłem do kierunku marszu i patrzy tam przez 4 s (w ataku/alercie nie). HUD pokazuje liczbę przeciwników pozostałych do zabicia.

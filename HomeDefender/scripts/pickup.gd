@@ -3,6 +3,7 @@ extends Node2D
 ## Typy: mag (+4), mag2 (+2, drop po zabitym), medkit, shotgun, silencer.
 
 const PICK_DIST := 26.0
+const SHOTGUN_ICON := preload("res://items/strzelba.png")
 const MEDKIT_ICON := preload("res://items/apteczka.png")
 
 var type := "mag"
@@ -35,8 +36,7 @@ func _draw() -> void:
 			draw_texture_rect(MEDKIT_ICON, Rect2(-14, -14, 28, 28), false)
 			label = "HP"
 		"shotgun":
-			draw_line(Vector2(-12, 0), Vector2(12, 0), Color(0.6, 0.6, 0.65), 3.0)
-			draw_line(Vector2(-12, 3), Vector2(-3, 3), Color(0.5, 0.3, 0.1), 5.0)
+			draw_texture_rect(SHOTGUN_ICON, Rect2(-16, -16, 32, 32), false)
 			label = "2"
 		"silencer":
 			draw_rect(Rect2(-10, -4, 20, 8), Color(0.35, 0.35, 0.4))

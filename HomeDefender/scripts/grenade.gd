@@ -35,6 +35,7 @@ func _physics_process(delta: float) -> void:
 	var bd: bool = lvl.is_blocked(int(floorf(nx / t)), int(floorf(ny / t)))
 	if bx or by or bd:
 		_bounces += 1
+		Sfx.play_at("bounce", position, -6.0)
 		if _bounces > MAX_BOUNCES:
 			_explode()
 			return
@@ -51,6 +52,8 @@ func _physics_process(delta: float) -> void:
 func _explode() -> void:
 	_boom = 0.0
 	var lvl := get_parent()
+	Sfx.play_at("boom", position)
+	lvl.shake(clampf(30.0 * (1.0 - position.distance_to(lvl.player.position) / 700.0), 0.0, 30.0))
 	if not hostile:
 		lvl.director.boosted = true
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -67,7 +70,7 @@ func _explode() -> void:
 	if not p.dead and p.position.distance_to(position) < BLAST_RADIUS \
 			and lvl.has_line_of_sight(position, p.position):
 		p.hp = 0.0
-		p.take_hit()
+		p.take_hit((position - p.position).normalized())
 
 
 func _draw() -> void:

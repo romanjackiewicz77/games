@@ -63,6 +63,11 @@ const PELLET_SPREAD := 9.0
 const PELLET_LIFE := 0.5  # przy połowie prędkości = zasięg ok. 925 px
 const SHOTGUN_DELAY := 0.6
 var dead := false
+var hit_dir := Vector2.ZERO
+var hit_time := 0.0
+var _knife_cd := 0.0
+var _step_t := 0.0
+const KNIFE_RANGE := 48.0
 var xp := 0  # suma punktów doświadczenia z całej gry
 
 
@@ -81,6 +86,7 @@ func select_weapon(w: int) -> void:
 
 
 func pickup(type: String) -> void:
+	Sfx.play("pick")
 	match type:
 		"mag": ammo += 4
 		"mag2": ammo += 2
@@ -94,10 +100,28 @@ func pickup(type: String) -> void:
 			weapon = 1
 
 
+## Cicha eliminacja nożem: tylko przeciwnik, który nie widzi gracza.
+func melee() -> void:
+	if dead or get_tree().paused or _knife_cd > 0.0:
+		return
+	_knife_cd = 0.6
+	Sfx.play("knife")
+	var best: Node2D = null
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_queued_for_deletion() or e._sees or e._t < e.SPAWN_SHIELD:
+			continue
+		if e.position.distance_to(position) < KNIFE_RANGE and (best == null or e.position.distance_to(position) < best.position.distance_to(position)):
+			best = e
+	if best != null:
+		best.stealth_kill = true
+		best.hit((best.position - position).normalized())
+
+
 func throw_grenade() -> void:
 	if dead or get_tree().paused or grenades <= 0:
 		return
 	grenades -= 1
+	Sfx.play("click")
 	var g := Node2D.new()
 	g.set_script(GrenadeScript)
 	g.position = global_position
@@ -129,6 +153,8 @@ func shoot() -> void:
 			p.speed = p.SPEED * 0.5
 			p.pellet_size = randf_range(2.5, 5.0)
 			level.add_child(p)
+		Sfx.play("shotgun")
+		level.shake(7.0)
 		shot_fired.emit(muzzle, Vector2.from_angle(aim_angle), false)
 		return
 	ammo -= 1
@@ -137,12 +163,17 @@ func shoot() -> void:
 	b.position = muzzle
 	b.direction = Vector2.from_angle(aim_angle)
 	level.add_child(b)
+	Sfx.play("silenced" if silencer else "shot")
 	shot_fired.emit(muzzle, b.direction, silencer)
 
 
-func take_hit() -> void:
+func take_hit(from_dir := Vector2.ZERO) -> void:
 	if dead:
 		return
+	hit_dir = from_dir
+	hit_time = 0.9
+	Sfx.play("hurt")
+	get_parent().shake(12.0)
 	hp = maxf(hp - max_hp * HIT_DAMAGE, 0.0)
 	if hp <= 0.0:
 		dead = true
@@ -179,6 +210,8 @@ func _input(event: InputEvent) -> void:
 			select_weapon(0)
 		elif event.physical_keycode == KEY_2:
 			select_weapon(1)
+		elif event.physical_keycode == KEY_F:
+			melee()
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -235,6 +268,13 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_knife_cd = maxf(_knife_cd - delta, 0.0)
+	hit_time = maxf(hit_time - delta, 0.0)
+	if not dead and velocity.length() > 20.0 and not crouching:
+		_step_t -= delta
+		if _step_t <= 0.0:
+			_step_t = 0.22 if running else 0.4
+			Sfx.play("step", -10.0)
 	aim_angle = (get_global_mouse_position() - global_position).angle()
 	if running and noise_radius > 0.0:
 		_ring_timer -= delta
@@ -264,6 +304,9 @@ func _draw() -> void:
 		draw_circle(to_local(r["pos"]), NOISE_RUN * t, Color(0.5, 0.72, 1.0, 0.25 * fade))
 		draw_arc(to_local(r["pos"]), NOISE_RUN * t, 0.0, TAU, 64,
 			Color(c.r, c.g, c.b, 0.75 * fade), 2.0)
+	if hit_time > 0.0 and hit_dir != Vector2.ZERO:
+		var ha := hit_dir.angle()
+		draw_arc(Vector2.ZERO, RADIUS + 14.0, ha - 0.6, ha + 0.6, 16, Color(1.0, 0.05, 0.05, hit_time / 0.9), 6.0)
 	# zielona linia lufa -> kursor
 	var line_col := BODY_COLOR_CROUCH if crouching else BODY_COLOR
 	line_col.a = 0.5

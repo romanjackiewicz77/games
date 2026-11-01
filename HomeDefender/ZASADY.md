@@ -209,3 +209,10 @@ Po zabiciu wszystkich przeciwnik�w: +1 wygrana, +30 pd, +5% maks. HP, pe�ne lecz
 Od 8. fali wszyscy przeciwnicy s� Zawodowcami.
 
 Zasi�g rzutu granatem +25%: gracz do 560 px, przeciwnik 170�620 px.
+
+## v2.0 – etap 6 (fale, nowe typy, dźwięk, menu)
+- Nowi przeciwnicy: Pancerny (2 trafienia, od fali 2), Szturmowiec (strzelba, zbliża się, od fali 3), Snajper (laser 1,2 s, duży zasięg, od fali 4). Od fali 8 pula: Zawodowiec, Pancerny, Szturmowiec, Snajper.
+- Wynik i combo (4 s, do x5); cicha eliminacja nożem (F) = x2.
+- Zdarzenia od fali 3 (~40%): ciemność (przeciwnicy widzą krócej) lub alarm (posiłki ze wszystkich wejść).
+- Dźwięki generowane w kodzie (sfx.gd), wstrząs kamery, hit-stop, czerwony łuk kierunku trafienia.
+- Menu startowe, wynik końcowy i rekord (user://best.cfg). R = restart bez menu.

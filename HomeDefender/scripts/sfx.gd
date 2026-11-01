@@ -1,0 +1,116 @@
+extends Node
+## Efekty dźwiękowe generowane w kodzie (bez plików). Sfx.play("nazwa") lub Sfx.play_at("nazwa", pozycja).
+## Miejsce na muzykę: dodaj AudioStreamPlayer z własnym plikiem w Sfx.start_music().
+
+const RATE := 22050
+const POOL := 14
+
+var _sounds := {}
+var _players: Array[AudioStreamPlayer] = []
+var _next := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in POOL:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_players.append(p)
+	_sounds["shot"] = _noise(0.22, 14.0, 0.9, 140.0)
+	_sounds["silenced"] = _noise(0.12, 25.0, 0.3, 0.0)
+	_sounds["shotgun"] = _noise(0.45, 7.0, 1.0, 90.0)
+	_sounds["enemy_shot"] = _noise(0.18, 16.0, 0.6, 200.0)
+	_sounds["boom"] = _noise(0.9, 4.0, 1.0, 55.0)
+	_sounds["bounce"] = _tone(900.0, 0.05, 40.0, 0.4)
+	_sounds["step"] = _noise(0.05, 40.0, 0.25, 80.0)
+	_sounds["knife"] = _noise(0.15, 12.0, 0.4, 0.0, true)
+	_sounds["pick"] = _tone(880.0, 0.12, 12.0, 0.4, 1320.0)
+	_sounds["kill"] = _tone(180.0, 0.14, 14.0, 0.5, 90.0)
+	_sounds["ping"] = _tone(1500.0, 0.12, 14.0, 0.5, 1100.0)
+	_sounds["hurt"] = _tone(140.0, 0.35, 6.0, 0.8, 60.0)
+	_sounds["laser"] = _tone(2200.0, 0.1, 8.0, 0.25)
+	_sounds["wave"] = _tone(520.0, 0.5, 4.0, 0.5, 780.0)
+	_sounds["alarm"] = _siren()
+	_sounds["click"] = _tone(600.0, 0.04, 40.0, 0.3)
+
+
+func start_music() -> void:
+	pass
+
+
+func play(sound: String, volume_db := 0.0) -> void:
+	if not _sounds.has(sound):
+		return
+	var p := _players[_next]
+	_next = (_next + 1) % POOL
+	p.stream = _sounds[sound]
+	p.volume_db = volume_db
+	p.pitch_scale = randf_range(0.93, 1.07)
+	p.play()
+
+
+## Głośność maleje z odległością od gracza.
+func play_at(sound: String, pos: Vector2, volume_db := 0.0) -> void:
+	var lvl := get_tree().current_scene
+	var pl = lvl.get("player") if lvl != null else null
+	var d: float = pos.distance_to(pl.position) if pl != null else 0.0
+	var att := -clampf(d / 1000.0, 0.0, 1.0) * 24.0
+	play(sound, volume_db + att)
+
+
+func _wav(data: PackedFloat32Array) -> AudioStreamWAV:
+	var bytes := PackedByteArray()
+	bytes.resize(data.size() * 2)
+	for i in data.size():
+		bytes.encode_s16(i * 2, int(clampf(data[i], -1.0, 1.0) * 32000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.data = bytes
+	return w
+
+
+## Szum z zanikaniem (decay), opcjonalnie niski "łomot" (thump Hz) i filtr (hiss = szum wysokotonowy).
+func _noise(length: float, decay: float, amp: float, thump: float, hiss := false) -> AudioStreamWAV:
+	var n := int(length * RATE)
+	var d := PackedFloat32Array()
+	d.resize(n)
+	var low := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var env := exp(-decay * t)
+		var s := randf_range(-1.0, 1.0)
+		if not hiss:
+			low += (s - low) * 0.3
+			s = low * 1.6
+		var v := s * env * amp
+		if thump > 0.0:
+			v += sin(TAU * thump * t) * env * amp * 0.8
+		d[i] = v
+	return _wav(d)
+
+
+func _tone(freq: float, length: float, decay: float, amp: float, freq_end := 0.0) -> AudioStreamWAV:
+	var n := int(length * RATE)
+	var d := PackedFloat32Array()
+	d.resize(n)
+	var phase := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var f := freq if freq_end <= 0.0 else lerpf(freq, freq_end, t / length)
+		phase += TAU * f / RATE
+		d[i] = sin(phase) * exp(-decay * t) * amp
+	return _wav(d)
+
+
+func _siren() -> AudioStreamWAV:
+	var n := int(1.6 * RATE)
+	var d := PackedFloat32Array()
+	d.resize(n)
+	var phase := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var f := 700.0 + 300.0 * sin(TAU * 1.25 * t)
+		phase += TAU * f / RATE
+		d[i] = sin(phase) * 0.35
+	return _wav(d)

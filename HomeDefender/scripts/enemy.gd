@@ -21,6 +21,9 @@ const KINDS := [
 	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "cover": 0.15, "spread": 25.0, "fov_search": 45.0, "fov_shoot": 15.0, "xp": 10},
 	{"name": "Ĺšredniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "cover": 0.85, "spread": 10.0, "fov_search": 55.0, "fov_shoot": 25.0, "xp": 20},
 	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "cover": 1.0, "spread": 3.0, "fov_search": 95.0, "fov_shoot": 95.0, "xp": 40},
+	{"name": "Pancerny", "color": Color(0.35, 0.4, 0.5), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.5, "spread": 8.0, "fov_search": 60.0, "fov_shoot": 40.0, "xp": 60, "hp": 2},
+	{"name": "Szturmowiec", "color": Color(0.85, 0.15, 0.15), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.0, "spread": 14.0, "fov_search": 70.0, "fov_shoot": 60.0, "xp": 50, "pellets": 6},
+	{"name": "Snajper", "color": Color(0.1, 0.45, 0.3), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.6, "spread": 0.4, "fov_search": 40.0, "fov_shoot": 30.0, "xp": 70, "sight": 1100.0}
 ]
 
 enum State { SEARCH, ALERT, ATTACK }
@@ -73,6 +76,10 @@ var _dodge_time := 0.0
 var _fov := 1.0
 var _sees := false
 var has_grenade := true
+var _hp := 1
+var _charge := 0.0  # snajper: czas do strzału (laser widoczny)
+var _flash := 0.0
+var stealth_kill := false
 var _stuck_time := 0.0
 var _stuck_count := 0
 var _free_time := 0.0
@@ -80,6 +87,7 @@ var _free_time := 0.0
 
 func _ready() -> void:
 	add_to_group("enemies")
+	_hp = KINDS[kind].get("hp", 1)
 	facing = randf() * TAU
 	_pick_patrol()
 
@@ -90,6 +98,15 @@ const SPAWN_SHIELD := 5.0
 func hit(dir: Vector2) -> void:
 	if _t < SPAWN_SHIELD:
 		return
+	if stealth_kill:
+		_hp = 1
+	_hp -= 1
+	if _hp > 0:
+		_flash = 0.15
+		Sfx.play_at("ping", position)
+		return
+	Sfx.play_at("kill", position)
+	get_parent().on_enemy_killed(self)
 	var blood := Node2D.new()
 	blood.set_script(BloodScript)
 	blood.position = position + dir * 10.0
@@ -145,8 +162,19 @@ func _hear(pos: Vector2) -> void:
 	_goto_safe(pos)
 
 
+func _sight() -> float:
+	return KINDS[kind].get("sight", SIGHT_RANGE) * get_parent().light
+
+
 func _physics_process(delta: float) -> void:
 	_t += delta
+	_flash = maxf(_flash - delta, 0.0)
+	if _charge > 0.0:
+		_charge -= delta
+		if _charge <= 0.0 and not player.dead:
+			facing = (player.position - position).angle()
+			_fire()
+			_shoot_cd = 3.5
 	_arrow_time = maxf(_arrow_time - delta, 0.0)
 	_say_time = maxf(_say_time - delta, 0.0)
 	if _reply_delay > 0.0:
@@ -199,6 +227,12 @@ func _physics_process(delta: float) -> void:
 				aim_target = (player.position - position).angle()
 				# widzi gracza: strzela z miejsca, z maksymalnej odległości, bez podchodzenia
 				_try_shoot(delta)
+				if kind == 4 and position.distance_to(player.position) > 220.0:
+					_repath_timer -= delta
+					if _repath_timer <= 0.0:
+						_repath_timer = 0.5
+						_goto(player.position)
+					move_speed = 170.0
 			else:
 				move_speed = 250.0
 				if _path_i >= _path.size():
@@ -285,7 +319,7 @@ func _update_state(delta: float) -> void:
 			_repath_timer = 0.0
 			if kind == 0:
 				_shoot_cd = maxf(_shoot_cd, 0.6)
-			if kind >= 1:
+			if kind in [1, 2, 3]:
 				facing = (player.position - position).angle()
 				_shoot_cd = randf_range(0.5, 1.0)
 				_fire()
@@ -307,7 +341,7 @@ func _can_see_player() -> bool:
 		return false
 	var to := player.position - position
 	var d := to.length()
-	if d > SIGHT_RANGE * player.visibility:
+	if d > _sight() * player.visibility:
 		return false
 	if d > 30.0 and absf(angle_difference(facing, to.angle())) > _fov * 0.5:
 		return false
@@ -352,7 +386,7 @@ func _find_peek() -> bool:
 		var t := position + Vector2.from_angle(randf() * TAU) * randf_range(25.0, 160.0)
 		if lvl.is_blocked(floori(t.x / lvl.TILE), floori(t.y / lvl.TILE)):
 			continue
-		if t.distance_to(player.position) > SIGHT_RANGE * 0.8 \
+		if t.distance_to(player.position) > _sight() * 0.8 \
 				or not lvl.has_line_of_sight(t, player.position):
 			continue
 		var p: PackedVector2Array = lvl.find_path(position, t)
@@ -418,6 +452,13 @@ func _try_shoot(delta: float) -> void:
 	var aim := (player.position - position).angle()
 	if absf(angle_difference(facing, aim)) > 0.25:
 		return
+	if kind == 4 and position.distance_to(player.position) > 320.0:
+		return
+	if kind == 5:
+		if _charge <= 0.0:
+			_charge = 1.2
+			Sfx.play_at("laser", position)
+		return
 	_shoot_cd = randf_range(0.5, 1.0)
 	_peek_shot = true
 	_fire()
@@ -426,6 +467,20 @@ func _try_shoot(delta: float) -> void:
 func _fire() -> void:
 	var k: Dictionary = KINDS[kind]
 	if randf() < k["forget"]:
+		return
+	Sfx.play_at("enemy_shot", position)
+	if k.has("pellets"):
+		for _i in k["pellets"]:
+			var pb := Node2D.new()
+			pb.set_script(BulletScript)
+			pb.direction = Vector2.from_angle(facing + deg_to_rad(randf_range(-k["spread"], k["spread"])))
+			pb.position = position + pb.direction * MUZZLE
+			pb.from_player = false
+			pb.color = Color(1.0, 0.35, 0.1)
+			pb.pellet_size = 3.5
+			pb.speed = 1800.0
+			pb.life = 0.2
+			get_parent().add_child(pb)
 		return
 	var b := Node2D.new()
 	b.set_script(BulletScript)
@@ -540,7 +595,15 @@ func _draw() -> void:
 		draw_line(to, to - dir.rotated(-0.5) * 24.0, arrow_col, 3.0)
 	if _t < SPAWN_SHIELD:
 		col = Color(0.3, 0.8, 1.0) if int(_t * 8.0) % 2 == 0 else Color(1, 1, 1)
+	if _flash > 0.0:
+		col = Color(1, 1, 1)
 	draw_circle(Vector2.ZERO, RADIUS, col)
+	if _hp > 1:
+		draw_arc(Vector2.ZERO, RADIUS + 3.0, 0.0, TAU, 24, Color(0.75, 0.8, 0.9), 4.0)
+	if _charge > 0.0:
+		var ld := Vector2.from_angle(facing)
+		var ll: float = get_parent().ray_dist(position, ld, 1300.0)
+		draw_line(ld * MUZZLE, ld * ll, Color(1.0, 0.05, 0.05, 0.35 + 0.5 * (1.0 - _charge / 1.2)), 2.0)
 	if _say_time > 0.0:
 		_draw_bubble(_say_text)
 	draw_line(Vector2.from_angle(facing) * RADIUS * 0.6, Vector2.from_angle(facing) * MUZZLE,
@@ -577,7 +640,7 @@ func _draw_fov() -> void:
 	for i in n + 1:
 		var a := facing - _fov * 0.5 + _fov * float(i) / n
 		var dir := Vector2.from_angle(a)
-		pts.append(dir * lvl.ray_dist(position, dir, SIGHT_RANGE, lvl.BED_SIGHT))
+		pts.append(dir * lvl.ray_dist(position, dir, _sight(), lvl.BED_SIGHT))
 	var base := Color(1, 0.1, 0.1) if state == State.ATTACK else Color(0.1, 0.85, 0.1)
 	if not Geometry2D.triangulate_polygon(pts).is_empty():
 		draw_colored_polygon(pts, Color(base, 0.12))

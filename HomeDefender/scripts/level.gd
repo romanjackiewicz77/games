@@ -31,6 +31,19 @@ var wave := 1
 var wins := 0
 var countdown := 0.0  # >0: odliczanie do następnej fali
 const WAVE_PAUSE := 5.0
+const MenuScript := preload("res://scripts/menu.gd")
+const COMBO_TIME := 4.0
+var started := false
+var score := 0
+var kills := 0
+var combo := 0
+var combo_t := 0.0
+var light := 1.0  # mnożnik zasięgu widzenia przeciwników (ciemność = 0,55)
+var event_text := ""
+var event_time := 0.0
+var _alarm_timer := 0.0
+var _shake := 0.0
+var _dark: CanvasModulate
 const WAVE_BONUS_XP := 30
 const WAVE_HP_BONUS := 0.05
 
@@ -56,10 +69,94 @@ func _ready() -> void:
 	hud.player = player
 	hud.level = self
 	add_child(hud)
+	player.died.connect(_on_player_died)
+	Engine.time_scale = 1.0
+	started = Engine.get_meta("skip_menu", false)
+	if Engine.has_meta("skip_menu"):
+		Engine.remove_meta("skip_menu")
+	if not started:
+		var menu := MenuScript.new()
+		menu.level = self
+		add_child(menu)
+		get_tree().paused = true
+
+
+func shake(amount: float) -> void:
+	_shake = maxf(_shake, amount)
+
+
+func hitstop(time := 0.06) -> void:
+	Engine.time_scale = 0.15
+	await get_tree().create_timer(time, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+
+func on_enemy_killed(e: Node) -> void:
+	combo = combo + 1 if combo_t > 0.0 else 1
+	combo_t = COMBO_TIME
+	var gain: int = e.KINDS[e.kind]["xp"] * mini(combo, 5) * (2 if e.stealth_kill else 1)
+	score += gain
+	kills += 1
+	if e.stealth_kill:
+		event_text = "Cicha eliminacja! x2"
+		event_time = 1.5
+	else:
+		hitstop()
+
+
+func best_score() -> int:
+	var cfg := ConfigFile.new()
+	cfg.load("user://best.cfg")
+	return int(cfg.get_value("best", "score", 0))
+
+
+func _on_player_died() -> void:
+	if score > best_score():
+		var cfg := ConfigFile.new()
+		cfg.set_value("best", "score", score)
+		cfg.save("user://best.cfg")
+	Sfx.play("hurt")
+
+
+func _start_event() -> void:
+	light = 1.0
+	_alarm_timer = 0.0
+	if _dark != null:
+		_dark.color = Color.WHITE
+	if wave < 3 or randf() > 0.4:
+		return
+	if randf() < 0.5:
+		light = 0.55
+		if _dark == null:
+			_dark = CanvasModulate.new()
+			add_child(_dark)
+		_dark.color = Color(0.4, 0.4, 0.55)
+		event_text = "Zgaszono światło! Przeciwnicy widzą krócej"
+	else:
+		_alarm_timer = randf_range(8.0, 14.0)
+		event_text = "Uwaga: ktoś włączy alarm..."
+	event_time = 4.0
 
 
 func _process(delta: float) -> void:
+	combo_t = maxf(combo_t - delta, 0.0)
+	if combo_t <= 0.0:
+		combo = 0
+	event_time = maxf(event_time - delta, 0.0)
+	var cam := player.get_node_or_null("Camera")
+	if cam != null:
+		cam.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake
+	_shake = move_toward(_shake, 0.0, 60.0 * delta)
 	if player.dead:
+		return
+	if _alarm_timer > 0.0:
+		_alarm_timer -= delta
+		if _alarm_timer <= 0.0:
+			Sfx.play("alarm")
+			event_text = "ALARM! Posiłki!"
+			event_time = 3.0
+			_spawn_enemies(maxi(2, (START_ENEMIES + 2 * (wave - 1)) / 2), wave, true)
+			return
 		return
 	if countdown > 0.0:
 		countdown -= delta
@@ -75,6 +172,10 @@ func _process(delta: float) -> void:
 	player.max_hp *= 1.0 + WAVE_HP_BONUS
 	player.hp = player.max_hp
 	countdown = WAVE_PAUSE
+	Sfx.play("wave")
+	light = 1.0
+	if _dark != null:
+		_dark.color = Color.WHITE
 
 
 func _load_map() -> void:
@@ -394,16 +495,31 @@ func _entry_zones() -> Array:
 	return zones
 
 
-func _spawn_enemies(count: int, wave := 1) -> void:
-	director.boosted = false
+func _pick_kind(w: int) -> int:
+	if w >= 8:
+		return [2, 2, 3, 4, 5].pick_random()
+	var pool := [0, 1, 2]
+	if w >= 2:
+		pool.append(3)
+	if w >= 3:
+		pool.append(4)
+	if w >= 4:
+		pool.append(5)
+	return pool.pick_random()
+
+
+func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
+	if not extra:
+		director.boosted = false
+		_start_event()
 	var zones := _entry_zones()
-	if wave == 1:
+	if wave == 1 and not extra:
 		zones = [zones.pick_random()]
 	for z in zones:
 		z.shuffle()
 	for i in count:
 		var e := EnemyScript.new()
-		e.kind = 2 if wave >= 8 else randi() % 3
+		e.kind = _pick_kind(wave)
 		var z: Array = zones[i % zones.size()]
 		e.position = z[(i / zones.size()) % z.size()]
 		e.player = player
@@ -411,6 +527,8 @@ func _spawn_enemies(count: int, wave := 1) -> void:
 			player.xp += xp
 			_spawn_pickup(_drop_type(), e.position, true))
 		add_child(e)
+		if extra:
+			e.call_alert(player.position)
 
 
 func _drop_type() -> String:

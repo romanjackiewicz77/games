@@ -25,7 +25,7 @@ func _ready() -> void:
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_label)
 	_center = Label.new()
-	_center.add_theme_font_size_override("font_size", 48)
+	_center.add_theme_font_size_override("font_size", 40)
 	_center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_center.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -34,13 +34,16 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var left := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion()).size()
-	_label.text = "Fala %d     Wygrane: %d     %s     Ammo: %d     Grenades: %d     HP: %d / %d     XP: %d     Enemies left: %d" % [
-		level.wave, level.wins, player.weapon_name(), player.weapon_ammo(), player.grenades, ceili(player.hp), ceili(player.max_hp), player.xp, left]
+	_label.text = "Fala %d     Wygrane: %d     %s     Ammo: %d     Grenades: %d     HP: %d / %d     XP: %d     Wynik: %d%s     Enemies left: %d" % [
+		level.wave, level.wins, player.weapon_name(), player.weapon_ammo(), player.grenades, ceili(player.hp), ceili(player.max_hp), player.xp, level.score, (" (x%d)" % mini(level.combo, 5)) if level.combo > 1 else "", left]
 	if player.dead:
-		_center.text = "GAME OVER\nR - restart"
+		_center.text = "GAME OVER\nFala %d   Zabici: %d   Wynik: %d\nNajlepszy wynik: %d\nR - restart" % [level.wave, level.kills, level.score, maxi(level.best_score(), level.score)]
 		_center.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))
 	elif level.countdown > 0.0:
 		_center.text = "Fala %d zaliczona!\nNastępna za %d s" % [level.wave, ceili(level.countdown)]
+		_center.remove_theme_color_override("font_color")
+	elif level.event_time > 0.0:
+		_center.text = level.event_text
 		_center.remove_theme_color_override("font_color")
 	elif get_tree().paused:
 		_center.text = "PAUSE"
@@ -52,8 +55,11 @@ func _process(_delta: float) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo:
 		return
+	if not level.started:
+		return
 	if event.keycode == KEY_SPACE and not player.dead:
 		get_tree().paused = not get_tree().paused
 	elif event.keycode == KEY_R and player.dead:
 		get_tree().paused = false
+		Engine.set_meta("skip_menu", true)
 		get_tree().reload_current_scene()

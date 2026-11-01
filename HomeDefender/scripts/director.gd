@@ -68,7 +68,7 @@ func _manage_group(delta: float) -> void:
 	_track_rooms(all, lvl)
 	var best = all[0]
 	for e in all:
-		if e.kind > best.kind or (e.kind == best.kind and e.get_instance_id() < best.get_instance_id()):
+		if mini(e.kind, 2) > mini(best.kind, 2) or (mini(e.kind, 2) == mini(best.kind, 2) and e.get_instance_id() < best.get_instance_id()):
 			best = e
 	leader = best
 	for e in all:

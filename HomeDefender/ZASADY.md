@@ -9,7 +9,7 @@ Widok 2D z góry, Godot 4. Zasady oparte na SWAT Intruders; wartości oznaczone 
 - Prędkości chodu, biegu i kucania: **(do ustalenia)**.
 - Hałas ruchu:
   - chód: ledwie słyszalny,
-  - bieg: dobrze słyszalny, promień słyszalności **(do ustalenia)**,
+  - bieg: dobrze słyszalny, promień 400 px (chód 40 px, kucanie 0),
   - kucanie: cichy ruch (zasady **do ustalenia**).
 - Kucanie: gracz widoczny o 50% mniej (przeciwnicy trudniej go identyfikują). Ikona gracza jest wtedy ciemniejsza.
 
@@ -96,7 +96,8 @@ Ikona znika z mapy po podniesieniu. Gracz podnosi przedmiot, podchodząc do nieg
   - gracz kucający jest widoczny o 50% mniej,
   - wizualizacja szukania, patrz sekcja 10.
 - **Słuch**
-  - przeciwnik może usłyszeć gracza (zasady **do ustalenia**): bieg, strzał, brak tłumika,
+  - przeciwnik może usłyszeć gracza: bieg, strzał, brak tłumika,
+  - głośność maleje liniowo z odległością: 100% przy graczu → 0% na granicy promienia (bieg 400 px, chód 40 px); szansa usłyszenia przez przeciwnika zależy od głośności (dalej = mniej czujny),
   - po usłyszeniu pojawia się nad nim ikona **!** na 4 s,
   - jeśli przeciwnik usłyszał gracza i jednocześnie go widzi, ikona się nie pojawia.
 

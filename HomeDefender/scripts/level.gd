@@ -534,7 +534,11 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 
 func _drop_type() -> String:
 	var r := randf()
-	return "mag2" if r < 0.5 else ("shells" if r < 0.85 else "grenade")
+	if r < 0.47:
+		return "mag2"
+	if r < 0.80:
+		return "shells"
+	return "grenade" if r < 0.94 else "medkit"
 
 
 func _spawn_pickup(type: String, pos: Vector2, toss := false) -> void:

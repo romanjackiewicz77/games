@@ -21,9 +21,9 @@ const BloodScript := preload("res://scripts/blood.gd")
 
 # unik, zapominanie strzału, strzał w zwolnionym tempie, nagroda pd
 const KINDS := [
-	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.30, "xp": 10},
-	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.40, "forget": 0.15, "slow": 0.0, "xp": 20},
-	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.75, "forget": 0.0, "slow": 0.0, "xp": 40},
+	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "xp": 10},
+	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "xp": 20},
+	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "xp": 40},
 ]
 
 enum State { SEARCH, ALERT, ATTACK }

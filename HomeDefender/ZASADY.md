@@ -80,10 +80,10 @@ Ikona znika z mapy po podniesieniu. Gracz podnosi przedmiot, podchodząc do nieg
 | | **Amator** | **Średniak** | **Zawodowiec** |
 | --- | --- | --- | --- |
 | Kolor | żółty | pomarańczowy | fioletowy |
-| Unik pocisków | 0% | 40% | 75% |
+| Unik pocisków | 0% | 10% | 20% |
 | Dobra kryjówka | 15% | 85% | 100% |
 | „Zapomina" strzelić | 30% | 15% | 0% |
-| Strzał w zwolnionym tempie | 30% | 0% | 0% |
+| Strzał w zwolnionym tempie | 10% | 0% | 0% |
 | Nagroda za zabicie | 10 pd | 20 pd | 40 pd |
 
 - Szukają gracza, po znalezieniu strzelają z rozrzutem.

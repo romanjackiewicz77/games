@@ -57,6 +57,8 @@ var reload_left := 0.0
 var _reload_total := 1.0
 var has_shotgun := false
 var silencer := false
+var silencer_shots := 0
+const SILENCER_SHOTS := 16  # 2 magazynki
 var grenades := 2
 var weapon := 0  # 0 = pistolet, 1 = strzelba
 var _cooldown := 0.0
@@ -106,7 +108,9 @@ func pickup(type: String) -> void:
 		"grenade": grenades += 1
 		"shells": shells_reserve += 2
 		"medkit": hp = max_hp
-		"silencer": silencer = true
+		"silencer":
+			silencer = true
+			silencer_shots += SILENCER_SHOTS
 		"shotgun":
 			has_shotgun = true
 			shells = SHELLS_MAX
@@ -178,6 +182,12 @@ func shoot() -> void:
 	level.add_child(b)
 	Sfx.play("silenced" if silencer else "shot")
 	shot_fired.emit(muzzle, b.direction, silencer)
+	if silencer:
+		silencer_shots -= 1
+		if silencer_shots <= 0:
+			silencer = false
+			level.event_text = "Silencer worn out!"
+			level.event_time = 2.5
 
 
 func take_hit(from_dir := Vector2.ZERO) -> void:

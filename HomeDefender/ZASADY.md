@@ -169,3 +169,9 @@ Reakcja na strzał/hałas: przeciwnik idzie w tamtą stronę, ale zatrzymuje si�
 - **Strzał z dystansu**: przeciwnik, który widzi gracza, stoi w miejscu i strzela z maksymalnej odległości (nie podchodzi).
 
 - **Wzmocnienie po strzale**: po pierwszym wykrytym strzale gracza przeciwnicy dostają jednorazowo +40% do: zasięgu wezwania grupy (600 px), czasu utraty celu (4,5 s), dokładności (mniejszy rozrzut) i limitu strzelców w salwie (3). Trwa do zabicia wszystkich przeciwników fali; nowa fala zaczyna bez wzmocnienia.
+
+## Etap 5 – zaimplementowane (założenia do potwierdzenia)
+- Pistolet 8 naboi na start; strzelba: pojemność 2, **osobna amunicja (łuski)**, 6 śrucin ±9°, zasięg ok. 600 px, przeładowanie 0,6 s; rolka myszy / klawisze 1, 2.
+- Granat (PPM): **2 na start, bez dodatkowych**; rzut w kierunku kursora (siła ~ odległość), toczy się z tarciem, 2 odbicia od ścian (3. = wybuch), wybucha po zatrzymaniu; promień zabicia 140 px (z linią widzenia, **zabija też gracza**), przeciwnicy w 900 px słyszą wybuch (aktywuje wzmocnienie +40%).
+- Przedmioty (po 1 losowo na mapie): magazynek +4, apteczka (pełne HP), strzelba (+2 łuski i przełączenie), silencer (**na stałe**: strzały pistoletem są niesłyszalne). Zabity przeciwnik zostawia magazynek +2.
+- Ikony rysowane kodem (brak plików apteczka.png / strzelba.png w repo).

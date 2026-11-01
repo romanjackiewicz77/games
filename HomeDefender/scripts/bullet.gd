@@ -10,6 +10,7 @@ const FURNITURE_STOP_CHANCE := 0.35
 const FURNITURE_ENERGY_LOSS := 0.35
 
 var direction := Vector2.RIGHT
+var life := LIFETIME
 var energy := 1.0
 var speed := SPEED
 var from_player := true
@@ -20,7 +21,7 @@ var _last_tile := Vector2i(-1, -1)
 
 func _physics_process(delta: float) -> void:
 	_age += delta
-	if _age > LIFETIME:
+	if _age > life:
 		queue_free()
 		return
 	var level := get_parent()

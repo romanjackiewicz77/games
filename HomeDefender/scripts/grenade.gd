@@ -1,0 +1,75 @@
+extends Node2D
+## Granat: toczy się z tarciem, odbija się od ścian (max 2 odbicia, trzecie = wybuch),
+## po zatrzymaniu od razu wybucha. Zabija w promieniu wybuchu (z linią widzenia), także gracza.
+
+const FRICTION := 450.0
+const BLAST_RADIUS := 140.0
+const NOISE_RADIUS := 900.0
+const MAX_BOUNCES := 2
+const BOOM_TIME := 0.45
+
+var vel := Vector2.ZERO
+var _bounces := 0
+var _boom := -1.0
+
+
+func _physics_process(delta: float) -> void:
+	if _boom >= 0.0:
+		_boom += delta
+		if _boom > BOOM_TIME:
+			queue_free()
+		queue_redraw()
+		return
+	var lvl := get_parent()
+	var speed := maxf(vel.length() - FRICTION * delta, 0.0)
+	vel = vel.normalized() * speed
+	if speed < 15.0:
+		_explode()
+		return
+	var t: float = lvl.TILE
+	var nx := position.x + vel.x * delta
+	var ny := position.y + vel.y * delta
+	var bx: bool = lvl.is_blocked(int(floorf(nx / t)), int(floorf(position.y / t)))
+	var by: bool = lvl.is_blocked(int(floorf(position.x / t)), int(floorf(ny / t)))
+	var bd: bool = lvl.is_blocked(int(floorf(nx / t)), int(floorf(ny / t)))
+	if bx or by or bd:
+		_bounces += 1
+		if _bounces > MAX_BOUNCES:
+			_explode()
+			return
+		if bx or not by:
+			vel.x = -vel.x
+		if by or not bx:
+			vel.y = -vel.y
+		vel *= 0.6
+	else:
+		position = Vector2(nx, ny)
+	queue_redraw()
+
+
+func _explode() -> void:
+	_boom = 0.0
+	var lvl := get_parent()
+	lvl.director.boosted = true
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_queued_for_deletion():
+			continue
+		var d: float = e.position.distance_to(position)
+		if d < BLAST_RADIUS and lvl.has_line_of_sight(position, e.position):
+			e.hit((e.position - position).normalized())
+		elif d < NOISE_RADIUS:
+			e._hear(position)
+	var p: Node2D = lvl.player
+	if not p.dead and p.position.distance_to(position) < BLAST_RADIUS \
+			and lvl.has_line_of_sight(position, p.position):
+		p.take_hit()
+
+
+func _draw() -> void:
+	if _boom < 0.0:
+		draw_circle(Vector2.ZERO, 6.0, Color(0.1, 0.35, 0.1))
+		draw_arc(Vector2.ZERO, 6.0, 0.0, TAU, 16, Color(0.0, 0.0, 0.0), 1.5)
+		return
+	var k := _boom / BOOM_TIME
+	draw_circle(Vector2.ZERO, BLAST_RADIUS * minf(k * 2.0, 1.0), Color(1.0, 0.55, 0.1, 0.6 * (1.0 - k)))
+	draw_arc(Vector2.ZERO, BLAST_RADIUS * minf(k * 2.0, 1.0), 0.0, TAU, 48, Color(1.0, 0.9, 0.3, 1.0 - k), 3.0)

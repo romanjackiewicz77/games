@@ -33,8 +33,8 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var left := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion()).size()
-	_label.text = "%s     Ammo: %d     HP: %d / %d     XP: %d     Enemies left: %d" % [
-		player.weapon_name, player.ammo, ceili(player.hp), ceili(player.max_hp), player.xp, left]
+	_label.text = "%s     Ammo: %d     Grenades: %d     HP: %d / %d     XP: %d     Enemies left: %d" % [
+		player.weapon_name(), player.weapon_ammo(), player.grenades, ceili(player.hp), ceili(player.max_hp), player.xp, left]
 	if player.dead:
 		_center.text = "GAME OVER\nR - restart"
 		_center.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))

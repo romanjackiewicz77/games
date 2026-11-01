@@ -50,13 +50,64 @@ signal died
 var max_hp := 100.0
 var hp := 100.0
 var ammo := 8  # pistolet: na start jeden magazynek
-var weapon_name := "Pistol"
+var shells := 0  # strzelba (osobna amunicja, pojemność 2)
+var has_shotgun := false
+var silencer := false
+var grenades := 2
+var weapon := 0  # 0 = pistolet, 1 = strzelba
+var _cooldown := 0.0
+const GrenadeScript := preload("res://scripts/grenade.gd")
+const SHELLS_MAX := 2
+const PELLETS := 6
+const PELLET_SPREAD := 9.0
+const PELLET_LIFE := 0.2
+const SHOTGUN_DELAY := 0.6
 var dead := false
 var xp := 0  # suma punktów doświadczenia z całej gry
 
 
+func weapon_name() -> String:
+	return "Shotgun" if weapon == 1 else ("Pistol (silenced)" if silencer else "Pistol")
+
+
+func weapon_ammo() -> int:
+	return shells if weapon == 1 else ammo
+
+
+func select_weapon(w: int) -> void:
+	if w == 1 and not has_shotgun:
+		return
+	weapon = w
+
+
+func pickup(type: String) -> void:
+	match type:
+		"mag": ammo += 4
+		"mag2": ammo += 2
+		"medkit": hp = max_hp
+		"silencer": silencer = true
+		"shotgun":
+			has_shotgun = true
+			shells = SHELLS_MAX
+			weapon = 1
+
+
+func throw_grenade() -> void:
+	if dead or get_tree().paused or grenades <= 0:
+		return
+	grenades -= 1
+	var g := Node2D.new()
+	g.set_script(GrenadeScript)
+	g.position = global_position
+	var dist := (get_global_mouse_position() - global_position).length()
+	g.vel = Vector2.from_angle(aim_angle) * clampf(dist * 3.0, 300.0, 800.0)
+	get_parent().add_child(g)
+
+
 func shoot() -> void:
-	if dead or get_tree().paused or ammo <= 0:
+	if dead or get_tree().paused or _cooldown > 0.0:
+		return
+	if weapon_ammo() <= 0:
 		return
 	var level := get_parent()
 	var muzzle := muzzle_position()
@@ -64,13 +115,25 @@ func shoot() -> void:
 	var tile := Vector2i((muzzle / level.TILE).floor())
 	if level.is_blocked(tile.x, tile.y):
 		muzzle = global_position
+	if weapon == 1:
+		shells -= 1
+		_cooldown = SHOTGUN_DELAY
+		for i in PELLETS:
+			var p := Node2D.new()
+			p.set_script(BulletScript)
+			p.position = muzzle
+			p.direction = Vector2.from_angle(aim_angle + deg_to_rad(randf_range(-PELLET_SPREAD, PELLET_SPREAD)))
+			p.life = PELLET_LIFE
+			level.add_child(p)
+		shot_fired.emit(muzzle, Vector2.from_angle(aim_angle), false)
+		return
 	ammo -= 1
 	var b := Node2D.new()
 	b.set_script(BulletScript)
 	b.position = muzzle
 	b.direction = Vector2.from_angle(aim_angle)
 	level.add_child(b)
-	shot_fired.emit(muzzle, b.direction, false)
+	shot_fired.emit(muzzle, b.direction, silencer)
 
 
 func take_hit() -> void:
@@ -96,6 +159,17 @@ func _input(event: InputEvent) -> void:
 			and event.button_index == MOUSE_BUTTON_LEFT:
 		shoot()
 		return
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			throw_grenade()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			select_weapon(1 - weapon)
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_1:
+			select_weapon(0)
+		elif event.physical_keycode == KEY_2:
+			select_weapon(1)
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -125,6 +199,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_cooldown = maxf(_cooldown - delta, 0.0)
 	if dead:
 		return
 	var dir := Vector2(

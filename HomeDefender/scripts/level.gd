@@ -6,6 +6,7 @@ const PlayerScript := preload("res://scripts/player.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const EnemyScript := preload("res://scripts/enemy.gd")
 const START_ENEMIES := 4
+const PickupScript := preload("res://scripts/pickup.gd")
 const BED_SIGHT := 140.0  # widoczność przez łóżka: 20% zasięgu wzroku (700 px)
 const DirectorScript := preload("res://scripts/director.gd")
 var director: Node
@@ -43,6 +44,8 @@ func _ready() -> void:
 	_build_nav()
 	player.shot_fired.connect(_on_player_shot)
 	_spawn_enemies(START_ENEMIES)
+	for t in ["mag", "medkit", "shotgun", "silencer"]:
+		_spawn_pickup(t, _random_floor_pos())
 	var hud := HudScript.new()
 	hud.player = player
 	add_child(hud)
@@ -378,8 +381,37 @@ func _spawn_enemies(count: int, wave := 1) -> void:
 		var z: Array = zones[i % zones.size()]
 		e.position = z[(i / zones.size()) % z.size()]
 		e.player = player
-		e.killed.connect(func(xp): player.xp += xp)
+		e.killed.connect(func(xp):
+			player.xp += xp
+			_spawn_pickup("mag2", e.position))
 		add_child(e)
+
+
+func _spawn_pickup(type: String, pos: Vector2) -> void:
+	var p := Node2D.new()
+	p.set_script(PickupScript)
+	p.type = type
+	p.player = player
+	p.position = pos
+	add_child(p)
+
+
+## Losowe wolne miejsce w pomieszczeniu, z dala od startu gracza.
+func _random_floor_pos() -> Vector2:
+	for _i in 500:
+		var c := randi_range(2, cols - 3)
+		var r := randi_range(2, rows - 3)
+		var pos := (Vector2(c, r) + Vector2(0.5, 0.5)) * TILE
+		if room_of(pos) < 0 or pos.distance_to(player_start) < 300.0:
+			continue
+		var ok := true
+		for dc in range(-2, 3):
+			for dr in range(-2, 3):
+				if is_blocked(c + dc, r + dr):
+					ok = false
+		if ok:
+			return pos
+	return player_start
 
 
 func _on_player_shot(pos: Vector2, dir: Vector2, silenced: bool) -> void:

@@ -399,8 +399,8 @@ func _spawn_pickup(type: String, pos: Vector2, toss := false) -> void:
 	p.player = player
 	p.position = pos
 	if toss:
-		for _i in 12:
-			var to := pos + Vector2.from_angle(randf() * TAU) * randf_range(25.0, 40.0)
+		for _i in 20:
+			var to := pos + Vector2.from_angle(randf() * TAU) * randf_range(25.0, 75.0)
 			if not is_blocked(int(floorf(to.x / TILE)), int(floorf(to.y / TILE))) and has_line_of_sight(pos, to):
 				p.fly_to = to
 				break

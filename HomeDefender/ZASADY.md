@@ -201,4 +201,4 @@ Zasiêg rzutu granatem +50%: gracz ok. 450 px (by³o 300), przeciwnik rzuca z 170–
 
 Granat gracza spada dok³adnie w miejscu kursora (do 450 px); dalej leci na maksymalny zasiêg w stronê kursora.
 
-Drop z przeciwnika wylatuje po ³uku 25–40 px od miejsca œmierci (0,35 s), nie mo¿na go podnieœæ w locie; l¹duje tylko na wolnym polu.
+Drop z przeciwnika wylatuje po ³uku 25–75 px od miejsca œmierci (0,35 s), nie mo¿na go podnieœæ w locie; l¹duje tylko na wolnym polu.

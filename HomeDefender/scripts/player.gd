@@ -23,7 +23,7 @@ const BODY_COLOR_CROUCH := Color(0.09, 0.2, 0.42)
 
 var crouching := false
 var running := false
-const AIM_TURN_SPEED := 18.0  # rad/s, prędkość celowania (było natychmiast)
+const AIM_TURN_SPEED := 14.0  # rad/s, prędkość celowania (było natychmiast)
 var aim_angle := 0.0
 ## Mnożnik widoczności dla przeciwników (kucanie = 50% mniej).
 var visibility := 1.0

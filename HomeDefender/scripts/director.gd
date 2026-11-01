@@ -1,15 +1,15 @@
 extends Node
-## Director: koordynuje grupę przeciwników.
-## - tryb ognia zmienia się co 5–9 s: naprzemienny (strzela jeden naraz) albo salwy (wszyscy naraz),
-## - atakujący zajmują różne pozycje wokół gracza (okrążanie),
-## - gdy jeden zauważy gracza, wzywa pobliskich kolegów.
+## Director: koordynuje grupÄ™ przeciwnikĂłw.
+## - tryb ognia zmienia siÄ™ co 5â€“9 s: naprzemienny (strzela jeden naraz) albo salwy (wszyscy naraz),
+## - atakujÄ…cy zajmujÄ… rĂłĹĽne pozycje wokĂłĹ‚ gracza (okrÄ…ĹĽanie),
+## - gdy jeden zauwaĹĽy gracza, wzywa pobliskich kolegĂłw.
 
 enum Mode { ALTERNATE, VOLLEY }
 
 const MODE_MIN := 5.0
 const MODE_MAX := 9.0
 const TURN_TIME := 1.2       # tryb naprzemienny: tyle trwa tura jednego strzelca
-const VOLLEY_PERIOD := 2.5   # tryb salw: co tyle otwiera się okno strzału
+const VOLLEY_PERIOD := 2.5   # tryb salw: co tyle otwiera siÄ™ okno strzaĹ‚u
 const VOLLEY_WINDOW := 0.5
 const SURROUND_DIST := 260.0
 const CALL_RANGE := 600.0
@@ -22,10 +22,18 @@ const SAYINGS := [
 	"Check over there. Alone.", "You, search that area!", "Go. We'll hold here.",
 	"Sweep that side. Quietly.", "Take a look. Stay sharp.", "Move out, find him!",
 	"Clear that zone. Report back.", "Eyes open. Go!"]
-const FIRST_DELEGATE := 10.0  # tyle trwa wstępne zabezpieczanie obszaru przez grupę
-const VIGIL_NEW_AFTER := 90.0  # pomieszczenie uznane za „nowe", jeśli nikt w nim nie był tyle sekund
+const FIRST_DELEGATE := 10.0  # tyle trwa wstÄ™pne zabezpieczanie obszaru przez grupÄ™
+const VIGIL_NEW_AFTER := 90.0  # pomieszczenie uznane za â€žnowe", jeĹ›li nikt w nim nie byĹ‚ tyle sekund
 
 var visited := {}
+const FLANK_STILL := 8.0       # tyle sekund bezruchu gracza uruchamia okrążanie
+const MAX_SHOOTERS := 3
+const BODY_SEE := 350.0
+var _heat := {}
+var _still_pos := Vector2.ZERO
+var _still_time := 0.0
+var _flank_cd := 0.0
+var _bodies: Array = []
 var _clock := 0.0
 var _rooms_ready := false
 
@@ -59,6 +67,11 @@ func _manage_group(delta: float) -> void:
 			e.role = e.Role.LEADER
 		elif e.role == e.Role.LEADER:
 			e.role = e.Role.FOLLOWER
+	var pr: int = lvl.room_of(player.position)
+	if pr >= 0:
+		_heat[pr] = _heat.get(pr, 0.0) + delta
+	_try_flank(all, lvl, delta)
+	_check_bodies(all)
 	if not _attackers.is_empty():
 		_delegate_timer = maxf(_delegate_timer, 12.0)
 		return
@@ -85,8 +98,8 @@ func _manage_group(delta: float) -> void:
 		_delegate_timer = randf_range(20.0, 30.0)
 
 
-## Pamięć pomieszczeń: kiedy ostatnio ktoś w nich był. Wejście do nowego pomieszczenia
-## uruchamia wysoką czujność jednego „dobrego" przeciwnika.
+## PamiÄ™Ä‡ pomieszczeĹ„: kiedy ostatnio ktoĹ› w nich byĹ‚. WejĹ›cie do nowego pomieszczenia
+## uruchamia wysokÄ… czujnoĹ›Ä‡ jednego â€ždobrego" przeciwnika.
 func _track_rooms(all: Array, lvl: Node) -> void:
 	var vigilant := all.any(func(e): return e._vigil_time > 0.0)
 	for e in all:
@@ -113,7 +126,7 @@ func _busy_rooms(lvl: Node) -> Array:
 	return busy
 
 
-## Cel przeszukania: najdawniej odwiedzone pomieszczenie (z lekką preferencją bliskich).
+## Cel przeszukania: najdawniej odwiedzone pomieszczenie (z lekkÄ… preferencjÄ… bliskich).
 func search_target(from: Vector2, skip: Array = []) -> Vector2:
 	var lvl := leader.get_parent() if leader != null else null
 	if lvl == null:
@@ -123,7 +136,7 @@ func search_target(from: Vector2, skip: Array = []) -> Vector2:
 	for r in lvl.room_centers.size():
 		if r in skip:
 			continue
-		var score: float = visited.get(r, -1e6) + from.distance_to(lvl.room_centers[r]) / 100.0
+		var score: float = visited.get(r, -1e6) - minf(_heat.get(r, 0.0), 120.0) * 0.5 + from.distance_to(lvl.room_centers[r]) / 100.0
 		if score < best_score:
 			best_score = score
 			best = r
@@ -154,11 +167,12 @@ func _process(delta: float) -> void:
 
 func may_shoot(e: Node) -> bool:
 	if mode == Mode.VOLLEY:
-		return _volley_left > 0.0
+		var i := _attackers.find(e)
+		return _volley_left > 0.0 and (i < 0 or posmod(i - _turn, _attackers.size()) < MAX_SHOOTERS)
 	return not _attackers.is_empty() and _attackers[_turn % _attackers.size()] == e
 
 
-## Pozycja wokół gracza przypisana atakującemu.
+## Pozycja wokĂłĹ‚ gracza przypisana atakujÄ…cemu.
 func slot_pos(e: Node) -> Vector2:
 	var i := _attackers.find(e)
 	if i < 0:
@@ -172,3 +186,58 @@ func alert_group(src: Node) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e != src and e.position.distance_to(src.position) < CALL_RANGE:
 			e.call_alert(player.position)
+
+## Gracz stoi w miejscu: 1–2 przeciwników okrąża go bocznym punktem, reszta go przyszpila.
+func _try_flank(all: Array, lvl: Node, delta: float) -> void:
+	var pp: Vector2 = player.position
+	if pp.distance_to(_still_pos) > 60.0:
+		_still_pos = pp
+		_still_time = 0.0
+	else:
+		_still_time += delta
+	_flank_cd -= delta
+	if _still_time < FLANK_STILL or _flank_cd > 0.0:
+		return
+	if all.filter(func(e): return e._flank_time > 0.0).size() >= 2:
+		return
+	var att := all.filter(func(e): return e.state == e.State.ATTACK and e._flank_time <= 0.0 and e.role != e.Role.LEADER)
+	if att.is_empty():
+		return
+	var e = att.pick_random()
+	var base: float = (e.position - pp).angle()
+	var sgn := 1.0 if randf() < 0.5 else -1.0
+	for a in [1.6, 1.2, 2.0]:
+		for s in [sgn, -sgn]:
+			var pt: Vector2 = pp + Vector2.from_angle(base + a * s) * 280.0
+			if lvl.find_path(e.position, pt).size() > 1 and lvl.has_line_of_sight(pt, pp):
+				e._goto(pt)
+				e._flank_time = 8.0
+				e._tac = e.Tac.OPEN
+				_flank_cd = 10.0
+				return
+
+
+func add_body(pos: Vector2) -> void:
+	_bodies.append({"pos": pos, "t": _clock})
+
+
+## Znalezione ciało = alarm: znalazca krzyczy, koledzy w zasięgu schodzą się w to miejsce.
+func _check_bodies(all: Array) -> void:
+	for b in _bodies.duplicate():
+		if _clock - b["t"] > 60.0:
+			_bodies.erase(b)
+			continue
+		for e in all:
+			if e.state != e.State.SEARCH or e.position.distance_to(b["pos"]) > BODY_SEE:
+				continue
+			if absf(angle_difference(e.facing, (b["pos"] - e.position).angle())) > 1.0:
+				continue
+			if not e.get_parent().has_line_of_sight(e.position, b["pos"]):
+				continue
+			e._icon_time = e.ICON_TIME
+			e.say("Man down!", 2.5)
+			for o in all:
+				if o.position.distance_to(b["pos"]) < CALL_RANGE:
+					o.call_alert(b["pos"])
+			_bodies.erase(b)
+			break

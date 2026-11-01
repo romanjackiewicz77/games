@@ -157,3 +157,11 @@ Mapa jest dzielona automatycznie na pomieszczenia (ok. 10). Grupa pamięta, kied
 Reakcja na strzał/hałas: przeciwnik idzie w tamtą stronę, ale zatrzymuje się w bezpiecznej odległości 250–350 px od źródła, patrzy na nie 3 s i wraca do patrolu.
 
 Średniak i Zawodowiec oddają strzał natychmiast po zauważeniu gracza (obrót w stronę gracza + strzał, bez czekania na turę dyrektora); dopiero potem idą do osłony. Amator tego nie robi.
+
+## Sprytniejsze AI (v2.0)
+- **Flankowanie**: gdy gracz stoi w miejscu >8 s (ruch <60 px), 1–2 przeciwników (nie lider) okrąża go bocznym punktem ~280 px od gracza (8 s, co 10 s).
+- **Limit ognia**: w trybie salw strzela maks. 3 przeciwników naraz (rotacja co turę).
+- **Pamięć ostatniej pozycji**: po zgubieniu gracza przeciwnik sprawdza ostatnie miejsce, potem do 220 px dalej w kierunku, w którym gracz uciekał.
+- **Ciała**: zabity przeciwnik zostawia „ślad" na 60 s; kto go zobaczy (≤350 px, w polu widzenia) krzyczy „Man down!", a grupa w zasięgu 600 px idzie na miejsce.
+- **Adaptacja**: dyrektor liczy czas gracza w pomieszczeniach; zwiadowcy/lider częściej wybierają pokoje, w których gracz spędza dużo czasu (bonus do 60 s).
+- **Fair play**: Amator ma min. 0,6 s do pierwszego strzału; rozrzut rośnie z dystansem (od 500 px do ×2 przy 1000 px).

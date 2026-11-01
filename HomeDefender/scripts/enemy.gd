@@ -1,6 +1,6 @@
 extends Node2D
-## Przeciwnik: szuka gracza, widzi (stożek + linia widzenia), słyszy (głośność maleje z odległością),
-## strzela z rozrzutem, ginie od jednego trafienia. Typy: Amator / Średniak / Zawodowiec.
+## Przeciwnik: szuka gracza, widzi (stoĹĽek + linia widzenia), sĹ‚yszy (gĹ‚oĹ›noĹ›Ä‡ maleje z odlegĹ‚oĹ›ciÄ…),
+## strzela z rozrzutem, ginie od jednego trafienia. Typy: Amator / Ĺšredniak / Zawodowiec.
 
 signal killed(xp: int)
 
@@ -16,10 +16,10 @@ const MUZZLE := 30.0
 const BulletScript := preload("res://scripts/bullet.gd")
 const BloodScript := preload("res://scripts/blood.gd")
 
-# unik, zapominanie strzału, strzał w zwolnionym tempie, nagroda pd
+# unik, zapominanie strzaĹ‚u, strzaĹ‚ w zwolnionym tempie, nagroda pd
 const KINDS := [
 	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "cover": 0.15, "spread": 25.0, "fov_search": 45.0, "fov_shoot": 15.0, "xp": 10},
-	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "cover": 0.85, "spread": 10.0, "fov_search": 55.0, "fov_shoot": 25.0, "xp": 20},
+	{"name": "Ĺšredniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "cover": 0.85, "spread": 10.0, "fov_search": 55.0, "fov_shoot": 25.0, "xp": 20},
 	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "cover": 1.0, "spread": 3.0, "fov_search": 95.0, "fov_shoot": 95.0, "xp": 40},
 ]
 
@@ -39,6 +39,9 @@ var _say_text := ""
 var _say_time := 0.0
 var _reply_delay := 0.0
 var _alert_hold := -1.0
+var _flank_time := 0.0
+var _extra_leg := false
+var _last_dir := Vector2.ZERO
 const SAFE_DIST_MIN := 250.0
 const SAFE_DIST_MAX := 350.0
 var _vigil_time := 0.0
@@ -86,6 +89,7 @@ func hit(dir: Vector2) -> void:
 	blood.position = position + dir * 10.0
 	get_parent().add_child(blood)
 	killed.emit(KINDS[kind]["xp"])
+	get_parent().director.add_body(position)
 	queue_free()
 
 
@@ -116,7 +120,7 @@ func _try_dodge(pos: Vector2, dir: Vector2) -> void:
 	_dodge_time = 0.22
 
 
-## Wołanie od kolegi z grupy: idź w stronę gracza (bez ikony „!").
+## WoĹ‚anie od kolegi z grupy: idĹş w stronÄ™ gracza (bez ikony â€ž!").
 func call_alert(pos: Vector2) -> void:
 	if state != State.SEARCH:
 		return
@@ -157,6 +161,14 @@ func _physics_process(delta: float) -> void:
 			if _path_i >= _path.size():
 				move_speed = 0.0
 				aim_target = (_last_known - position).angle()
+				if _extra_leg:
+					_extra_leg = false
+					var lvl := get_parent()
+					var d: float = minf(lvl.ray_dist(_last_known, _last_dir, 220.0) - 25.0, 220.0)
+					if _last_dir != Vector2.ZERO and d > 40.0:
+						_last_known += _last_dir * d
+						_goto(_last_known)
+						return
 				if _alert_hold < 0.0:
 					_alert_hold = 3.0
 				_alert_hold -= delta
@@ -164,7 +176,15 @@ func _physics_process(delta: float) -> void:
 					_alert_hold = -1.0
 					state = State.SEARCH
 		State.ATTACK:
-			if _tac != Tac.OPEN:
+			if _flank_time > 0.0:
+				_flank_time -= delta
+				move_speed = 170.0
+				if _path_i >= _path.size():
+					_flank_time = 0.0
+				if _sees:
+					aim_target = (player.position - position).angle()
+					_try_shoot(delta)
+			elif _tac != Tac.OPEN:
 				var res := _tactic_step(delta)
 				move_speed = res.x
 				aim_target = res.y
@@ -228,7 +248,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## Gdy przeciwnik chce iść, a prawie się nie przesuwa: omiń punkt, odskocz w bok, w końcu zmień cel.
+## Gdy przeciwnik chce iĹ›Ä‡, a prawie siÄ™ nie przesuwa: omiĹ„ punkt, odskocz w bok, w koĹ„cu zmieĹ„ cel.
 func _check_stuck(delta: float, vel: Vector2, moved: float) -> void:
 	if _dodge_time > 0.0 or moved >= vel.length() * delta * 0.3:
 		_stuck_time = 0.0
@@ -260,9 +280,13 @@ func _update_state(delta: float) -> void:
 		_see_timer += delta
 		_lost_timer = 0.0
 		_last_known = player.position
+		if player.velocity.length() > 30.0:
+			_last_dir = player.velocity.normalized()
 		if _see_timer >= NOTICE_TIME and state != State.ATTACK:
 			state = State.ATTACK
 			_repath_timer = 0.0
+			if kind == 0:
+				_shoot_cd = maxf(_shoot_cd, 0.6)
 			if kind >= 1:
 				facing = (player.position - position).angle()
 				_shoot_cd = randf_range(0.5, 1.0)
@@ -275,6 +299,8 @@ func _update_state(delta: float) -> void:
 			_lost_timer += delta
 			if _lost_timer > 4.5:
 				state = State.ALERT
+				_extra_leg = true
+				_flank_time = 0.0
 				_goto(_last_known)
 
 
@@ -290,8 +316,8 @@ func _can_see_player() -> bool:
 	return get_parent().has_line_of_sight(position, player.position)
 
 
-## Taktyka ataku: podejdź do kryjówki (bez linii widzenia do gracza), przeczekaj,
-## wychyl się na krótko, strzel i wróć do osłony.
+## Taktyka ataku: podejdĹş do kryjĂłwki (bez linii widzenia do gracza), przeczekaj,
+## wychyl siÄ™ na krĂłtko, strzel i wrĂłÄ‡ do osĹ‚ony.
 func _start_tactic() -> void:
 	_tac = Tac.OPEN
 	if randf() < KINDS[kind]["cover"]:
@@ -341,7 +367,7 @@ func _find_peek() -> bool:
 	return true
 
 
-## Zwraca Vector2(prędkość, kąt celowania lub NAN).
+## Zwraca Vector2(prÄ™dkoĹ›Ä‡, kÄ…t celowania lub NAN).
 func _tactic_step(delta: float) -> Vector2:
 	match _tac:
 		Tac.TO_COVER:
@@ -405,7 +431,9 @@ func _fire() -> void:
 		return
 	var b := Node2D.new()
 	b.set_script(BulletScript)
-	b.direction = Vector2.from_angle(facing + deg_to_rad(randf_range(-k["spread"], k["spread"])))
+	var far := clampf((position.distance_to(player.position) - 500.0) / 500.0, 0.0, 1.0)
+	var spread: float = k["spread"] * (1.0 + far)
+	b.direction = Vector2.from_angle(facing + deg_to_rad(randf_range(-spread, spread)))
 	b.position = position + b.direction * MUZZLE
 	b.from_player = false
 	b.color = Color(1.0, 0.6, 0.1)
@@ -418,13 +446,13 @@ func say(text: String, time: float) -> void:
 	_say_time = time
 
 
-## Bardzo duża czujność: idź w najlepsze miejsce widokowe i rozglądaj się z podwójnym polem widzenia.
+## Bardzo duĹĽa czujnoĹ›Ä‡: idĹş w najlepsze miejsce widokowe i rozglÄ…daj siÄ™ z podwĂłjnym polem widzenia.
 func start_vigil(spot: Vector2) -> void:
 	_vigil_time = VIGIL_TIME
 	_goto(spot)
 
 
-## Ostrożne poszukiwanie: lider prowadzi, reszta trzyma szyk, zwiadowca przeszukuje wskazany obszar.
+## OstroĹĽne poszukiwanie: lider prowadzi, reszta trzyma szyk, zwiadowca przeszukuje wskazany obszar.
 func _search_step(delta: float) -> float:
 	if _vigil_time > 0.0:
 		_vigil_time -= delta
@@ -478,7 +506,7 @@ func _goto(target: Vector2) -> void:
 	_path_i = 1 if _path.size() > 1 else 0
 
 
-## Idzie w stronę hałasu/strzału, ale zatrzymuje się w bezpiecznej odległości od źródła.
+## Idzie w stronÄ™ haĹ‚asu/strzaĹ‚u, ale zatrzymuje siÄ™ w bezpiecznej odlegĹ‚oĹ›ci od ĹşrĂłdĹ‚a.
 func _goto_safe(target: Vector2) -> void:
 	_goto(target)
 	_alert_hold = -1.0
@@ -522,7 +550,7 @@ func _draw() -> void:
 		draw_string(font, Vector2(-5, -16), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.9, 0.05, 0.05))
 
 
-## Komiksowa chmurka z tekstem nad głową.
+## Komiksowa chmurka z tekstem nad gĹ‚owÄ….
 func _draw_bubble(text: String) -> void:
 	var font := ThemeDB.fallback_font
 	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)

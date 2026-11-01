@@ -140,3 +140,7 @@ Po zauważeniu gracza przeciwnik z szansą zależną od typu (Amator 15%, Średn
 ## Grupa i lider
 Przeciwnicy wchodzą grupą od dołu mapy. Najwyższy rangą (typ, potem najstarszy) jest liderem (czerwony). Poruszają się ostrożnie (70 px/s, rozglądają się, postoje 1 s), reszta trzyma szyk przy liderze. Po 20 s zabezpieczania lider oddelegowuje jednego do samotnego przeszukania obszaru 400–1000 px dalej: biała strzałka od lidera do celu znika po 4 s. Kolejne oddelegowanie co 20–30 s; nie w trakcie walki.
 
+
+## Wejścia przeciwników
+Mapa może mieć kilka wejść (znak E). Fala 1 pojawia się tylko w jednym wejściu (losowym), każda kolejna fala we wszystkich wejściach naraz (grupa dzielona równo).
+

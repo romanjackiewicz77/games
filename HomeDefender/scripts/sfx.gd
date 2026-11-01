@@ -24,7 +24,7 @@ func _ready() -> void:
 	_sounds["bounce"] = _tone(900.0, 0.05, 40.0, 0.4)
 	_sounds["step"] = _noise(0.05, 40.0, 0.25, 80.0)
 	_sounds["knife"] = _noise(0.15, 12.0, 0.4, 0.0, true)
-	_sounds["pick"] = _tone(880.0, 0.12, 12.0, 0.4, 1320.0)
+	_sounds["pick"] = _cash()
 	_sounds["kill"] = _tone(180.0, 0.14, 14.0, 0.5, 90.0)
 	_sounds["ping"] = _tone(1500.0, 0.12, 14.0, 0.5, 1100.0)
 	_sounds["hurt"] = _tone(140.0, 0.35, 6.0, 0.8, 60.0)
@@ -100,6 +100,23 @@ func _tone(freq: float, length: float, decay: float, amp: float, freq_end := 0.0
 		var f := freq if freq_end <= 0.0 else lerpf(freq, freq_end, t / length)
 		phase += TAU * f / RATE
 		d[i] = sin(phase) * exp(-decay * t) * amp
+	return _wav(d)
+
+
+## Kasa fiskalna: mechaniczne "ka", potem dzwonek "ching".
+func _cash() -> AudioStreamWAV:
+	var n := int(0.7 * RATE)
+	var d := PackedFloat32Array()
+	d.resize(n)
+	for i in n:
+		var t := float(i) / RATE
+		var v := 0.0
+		if t < 0.05:
+			v += (randf() * 2.0 - 1.0) * exp(-t * 90.0) * 0.5 + sin(TAU * 220.0 * t) * exp(-t * 60.0) * 0.4
+		if t > 0.07:
+			var b := t - 0.07
+			v += (sin(TAU * 2093.0 * b) + 0.6 * sin(TAU * 3136.0 * b) + 0.4 * sin(TAU * 4186.0 * b)) * exp(-b * 7.0) * 0.28
+		d[i] = clampf(v, -1.0, 1.0)
 	return _wav(d)
 
 

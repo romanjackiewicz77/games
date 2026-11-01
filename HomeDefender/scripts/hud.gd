@@ -3,7 +3,8 @@ extends CanvasLayer
 
 var player: Node
 var level: Node
-var _label: Label
+var _cells: Array[Label] = []
+const CELL_WIDTHS := [110, 150, 190, 150, 170, 170, 130, 250, 190]
 var _center: Label
 
 
@@ -16,14 +17,21 @@ func _ready() -> void:
 	bar.anchor_bottom = 1.0
 	bar.offset_top = -44.0
 	add_child(bar)
-	_label = Label.new()
-	_label.add_theme_font_size_override("font_size", 22)
-	_label.anchor_top = 1.0
-	_label.anchor_right = 1.0
-	_label.anchor_bottom = 1.0
-	_label.offset_top = -40.0
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_label)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.anchor_top = 1.0
+	row.anchor_right = 1.0
+	row.anchor_bottom = 1.0
+	row.offset_top = -40.0
+	row.add_theme_constant_override("separation", 0)
+	add_child(row)
+	for w in CELL_WIDTHS:
+		var c := Label.new()
+		c.add_theme_font_size_override("font_size", 22)
+		c.custom_minimum_size = Vector2(w, 0)
+		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.add_child(c)
+		_cells.append(c)
 	_center = Label.new()
 	_center.add_theme_font_size_override("font_size", 40)
 	_center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -34,8 +42,10 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var left := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion()).size()
-	_label.text = "Fala %d     Wygrane: %d     %s     Ammo: %d     Grenades: %d     HP: %d / %d     XP: %d     Wynik: %d%s     Enemies left: %d" % [
-		level.wave, level.wins, player.weapon_name(), player.weapon_ammo(), player.grenades, ceili(player.hp), ceili(player.max_hp), player.xp, level.score, (" (x%d)" % mini(level.combo, 5)) if level.combo > 1 else "", left]
+	var combo_text := ("x%d" % mini(level.combo, 5)) if level.combo > 1 else ""
+	var vals := ["Fala %d" % level.wave, "Wygrane: %d" % level.wins, player.weapon_name(), "Ammo: %d" % player.weapon_ammo(), "Grenades: %d" % player.grenades, "HP: %d / %d" % [ceili(player.hp), ceili(player.max_hp)], "XP: %d" % player.xp, "Wynik: %d %s" % [level.score, combo_text], "Enemies: %d" % left]
+	for k in _cells.size():
+		_cells[k].text = vals[k]
 	if player.dead:
 		_center.text = "GAME OVER\nFala %d   Zabici: %d   Wynik: %d\nNajlepszy wynik: %d\nR - restart" % [level.wave, level.kills, level.score, maxi(level.best_score(), level.score)]
 		_center.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))
@@ -44,10 +54,10 @@ func _process(_delta: float) -> void:
 		_center.add_theme_color_override("font_color", Color(0.0, 0.5, 0.1))
 	elif level.event_time > 0.0:
 		_center.text = level.event_text
-		_center.remove_theme_color_override("font_color")
+		_center.add_theme_color_override("font_color", Color(0.0, 0.5, 0.1))
 	elif get_tree().paused:
 		_center.text = "PAUSE"
-		_center.remove_theme_color_override("font_color")
+		_center.add_theme_color_override("font_color", Color(0.0, 0.5, 0.1))
 	else:
 		_center.text = ""
 

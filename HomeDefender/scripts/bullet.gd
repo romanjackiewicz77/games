@@ -52,12 +52,12 @@ func _physics_process(delta: float) -> void:
 func _hits_target(level: Node) -> bool:
 	if from_player:
 		for e in get_tree().get_nodes_in_group("enemies"):
-			if e.position.distance_squared_to(position) < 121.0:
+			if e.position.			distance_squared_to(position) < 400.0:
 				e.hit(direction)
 				return true
 	else:
 		var p: Node2D = level.player
-		if not p.dead and p.position.distance_squared_to(position) < 121.0:
+		if not p.dead and p.position.		distance_squared_to(position) < 400.0:
 			p.take_hit()
 			return true
 	return false

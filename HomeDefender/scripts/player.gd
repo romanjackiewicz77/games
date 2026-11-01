@@ -3,13 +3,13 @@ extends CharacterBody2D
 ## natychmiastowe celowanie myszą, kursor-celownik i zielona linia od lufy do kursora.
 ## Skala: 1 px = 1 cm.
 
-const RADIUS := 9.0
+const RADIUS := 18.0
 const WALK_SPEED := 140.0
 const RUN_SPEED := 260.0
 const CROUCH_SPEED := 70.0
 const ACCEL := 1000.0  # przyspieszenie px/s^2 (delikatna bezwładność)
 const DECEL := 1300.0  # hamowanie px/s^2
-const MUZZLE_DIST := 17.0
+const MUZZLE_DIST := 34.0
 const CAMERA_ZOOM := 0.77  # widok o ok. 30% szerszy
 
 ## Promień słyszalności ruchu (px) do ustalenia; kucanie = bezgłośnie.
@@ -186,7 +186,7 @@ func _draw() -> void:
 	draw_line(aim * MUZZLE_DIST, mouse, line_col, 1.5)
 	# postać i broń
 	draw_circle(Vector2.ZERO, RADIUS, BODY_COLOR_CROUCH if crouching else BODY_COLOR)
-	draw_line(aim * RADIUS * 0.6, aim * MUZZLE_DIST, Color(0.85, 0.85, 0.85), 3.0)
+	draw_line(aim * RADIUS * 0.6, aim * MUZZLE_DIST, Color(0.85, 0.85, 0.85), 6.0)
 	# kursor-celownik
 	var ch := Color(0.65, 0.05, 0.05)
 	draw_arc(mouse, 8.0, 0.0, TAU, 24, ch, 3.0)

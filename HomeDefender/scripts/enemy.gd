@@ -4,7 +4,7 @@ extends Node2D
 
 signal killed(xp: int)
 
-const RADIUS := 9.0
+const RADIUS := 18.0
 const SIGHT_RANGE := 500.0
 const FOV_SEARCH := deg_to_rad(60.0)
 const FOV_SHOOT := deg_to_rad(30.0)
@@ -14,7 +14,7 @@ const SHOT_HEARING_RANGE := 1000.0
 const BULLET_SPEED := 1100.0
 const SLOW_BULLET_SPEED := 350.0
 const SPREAD := deg_to_rad(8.0)
-const MUZZLE := 15.0
+const MUZZLE := 30.0
 
 const BulletScript := preload("res://scripts/bullet.gd")
 const BloodScript := preload("res://scripts/blood.gd")
@@ -76,13 +76,13 @@ func _try_dodge(pos: Vector2, dir: Vector2) -> void:
 		return
 	var rel := position - pos
 	var along := rel.dot(dir)
-	if along <= 0.0 or absf(rel.cross(dir)) > 24.0:
+	if along <= 0.0 or absf(rel.cross(dir)) > 36.0:
 		return
 	if get_parent().ray_dist(pos, dir, along) < along:
 		return
 	var side := dir.orthogonal() * (1.0 if randf() < 0.5 else -1.0)
 	var lvl := get_parent()
-	var probe := position + side * 20.0
+	var probe := position + side * 32.0
 	if lvl.is_blocked(int(probe.x / lvl.TILE), int(probe.y / lvl.TILE)):
 		side = -side
 	_dodge_vel = side * 350.0
@@ -236,7 +236,7 @@ func _draw() -> void:
 	var col: Color = KINDS[kind]["color"]
 	draw_circle(Vector2.ZERO, RADIUS, col)
 	draw_line(Vector2.from_angle(facing) * RADIUS * 0.6, Vector2.from_angle(facing) * MUZZLE,
-		Color(0.15, 0.15, 0.15), 3.0)
+		Color(0.15, 0.15, 0.15), 6.0)
 	if _icon_time > 0.0:
 		var font := ThemeDB.fallback_font
 		draw_string(font, Vector2(-5, -16), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.9, 0.05, 0.05))

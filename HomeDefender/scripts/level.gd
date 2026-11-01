@@ -198,11 +198,13 @@ func _build_nav() -> void:
 			if is_blocked(c, r):
 				_astar.set_point_solid(Vector2i(c, r), true)
 				continue
-			# trasy trzymają się z dala od ścian
-			for dr in range(-1, 2):
-				for dc in range(-1, 2):
+			# trasy trzymają się z dala od ścian (przeciwnik ma promień 1,5 kafelka)
+			var weight := 1.0
+			for dr in range(-2, 3):
+				for dc in range(-2, 3):
 					if is_blocked(c + dc, r + dr):
-						_astar.set_point_weight_scale(Vector2i(c, r), 3.0)
+						weight = maxf(weight, 8.0 if absi(dr) <= 1 and absi(dc) <= 1 else 3.0)
+			_astar.set_point_weight_scale(Vector2i(c, r), weight)
 
 
 ## Ścieżka (środki kafelków) z `from` do `to`; pusta, jeśli nie ma przejścia.

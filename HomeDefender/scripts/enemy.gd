@@ -83,7 +83,12 @@ func _ready() -> void:
 	_pick_patrol()
 
 
+const SPAWN_SHIELD := 5.0
+
+
 func hit(dir: Vector2) -> void:
+	if _t < SPAWN_SHIELD:
+		return
 	var blood := Node2D.new()
 	blood.set_script(BloodScript)
 	blood.position = position + dir * 10.0
@@ -532,6 +537,8 @@ func _draw() -> void:
 		draw_line(dir * RADIUS, to, arrow_col, 3.0)
 		draw_line(to, to - dir.rotated(0.5) * 24.0, arrow_col, 3.0)
 		draw_line(to, to - dir.rotated(-0.5) * 24.0, arrow_col, 3.0)
+	if _t < SPAWN_SHIELD:
+		col = Color(0.3, 0.8, 1.0) if int(_t * 8.0) % 2 == 0 else Color(1, 1, 1)
 	draw_circle(Vector2.ZERO, RADIUS, col)
 	if _say_time > 0.0:
 		_draw_bubble(_say_text)

@@ -181,3 +181,6 @@ Reakcja na strzaÅ‚/haÅ‚as: przeciwnik idzie w tamtÄ… stronÄ™, ale zatrzymuje siÄ
 - Ikona apteczki: `items/apteczka.png` (podmieniasz plik = zmieniasz ikonÄ™).
 
 - Granat: krÃ³tsze odbicia (tarcie 700 px/sÂ², po odbiciu zostaje 40% prÄ™dkoÅ›ci, max zasiÄ™g rzutu ok. 300 px).
+
+## Tarcza po pojawieniu siê
+Przez pierwsze 5 s od pojawienia siê przeciwnika nie mo¿na zabiæ (pociski i granat nie dzia³aj¹). Miga na niebiesko/bia³o.

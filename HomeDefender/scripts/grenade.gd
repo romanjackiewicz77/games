@@ -66,6 +66,7 @@ func _explode() -> void:
 	var p: Node2D = lvl.player
 	if not p.dead and p.position.distance_to(position) < BLAST_RADIUS \
 			and lvl.has_line_of_sight(position, p.position):
+		p.hp = 0.0
 		p.take_hit()
 
 

@@ -70,8 +70,8 @@ func _draw() -> void:
 	if label != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-12, 28), label, HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color(1, 1, 1))
 
-const NAMES := {"mag": "Magazynek (+4)", "mag2": "Magazynek (+2)", "medkit": "Apteczka", "shotgun": "Strzelba",
-	"grenade": "Granat", "shells": "Naboje do strzelby", "silencer": "Tłumik"}
+const NAMES := {"mag": "Magazine (+4)", "mag2": "Magazine (+2)", "medkit": "Medkit", "shotgun": "Shotgun",
+	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer"}
 
 
 func _draw_name() -> void:

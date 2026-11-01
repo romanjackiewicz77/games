@@ -26,7 +26,7 @@ const FIRST_DELEGATE := 10.0  # tyle trwa wstÄ™pne zabezpieczanie obszaru prz
 const VIGIL_NEW_AFTER := 90.0  # pomieszczenie uznane za â€žnowe", jeĹ›li nikt w nim nie byĹ‚ tyle sekund
 
 var visited := {}
-const FLANK_STILL := 8.0       # tyle sekund bezruchu gracza uruchamia okrążanie
+const FLANK_STILL := 20.0      # tyle sekund bezruchu gracza uruchamia okrążanie
 const MAX_SHOOTERS := 3
 const BODY_SEE := 350.0
 var _heat := {}

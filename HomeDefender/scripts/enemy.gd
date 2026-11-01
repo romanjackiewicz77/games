@@ -256,6 +256,10 @@ func _update_state(delta: float) -> void:
 		if _see_timer >= NOTICE_TIME and state != State.ATTACK:
 			state = State.ATTACK
 			_repath_timer = 0.0
+			if kind >= 1:
+				facing = (player.position - position).angle()
+				_shoot_cd = randf_range(0.5, 1.0)
+				_fire()
 			_start_tactic()
 			get_parent().director.alert_group(self)
 	else:
@@ -385,6 +389,10 @@ func _try_shoot(delta: float) -> void:
 		return
 	_shoot_cd = randf_range(0.5, 1.0)
 	_peek_shot = true
+	_fire()
+
+
+func _fire() -> void:
 	var k: Dictionary = KINDS[kind]
 	if randf() < k["forget"]:
 		return

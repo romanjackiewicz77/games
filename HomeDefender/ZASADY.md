@@ -155,3 +155,5 @@ Mapa jest dzielona automatycznie na pomieszczenia (ok. 10). Grupa pamięta, kied
 Łóżka (pola B na mapie): blokują ruch i pociski jak meble, ale przez nie widać na 20% zasięgu wzroku (140 px od patrzącego); dalej łóżko zasłania.
 
 Reakcja na strzał/hałas: przeciwnik idzie w tamtą stronę, ale zatrzymuje się w bezpiecznej odległości 250–350 px od źródła, patrzy na nie 3 s i wraca do patrolu.
+
+Średniak i Zawodowiec oddają strzał natychmiast po zauważeniu gracza (obrót w stronę gracza + strzał, bez czekania na turę dyrektora); dopiero potem idą do osłony. Amator tego nie robi.

@@ -19,6 +19,7 @@ var cols := 0
 var rows := 0
 var grid: Array[String] = []
 var player_start := Vector2.ZERO
+var player_spots: Array[Vector2] = []
 var enemy_spawns: Array[Vector2] = []
 var player: CharacterBody2D
 var show_grid := false
@@ -28,6 +29,7 @@ var _plan: Texture2D
 
 func _ready() -> void:
 	_load_map()
+	player_start = player_spots.pick_random()
 	_plan = load(plan_path) as Texture2D
 	_build_collision()
 	player = PlayerScript.new()
@@ -61,7 +63,7 @@ func _load_map() -> void:
 			var center := Vector2(c + 0.5, r + 0.5) * TILE
 			match grid[r][c]:
 				"P":
-					player_start = center
+					player_spots.append(center)
 				"E":
 					enemy_spawns.append(center)
 
@@ -224,16 +226,41 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return out
 
 
-func _spawn_enemies(count: int) -> void:
-	# Grupa wchodzi do mieszkania na dole mapy (najniższy punkt startowy).
-	var base: Vector2 = enemy_spawns[0]
-	for s in enemy_spawns:
-		if s.y > base.y:
-			base = s
+## Wejścia przeciwników = spójne grupy kafelków 'E' (czerwone pola na mapie).
+func _entry_zones() -> Array:
+	var left := {}
+	for p in enemy_spawns:
+		left[Vector2i(p / TILE)] = p
+	var zones := []
+	while not left.is_empty():
+		var first: Vector2i = left.keys()[0]
+		var stack := [first]
+		var zone := []
+		left.erase(first)
+		while not stack.is_empty():
+			var t: Vector2i = stack.pop_back()
+			zone.append(Vector2(t.x + 0.5, t.y + 0.5) * TILE)
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					var n := t + Vector2i(dx, dy)
+					if left.has(n):
+						left.erase(n)
+						stack.append(n)
+		zones.append(zone)
+	return zones
+
+
+func _spawn_enemies(count: int, wave := 1) -> void:
+	var zones := _entry_zones()
+	if wave == 1:
+		zones = [zones.pick_random()]
+	for z in zones:
+		z.shuffle()
 	for i in count:
 		var e := EnemyScript.new()
 		e.kind = randi() % 3
-		e.position = resolve_circle(base + Vector2((i % 3 - 1) * 40.0, (i / 3) * 40.0), 18.0)
+		var z: Array = zones[i % zones.size()]
+		e.position = z[(i / zones.size()) % z.size()]
 		e.player = player
 		e.killed.connect(func(xp): player.xp += xp)
 		add_child(e)

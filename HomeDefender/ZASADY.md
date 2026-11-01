@@ -144,3 +144,5 @@ Przeciwnicy wchodzą grupą od dołu mapy. Najwyższy rangą (typ, potem najstar
 ## Wejścia przeciwników
 Mapa może mieć kilka wejść (znak E). Fala 1 pojawia się tylko w jednym wejściu (losowym), każda kolejna fala we wszystkich wejściach naraz (grupa dzielona równo).
 
+
+Na mapie: niebieskie pola (P) = możliwe miejsca startu gracza (losowane), czerwone pola (E) = wejścia przeciwników. Lewe wejście jest otwarte przez ścianę do wnętrza.

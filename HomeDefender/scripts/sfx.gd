@@ -31,6 +31,8 @@ func _ready() -> void:
 	_sounds["laser"] = _tone(2200.0, 0.1, 8.0, 0.25)
 	_sounds["wave"] = _tone(520.0, 0.5, 4.0, 0.5, 780.0)
 	_sounds["alarm"] = _siren()
+	_sounds["reload"] = _reload_sound(false)
+	_sounds["rack"] = _reload_sound(true)
 	_sounds["click"] = _tone(600.0, 0.04, 40.0, 0.3)
 
 
@@ -116,6 +118,24 @@ func _cash() -> AudioStreamWAV:
 		if t > 0.07:
 			var b := t - 0.07
 			v += (sin(TAU * 2093.0 * b) + 0.6 * sin(TAU * 3136.0 * b) + 0.4 * sin(TAU * 4186.0 * b)) * exp(-b * 7.0) * 0.28
+		d[i] = clampf(v, -1.0, 1.0)
+	return _wav(d)
+
+
+## Przeładowanie: dwa metaliczne kliknięcia (wyjęcie magazynka) lub mocne "klak" (zamek na końcu).
+func _reload_sound(rack: bool) -> AudioStreamWAV:
+	var n := int(0.4 * RATE)
+	var d := PackedFloat32Array()
+	d.resize(n)
+	var hits := [0.0, 0.0] if rack else [0.0, 0.2]
+	for i in n:
+		var t := float(i) / RATE
+		var v := 0.0
+		for h in hits:
+			if t >= h:
+				var b: float = t - h
+				var f := 1400.0 if rack else 2200.0
+				v += ((randf() * 2.0 - 1.0) * 0.5 + sin(TAU * f * b) * 0.5) * exp(-b * (45.0 if rack else 70.0)) * 0.6
 		d[i] = clampf(v, -1.0, 1.0)
 	return _wav(d)
 

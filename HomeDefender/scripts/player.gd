@@ -49,8 +49,12 @@ signal died
 
 var max_hp := 100.0
 var hp := 100.0
-var ammo := 8  # pistolet: na start jeden magazynek
-var shells := 0  # strzelba (osobna amunicja, pojemność 6)
+var ammo := 8  # pistolet: naboje w magazynku (max 8)
+var ammo_reserve := 0
+var shells := 0  # strzelba: naboje w komorze (max 6)
+var shells_reserve := 0
+var reload_left := 0.0
+var _reload_total := 1.0
 var has_shotgun := false
 var silencer := false
 var grenades := 2
@@ -58,6 +62,9 @@ var weapon := 0  # 0 = pistolet, 1 = strzelba
 var _cooldown := 0.0
 const GrenadeScript := preload("res://scripts/grenade.gd")
 const SHELLS_MAX := 6
+const MAG_SIZE := 8
+const PISTOL_RELOAD := 2.0
+const SHOTGUN_RELOAD := 3.0
 const PELLETS := 20
 const PELLET_SPREAD := 9.0
 const PELLET_LIFE := 0.5  # przy połowie prędkości = zasięg ok. 925 px
@@ -79,19 +86,25 @@ func weapon_ammo() -> int:
 	return shells if weapon == 1 else ammo
 
 
+func weapon_reserve() -> int:
+	return shells_reserve if weapon == 1 else ammo_reserve
+
+
 func select_weapon(w: int) -> void:
 	if w == 1 and not has_shotgun:
 		return
+	if w != weapon:
+		reload_left = 0.0
 	weapon = w
 
 
 func pickup(type: String) -> void:
 	Sfx.play("pick")
 	match type:
-		"mag": ammo += 4
-		"mag2": ammo += 2
+		"mag": ammo_reserve += 4
+		"mag2": ammo_reserve += 2
 		"grenade": grenades += 1
-		"shells": shells = mini(shells + 2, SHELLS_MAX)
+		"shells": shells_reserve = mini(shells_reserve + 2, SHELLS_MAX)
 		"medkit": hp = max_hp
 		"silencer": silencer = true
 		"shotgun":
@@ -240,8 +253,29 @@ func _input(event: InputEvent) -> void:
 			_last_shift = now
 
 
+func _update_reload(delta: float) -> void:
+	if reload_left > 0.0:
+		reload_left -= delta
+		if reload_left <= 0.0:
+			reload_left = 0.0
+			if weapon == 1:
+				var n := mini(SHELLS_MAX, shells_reserve)
+				shells = n
+				shells_reserve -= n
+			else:
+				var n := mini(MAG_SIZE, ammo_reserve)
+				ammo = n
+				ammo_reserve -= n
+			Sfx.play("rack")
+	elif not dead and weapon_ammo() <= 0 and weapon_reserve() > 0:
+		_reload_total = SHOTGUN_RELOAD if weapon == 1 else PISTOL_RELOAD
+		reload_left = _reload_total
+		Sfx.play("reload")
+
+
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
+	_update_reload(delta)
 	if dead:
 		return
 	var dir := Vector2(
@@ -314,6 +348,8 @@ func _draw() -> void:
 	# postać i broń
 	draw_circle(Vector2.ZERO, RADIUS, BODY_COLOR_CROUCH if crouching else BODY_COLOR)
 	draw_line(aim * RADIUS * 0.6, aim * MUZZLE_DIST, Color(0.85, 0.85, 0.85), 6.0)
+	if reload_left > 0.0:
+		draw_string(ThemeDB.fallback_font, Vector2(-20, -RADIUS - 12.0), "%.1f s" % reload_left, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.2, 0.5, 1.0))
 	# kursor-celownik
 	var ch := Color(0.65, 0.05, 0.05)
 	draw_arc(mouse, 8.0, 0.0, TAU, 24, ch, 3.0)

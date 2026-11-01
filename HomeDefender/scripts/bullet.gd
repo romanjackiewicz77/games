@@ -2,7 +2,7 @@ extends Node2D
 ## Pocisk: znika po trafieniu w ścianę lub po czasie.
 ## Meble: 35% szansy zatrzymania, w przeciwnym razie pocisk przebija i traci energię.
 
-const SPEED := 1650.0
+const SPEED := 2475.0
 const ChipsScript := preload("res://scripts/chips.gd")
 const LIFETIME := 1.2
 const STEP := 3.0

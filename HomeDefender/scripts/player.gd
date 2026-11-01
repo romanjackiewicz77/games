@@ -53,6 +53,13 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
+	var other_lock := run_lock if event.physical_keycode == KEY_CTRL else crouch_lock
+	if (event.physical_keycode == KEY_CTRL or event.physical_keycode == KEY_SHIFT) and other_lock:
+		crouch_lock = false
+		run_lock = false
+		_last_ctrl = -1.0
+		_last_shift = -1.0
+		return
 	if event.physical_keycode == KEY_CTRL:
 		if crouch_lock:
 			crouch_lock = false
@@ -122,7 +129,7 @@ func _draw() -> void:
 		var t: float = r["age"] / RING_LIFETIME
 		var fade := 1.0 - t
 		var c := BODY_COLOR
-		draw_circle(to_local(r["pos"]), NOISE_RUN * t, Color(0.5, 0.72, 1.0, 0.5 * fade))
+		draw_circle(to_local(r["pos"]), NOISE_RUN * t, Color(0.5, 0.72, 1.0, 0.25 * fade))
 		draw_arc(to_local(r["pos"]), NOISE_RUN * t, 0.0, TAU, 64,
 			Color(c.r, c.g, c.b, 0.75 * fade), 2.0)
 	# zielona linia lufa -> kursor

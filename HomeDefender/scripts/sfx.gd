@@ -33,6 +33,8 @@ func _ready() -> void:
 	_sounds["alarm"] = _siren()
 	_sounds["reload"] = _reload_sound(false)
 	_sounds["rack"] = _reload_sound(true)
+	for k in 5:
+		_sounds["groan%d" % (k + 1)] = _groan(95.0 + 22.0 * k, 0.7 + 0.12 * k, 4.0 + k, 0.5 + 0.35 * (k % 3))
 	_sounds["click"] = _tone(600.0, 0.04, 40.0, 0.3)
 
 
@@ -138,6 +140,24 @@ func _reload_sound(rack: bool) -> AudioStreamWAV:
 			if age >= 0.0:
 				v += ((randf() * 2.0 - 1.0) * 0.5 + sin(TAU * freq * age) * 0.5) * exp(-age * decay) * 0.6
 		d[i] = clampf(v, -1.0, 1.0)
+	return _wav(d)
+
+
+## Jęk agonii: niski głos z wibrato, opadającą wysokością i szumem.
+func _groan(base: float, length: float, vib: float, rough: float) -> AudioStreamWAV:
+	var n := int(length * RATE)
+	var d := PackedFloat32Array()
+	d.resize(n)
+	var phase := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var k := t / length
+		var f := base * (1.25 - 0.45 * k) * (1.0 + 0.04 * sin(TAU * vib * t))
+		phase += TAU * f / RATE
+		var env := sin(PI * minf(k * 1.3, 1.0)) * (1.0 - 0.5 * k)
+		var v := sin(phase) + 0.5 * sin(2.0 * phase) + 0.35 * sin(3.0 * phase) + 0.2 * sin(5.0 * phase)
+		v += (randf() * 2.0 - 1.0) * 0.25 * rough
+		d[i] = clampf(v * env * 0.4, -1.0, 1.0)
 	return _wav(d)
 
 

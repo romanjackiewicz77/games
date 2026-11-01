@@ -112,6 +112,7 @@ func hit(dir: Vector2) -> void:
 		return
 	_dead = true
 	Sfx.play_at("kill", position)
+	Sfx.play_at("groan%d" % randi_range(1, 5), position)
 	get_parent().on_enemy_killed(self)
 	var blood := Node2D.new()
 	blood.set_script(BloodScript)

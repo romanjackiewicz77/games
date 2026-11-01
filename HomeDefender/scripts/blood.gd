@@ -9,10 +9,13 @@ var _blobs: Array = []
 
 
 func _ready() -> void:
-	for i in 9:
-		var off := Vector2.from_angle(randf() * TAU) * randf_range(0.0, 11.0)
-		_blobs.append({"p": off, "r": randf_range(2.0, 6.0)})
-	_blobs.append({"p": Vector2.ZERO, "r": 8.0})
+	for i in 30:
+		var off := Vector2.from_angle(randf() * TAU) * randf_range(0.0, 34.0)
+		_blobs.append({"p": off, "r": randf_range(3.0, 10.0)})
+	for i in 14:
+		var off := Vector2.from_angle(randf() * TAU) * randf_range(30.0, 70.0)
+		_blobs.append({"p": off, "r": randf_range(1.5, 4.0)})
+	_blobs.append({"p": Vector2.ZERO, "r": 16.0})
 
 
 func _process(delta: float) -> void:

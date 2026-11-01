@@ -23,6 +23,7 @@ const BODY_COLOR_CROUCH := Color(0.09, 0.2, 0.42)
 
 var crouching := false
 var running := false
+const AIM_TURN_SPEED := 18.0  # rad/s, prędkość celowania (było natychmiast)
 var aim_angle := 0.0
 ## Mnożnik widoczności dla przeciwników (kucanie = 50% mniej).
 var visibility := 1.0
@@ -320,7 +321,7 @@ func _process(delta: float) -> void:
 		if _step_t <= 0.0:
 			_step_t = 0.22 if running else 0.4
 			Sfx.play("step", -10.0)
-	aim_angle = (get_global_mouse_position() - global_position).angle()
+	aim_angle = rotate_toward(aim_angle, (get_global_mouse_position() - global_position).angle(), AIM_TURN_SPEED * delta)
 	if running and noise_radius > 0.0:
 		_ring_timer -= delta
 		if _ring_timer <= 0.0:

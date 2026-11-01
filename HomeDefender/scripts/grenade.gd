@@ -7,11 +7,13 @@ const BLAST_RADIUS := 140.0
 const NOISE_RADIUS := 900.0
 const MAX_BOUNCES := 2
 const BOOM_TIME := 0.45
+const ENEMY_FUSE := 1.45  # granat przeciwnika wybucha po tylu sekundach od rzutu
 
 var vel := Vector2.ZERO
 var hostile := false  # granat przeciwnika: rani tylko gracza
 var _bounces := 0
 var _boom := -1.0
+var _fuse := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -22,6 +24,10 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	var lvl := get_parent()
+	_fuse += delta
+	if hostile and _fuse >= ENEMY_FUSE:
+		_explode()
+		return
 	var speed := maxf(vel.length() - FRICTION * delta, 0.0)
 	vel = vel.normalized() * speed
 	if speed < 15.0:

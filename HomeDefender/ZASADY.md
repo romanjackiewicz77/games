@@ -198,3 +198,5 @@ Ka¿dy przeciwnik ma 1 granat. Rzuca go, gdy widzi gracza z 170–330 px (po 5 s ta
 Wybuch granatu (tak¿e przeciwnika) zabija gracza w promieniu 140 px z lini¹ widzenia, niezale¿nie od HP.
 
 Zasiêg rzutu granatem +50%: gracz ok. 450 px (by³o 300), przeciwnik rzuca z 170–495 px.
+
+Granat gracza spada dok³adnie w miejscu kursora (do 450 px); dalej leci na maksymalny zasiêg w stronê kursora.

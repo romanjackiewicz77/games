@@ -1,0 +1,133 @@
+# HomeDefender – zasady gry (wersja robocza)
+
+Widok 2D z góry, Godot 4. Zasady oparte na SWAT Intruders; wartości oznaczone **(do ustalenia)** będziemy stroić pod grywalność.
+
+## 1. Gracz: ruch i widoczność
+
+- WSAD: ruch względem świata (góra/dół/lewo/prawo na ekranie), z delikatną bezwładnością przy ruszaniu i zmianie kierunku.
+- Bieg: lewy Shift. Kucanie: lewy Ctrl.
+- Prędkości chodu, biegu i kucania: **(do ustalenia)**.
+- Hałas ruchu:
+  - chód: ledwie słyszalny,
+  - bieg: dobrze słyszalny, promień słyszalności **(do ustalenia)**,
+  - kucanie: cichy ruch (zasady **do ustalenia**).
+- Kucanie: gracz widoczny o 50% mniej (przeciwnicy trudniej go identyfikują). Ikona gracza jest wtedy ciemniejsza.
+
+## 2. Gracz: celowanie, zdrowie i sterowanie
+
+- Mysz: celowanie, szybkie, bez opóźnień. Kursor w kształcie celownika.
+- Zielona linia od lufy do kursora.
+- LPM: strzał w kierunku kursora. PPM: granat.
+- Zmiana broni: rolka myszy lub klawisze 1 (pistolet) i 2 (strzelba).
+- Spacja: pauza.
+- 100 HP. Trafienie odbiera graczowi 99% życia.
+
+## 3. Broń i amunicja
+
+- **Pistolet**
+  - strzały pojedyncze (bez serii),
+  - na start jest to jedyna broń,
+  - na start 1 magazynek (8 naboi),
+  - wersja z tłumikiem (po zdobyciu silencera).
+- **Strzelba**
+  - strzały pojedyncze, z rozrzutem,
+  - pojemność 2 naboje.
+- **Granaty** (PPM)
+  - odbijają się od ścian (podstawowe zasady odbicia),
+  - spadają na podłogę z odbiciem, maksymalnie 2 odbicia,
+  - po zatrzymaniu od razu wybuchają.
+- Trafienie pociskiem zabija przeciwnika.
+
+## 4. Przedmioty na mapie
+
+Ikona znika z mapy po podniesieniu. Gracz podnosi przedmiot, podchodząc do niego.
+
+| Przedmiot | Ile / jak się pojawia | Efekt |
+| --- | --- | --- |
+| Magazynek | 1 losowo na mapie | +4 naboje |
+| Apteczka (`apteczka.png`) | 1 losowo na mapie | pełne leczenie (możliwość przedłużenia gry) |
+| Strzelba (`strzelba.png`) | 1 losowo na mapie | nowa broń, 2 naboje |
+| Silencer | 1 losowo na mapie | przeciwnicy nie słyszą strzałów z pistoletu z tłumikiem |
+| Magazynek po zabitym | z każdego zabitego przeciwnika | +2 naboje |
+
+## 5. Interfejs, menu i oprawa
+
+- Na dole ekranu: liczba naboi, rodzaj broni i HP.
+- Menu startowe z ładnym obrazkiem w tle.
+- Wyniki.
+- Muzyka: nie generujemy, tylko przygotowujemy miejsce na dodanie jej na końcu.
+
+## 6. Efekty dźwiękowe
+
+- strzał z pistoletu,
+- strzał z pistoletu z tłumikiem,
+- strzał ze strzelby,
+- wybuch granatu,
+- odbicie granatu od ściany (delikatny dźwięk),
+- kroki biegnącego gracza.
+
+## 7. Mapy
+
+- Mapa z pliku tekstowego: `#` ściana, `.` podłoga, `P` start, `F` mebel, `E` miejsce pojawienia się przeciwnika.
+- Kafelek = 12 cm w rzeczywistości.
+- Mapy powstają z rzutów technicznych przez narzędzia w Pythonie. Poprawki robi się przez kolorowanie podglądu.
+- Meble blokują ruch. Pociski przebijają je z 35% szansą zatrzymania i tracą energię.
+- Pociski znikają po trafieniu w ścianę lub po czasie.
+- Pierwsza mapa: `maps/game_map_01.png`.
+
+## 8. Przeciwnicy: typy i zachowanie
+
+| | **Amator** | **Średniak** | **Zawodowiec** |
+| --- | --- | --- | --- |
+| Kolor | żółty | pomarańczowy | fioletowy |
+| Unik pocisków | 0% | 40% | 75% |
+| Dobra kryjówka | 15% | 85% | 100% |
+| „Zapomina" strzelić | 30% | 15% | 0% |
+| Strzał w zwolnionym tempie | 30% | 0% | 0% |
+| Nagroda za zabicie | 10 pd | 20 pd | 40 pd |
+
+- Szukają gracza, po znalezieniu strzelają z rozrzutem.
+- Unikają pocisków gracza.
+- Trafiony przeciwnik jest lekko odrzucany do tyłu, po czym znika z mapy. Zostaje plama krwi, która znika po 5 s.
+
+## 9. Przeciwnicy: wykrywanie gracza
+
+- **Wzrok**
+  - gracz kucający jest widoczny o 50% mniej,
+  - wizualizacja szukania, patrz sekcja 10.
+- **Słuch**
+  - przeciwnik może usłyszeć gracza (zasady **do ustalenia**): bieg, strzał, brak tłumika,
+  - po usłyszeniu pojawia się nad nim ikona **!** na 4 s,
+  - jeśli przeciwnik usłyszał gracza i jednocześnie go widzi, ikona się nie pojawia.
+
+## 10. Przeciwnicy: wizualizacja pola widzenia
+
+- Pokazany jest kąt widzenia przeciwnika: blady czerwony wycinek, granice jako mocniejsze czerwone linie.
+- Szukanie: kąt szerszy, około 60°.
+- Strzelanie: kąt zawężony do 30°.
+- Wizualizacja nie przechodzi przez meble ani ściany.
+
+## 11. Taktyka przeciwników (director)
+
+- Ostrożne przeszukiwanie mieszkania, pomieszczenie po pomieszczeniu.
+- Wchodzący grupą stosują techniki grup antyterrorystycznych.
+- Reakcja na huk strzału: zdecydowane przejście w stronę strzału, z zachowaniem ostrożności.
+- Reakcja na dźwięk ruchu gracza (zasady wykrywania **do ustalenia**).
+- Zajmują różne pozycje wokół gracza (okrążanie, przyczajenie za rogiem).
+- Strzelają naprzemiennie albo wszyscy naraz w salwach. Tryb zmienia się co 5-9 s.
+
+## 12. Fale i rozwój
+
+- Punkty doświadczenia (pd) są sumowane w całej grze (przydadzą się przy rozbudowie gry, np. ulepszeniach).
+- Po pokonaniu wszystkich przeciwników:
+  - +1 wygrana walka,
+  - pełne leczenie,
+  - +5% maks. HP,
+  - premia 30 pd.
+- 5 s odliczania do następnej fali, w której jest o 2 przeciwników więcej.
+
+## Do rozstrzygnięcia
+
+- Czy granaty mają limit i skąd się je bierze?
+- Po zdobyciu strzelby: czy jej amunicja jest osobna od pistoletu (magazynki 2 i 4 naboje)?
+- Czy silencer działa na stałe, czy ma ograniczoną liczbę strzałów?

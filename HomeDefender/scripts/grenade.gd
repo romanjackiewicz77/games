@@ -8,13 +8,15 @@ const NOISE_RADIUS := 900.0
 const MAX_BOUNCES := 2
 const BOOM_TIME := 0.45
 const ENEMY_FUSE := 1.7  # granat przeciwnika wybucha tyle sekund po zatrzymaniu
-const PLAYER_FUSE := 3.0  # granat gracza: tyle sekund po zatrzymaniu
+const PLAYER_FUSE := 3.0  # granat gracza rzucony pod nogi (bliżej niż promień wybuchu)
+const PLAYER_FAR_FUSE := 0.5  # daleki rzut gracza: tyle sekund po zatrzymaniu
 
 var vel := Vector2.ZERO
 var hostile := false  # granat przeciwnika: rani tylko gracza
 var _bounces := 0
 var _boom := -1.0
 var _fuse := 0.0
+var _origin := Vector2.INF
 
 
 func _physics_process(delta: float) -> void:
@@ -25,9 +27,11 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	var lvl := get_parent()
+	if _origin == Vector2.INF:
+		_origin = position
 	if vel == Vector2.ZERO:
 		_fuse += delta
-		if _fuse >= (ENEMY_FUSE if hostile else PLAYER_FUSE):
+		if _fuse >= _fuse_time():
 			_explode()
 		return
 	var speed := maxf(vel.length() - FRICTION * delta, 0.0)
@@ -55,6 +59,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		position = Vector2(nx, ny)
 	queue_redraw()
+
+
+func _fuse_time() -> float:
+	if hostile:
+		return ENEMY_FUSE
+	return PLAYER_FUSE if position.distance_to(_origin) < BLAST_RADIUS else PLAYER_FAR_FUSE
 
 
 func _explode() -> void:

@@ -37,7 +37,8 @@ enum Role { FOLLOWER, LEADER, SCOUT }
 var role := Role.FOLLOWER
 var scout_target := Vector2.ZERO
 var _scout_time := 0.0
-var _arrow_target := Vector2.ZERO
+var _arrow_targets: Array[Vector2] = []
+var group := -1
 var _arrow_time := 0.0
 var _say_text := ""
 var _say_time := 0.0
@@ -529,7 +530,10 @@ func _search_step(delta: float) -> float:
 		Role.LEADER:
 			if _path_i >= _path.size():
 				_pause = 1.0
-				var t: Vector2 = get_parent().director.search_target(position, [get_parent().room_of(position)])
+				var dir = get_parent().director
+				var skip: Array = dir._busy_rooms(get_parent(), self)
+				skip.append(get_parent().room_of(position))
+				var t: Vector2 = dir.search_target(position, skip)
 				if t != Vector2.ZERO:
 					_goto(t)
 				if _path.is_empty() or t == Vector2.ZERO:
@@ -552,7 +556,7 @@ func _search_step(delta: float) -> float:
 						break
 			return 90.0
 		_:
-			var leader: Node2D = get_parent().director.leader
+			var leader: Node2D = get_parent().director.leader_of(self)
 			if leader == null or not is_instance_valid(leader):
 				if _path_i >= _path.size():
 					_pick_patrol()
@@ -599,12 +603,13 @@ func _draw() -> void:
 	_draw_fov()
 	var col: Color = Color(0.9, 0.05, 0.05) if role == Role.LEADER else KINDS[kind]["color"]
 	if _arrow_time > 0.0:
-		var to := _arrow_target - position
-		var dir := to.normalized()
 		var arrow_col := Color(0.0, 0.4, 0.1, 0.5)
-		draw_line(dir * RADIUS, to, arrow_col, 3.0)
-		draw_line(to, to - dir.rotated(0.5) * 24.0, arrow_col, 3.0)
-		draw_line(to, to - dir.rotated(-0.5) * 24.0, arrow_col, 3.0)
+		for tg in _arrow_targets:
+			var to: Vector2 = tg - position
+			var dir := to.normalized()
+			draw_line(dir * RADIUS, to, arrow_col, 3.0)
+			draw_line(to, to - dir.rotated(0.5) * 24.0, arrow_col, 3.0)
+			draw_line(to, to - dir.rotated(-0.5) * 24.0, arrow_col, 3.0)
 	if _t < SPAWN_SHIELD:
 		col = Color(0.3, 0.8, 1.0) if int(_t * 8.0) % 2 == 0 else Color(1, 1, 1)
 	if _flash > 0.0:

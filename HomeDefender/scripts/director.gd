@@ -66,16 +66,7 @@ func _manage_group(delta: float) -> void:
 		return
 	var lvl: Node = all[0].get_parent()
 	_track_rooms(all, lvl)
-	var best = all[0]
-	for e in all:
-		if mini(e.kind, 2) > mini(best.kind, 2) or (mini(e.kind, 2) == mini(best.kind, 2) and e.get_instance_id() < best.get_instance_id()):
-			best = e
-	leader = best
-	for e in all:
-		if e == best:
-			e.role = e.Role.LEADER
-		elif e.role == e.Role.LEADER:
-			e.role = e.Role.FOLLOWER
+	_update_groups(all)
 	var pr: int = lvl.room_of(player.position)
 	if pr >= 0:
 		_heat[pr] = _heat.get(pr, 0.0) + delta
@@ -90,22 +81,32 @@ func _manage_group(delta: float) -> void:
 	_delegate_timer = 10.0
 	var scouts := all.filter(func(e): return e.role == e.Role.SCOUT)
 	var cands := all.filter(func(e): return e.role == e.Role.FOLLOWER and e.state == e.State.SEARCH)
-	if not scouts.is_empty() or cands.is_empty():
+	var want := 1 if all.size() < GROUP_SPLIT else 2
+	if scouts.size() >= want or cands.is_empty():
 		return
 	var busy := _busy_rooms(lvl)
-	var t := search_target(leader.position, busy)
-	if t != Vector2.ZERO:
+	var targets: Array[Vector2] = []
+	for _k in want - scouts.size():
+		if cands.is_empty():
+			break
+		var t := search_target(leader.position, busy)
+		if t == Vector2.ZERO:
+			break
+		busy.append(lvl.room_of(t))
 		var s = cands.pick_random()
+		cands.erase(s)
 		s.role = s.Role.SCOUT
 		s.scout_target = t
 		s._scout_time = 25.0
 		s._goto(t)
-		leader._arrow_target = t
-		leader._arrow_time = ARROW_TIME
-		leader.say(SAYINGS.pick_random(), ARROW_TIME)
 		s._reply_delay = 1.6
-		_delegate_timer = randf_range(20.0, 30.0)
-
+		targets.append(t)
+	if targets.is_empty():
+		return
+	leader._arrow_targets = targets
+	leader._arrow_time = ARROW_TIME
+	leader.say(SAYINGS.pick_random(), ARROW_TIME)
+	_delegate_timer = randf_range(20.0, 30.0)
 
 ## PamiÄ™Ä‡ pomieszczeĹ„: kiedy ostatnio ktoĹ› w nich byĹ‚. WejĹ›cie do nowego pomieszczenia
 ## uruchamia wysokÄ… czujnoĹ›Ä‡ jednego â€ždobrego" przeciwnika.
@@ -125,15 +126,74 @@ func _track_rooms(all: Array, lvl: Node) -> void:
 	_rooms_ready = true
 
 
-func _busy_rooms(lvl: Node) -> Array:
-	var busy := [lvl.room_of(leader.position)]
-	if not leader._path.is_empty():
-		busy.append(lvl.room_of(leader._path[leader._path.size() - 1]))
+const GROUP_SPLIT := 10   # od tylu przeciwników szukający dzielą się na 2 grupy
+const GROUP_SPLIT_3 := 21  # powyżej 20 przeciwników: 3 grupy
+
+var group_leaders: Array = []
+var _last_groups := 0
+
+
+func group_count(n: int) -> int:
+	return 1 if n < GROUP_SPLIT else (2 if n < GROUP_SPLIT_3 else 3)
+
+
+## Dzieli przeciwników na grupy (stałe przypisanie) i wybiera lidera każdej grupy.
+func _update_groups(all: Array) -> void:
+	var g := group_count(all.size())
+	var sorted := all.duplicate()
+	sorted.sort_custom(func(a, b): return a.get_instance_id() < b.get_instance_id())
+	var counts: Array[int] = []
+	counts.resize(g)
+	counts.fill(0)
+	for e in sorted:
+		if g != _last_groups or e.group >= g:
+			e.group = -1
+		if e.group >= 0:
+			counts[e.group] += 1
+	for e in sorted:
+		if e.group < 0:
+			var m := 0
+			for i in g:
+				if counts[i] < counts[m]:
+					m = i
+			e.group = m
+			counts[m] += 1
+	_last_groups = g
+	group_leaders.clear()
+	for gi in g:
+		var best = null
+		for e in sorted:
+			if e.group == gi and (best == null or mini(e.kind, 2) > mini(best.kind, 2)):
+				best = e
+		if best != null:
+			group_leaders.append(best)
+	leader = group_leaders[0] if not group_leaders.is_empty() else sorted[0]
+	for e in all:
+		if e in group_leaders:
+			e.role = e.Role.LEADER
+		elif e.role == e.Role.LEADER:
+			e.role = e.Role.FOLLOWER
+
+
+func leader_of(e: Node) -> Node2D:
+	if e.group >= 0 and e.group < group_leaders.size() and is_instance_valid(group_leaders[e.group]):
+		return group_leaders[e.group]
+	return leader
+
+
+## Pomieszczenia zajęte przez liderów (poza `self_e`) i zwiadowców, żeby grupy szukały w różnych miejscach.
+func _busy_rooms(lvl: Node, self_e: Node = null) -> Array:
+	var busy := []
+	for l in group_leaders:
+		if l == self_e or not is_instance_valid(l):
+			continue
+		busy.append(lvl.room_of(l.position))
+		if not l._path.is_empty():
+			busy.append(lvl.room_of(l._path[l._path.size() - 1]))
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.role == e.Role.SCOUT:
 			busy.append(lvl.room_of(e.scout_target))
 	return busy
-
 
 ## Cel przeszukania: najdawniej odwiedzone pomieszczenie (z lekkÄ… preferencjÄ… bliskich).
 func search_target(from: Vector2, skip: Array = []) -> Vector2:

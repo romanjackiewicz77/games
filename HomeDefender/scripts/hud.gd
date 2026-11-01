@@ -36,8 +36,10 @@ func _process(_delta: float) -> void:
 		player.weapon_name, player.ammo, ceili(player.hp), ceili(player.max_hp), player.xp]
 	if player.dead:
 		_center.text = "GAME OVER\nR - restart"
+		_center.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))
 	elif get_tree().paused:
 		_center.text = "PAUSE"
+		_center.remove_theme_color_override("font_color")
 	else:
 		_center.text = ""
 

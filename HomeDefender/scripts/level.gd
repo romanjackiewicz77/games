@@ -527,7 +527,7 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 		e.killed.connect(func(xp):
 			player.xp += xp
 			_spawn_pickup(_drop_type(), e.position, true)
-			if randf() < 0.5:
+			if randf() < 0.15:
 				_spawn_pickup("silencer", e.position, true))
 		add_child(e)
 		if extra:

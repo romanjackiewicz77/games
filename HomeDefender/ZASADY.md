@@ -184,3 +184,6 @@ Reakcja na strzaÅ‚/haÅ‚as: przeciwnik idzie w tamtÄ… stronÄ™, ale zatrzymuje siÄ
 
 ## Tarcza po pojawieniu siê
 Przez pierwsze 5 s od pojawienia siê przeciwnika nie mo¿na zabiæ (pociski i granat nie dzia³aj¹). Miga na niebiesko/bia³o.
+
+## Dropy z przeciwników
+Zabity przeciwnik zostawia losowo (po 1/3): magazynek (+2), granat (+1, bez limitu) lub naboje do strzelby (+2, max 2).

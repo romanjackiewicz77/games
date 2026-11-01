@@ -4,6 +4,8 @@ extends Node2D
 
 const PICK_DIST := 26.0
 const SHOTGUN_ICON := preload("res://items/strzelba.png")
+const GRENADE_ICON := preload("res://items/granat.png")
+const SHELLS_ICON := preload("res://items/naboje.png")
 const MEDKIT_ICON := preload("res://items/apteczka.png")
 
 var type := "mag"
@@ -38,6 +40,12 @@ func _draw() -> void:
 		"shotgun":
 			draw_texture_rect(SHOTGUN_ICON, Rect2(-16, -16, 32, 32), false)
 			label = "2"
+		"grenade":
+			draw_texture_rect(GRENADE_ICON, Rect2(-13, -13, 26, 26), false)
+			label = "+1"
+		"shells":
+			draw_texture_rect(SHELLS_ICON, Rect2(-14, -14, 28, 28), false)
+			label = "+2"
 		"silencer":
 			draw_rect(Rect2(-10, -4, 20, 8), Color(0.35, 0.35, 0.4))
 			draw_rect(Rect2(-12, -2, 3, 4), Color(0.6, 0.6, 0.65))

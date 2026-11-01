@@ -84,6 +84,8 @@ func pickup(type: String) -> void:
 	match type:
 		"mag": ammo += 4
 		"mag2": ammo += 2
+		"grenade": grenades += 1
+		"shells": shells = mini(shells + 2, SHELLS_MAX)
 		"medkit": hp = max_hp
 		"silencer": silencer = true
 		"shotgun":

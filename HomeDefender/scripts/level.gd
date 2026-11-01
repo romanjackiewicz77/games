@@ -383,7 +383,7 @@ func _spawn_enemies(count: int, wave := 1) -> void:
 		e.player = player
 		e.killed.connect(func(xp):
 			player.xp += xp
-			_spawn_pickup("mag2", e.position))
+			_spawn_pickup(["mag2", "grenade", "shells"].pick_random(), e.position))
 		add_child(e)
 
 

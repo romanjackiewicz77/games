@@ -183,7 +183,8 @@ func _physics_process(delta: float) -> void:
 			say(get_parent().director.REPLIES.pick_random(), 3.0)
 	_sees = _can_see_player()
 	_icon_time = 0.0 if _sees else maxf(_icon_time - delta, 0.0)
-	_hear_player(delta)
+	if _t >= SPAWN_SHIELD:
+		_hear_player(delta)
 	_update_state(delta)
 
 	var move_speed := 0.0
@@ -337,7 +338,7 @@ func _update_state(delta: float) -> void:
 
 
 func _can_see_player() -> bool:
-	if player.dead:
+	if player.dead or _t < SPAWN_SHIELD:
 		return false
 	var to := player.position - position
 	var d := to.length()
@@ -444,6 +445,8 @@ func _hear_player(delta: float) -> void:
 
 
 func _try_shoot(delta: float) -> void:
+	if _t < SPAWN_SHIELD:
+		return
 	_shoot_cd -= delta
 	if _shoot_cd > 0.0 or not get_parent().director.may_shoot(self):
 		return

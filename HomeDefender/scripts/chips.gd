@@ -1,7 +1,7 @@
 extends Node2D
 ## Odpryski po uderzeniu pocisku w ścianę: kilka okruchów odlatuje i szybko znika.
 
-const LIFETIME := 0.25
+const LIFETIME := 0.4
 
 var normal := Vector2.LEFT  # kierunek odbicia (przeciwny do lotu pocisku)
 var _chips: Array = []
@@ -11,7 +11,7 @@ var _age := 0.0
 func _ready() -> void:
 	for i in 6:
 		var dir := normal.rotated(randf_range(-1.1, 1.1))
-		_chips.append({"dir": dir, "speed": randf_range(80.0, 220.0), "size": randf_range(1.5, 3.0)})
+		_chips.append({"dir": dir, "speed": randf_range(90.0, 220.0), "size": randf_range(1.5, 3.0)})
 
 
 func _process(delta: float) -> void:

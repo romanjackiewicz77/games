@@ -4,6 +4,9 @@ extends Node2D
 
 const PlayerScript := preload("res://scripts/player.gd")
 const HudScript := preload("res://scripts/hud.gd")
+const EnemyScript := preload("res://scripts/enemy.gd")
+const START_ENEMIES := 4
+var _astar: AStarGrid2D
 const TILE := 12.0
 
 @export_file("*.txt") var map_path := "res://maps/map_01.txt"
@@ -28,6 +31,9 @@ func _ready() -> void:
 	player = PlayerScript.new()
 	player.position = player_start
 	add_child(player)
+	_build_nav()
+	player.shot_fired.connect(_on_player_shot)
+	_spawn_enemies(START_ENEMIES)
 	var hud := HudScript.new()
 	hud.player = player
 	add_child(hud)
@@ -139,6 +145,94 @@ func tile_char(c: int, r: int) -> String:
 	if c < 0 or r < 0 or r >= rows or c >= cols:
 		return "#"
 	return grid[r][c]
+
+
+## Odległość (px) od `from` wzdłuż `dir` (jednostkowy) do pierwszej ściany/mebla, max `max_dist`.
+func ray_dist(from: Vector2, dir: Vector2, max_dist: float) -> float:
+	var p := from / TILE
+	var cell := Vector2i(p.floor())
+	if is_blocked(cell.x, cell.y):
+		return 0.0
+	var step := Vector2i(signi(int(sign(dir.x))), signi(int(sign(dir.y))))
+	var t_max := Vector2(INF, INF)
+	var t_delta := Vector2(INF, INF)
+	if dir.x != 0.0:
+		t_delta.x = absf(1.0 / dir.x)
+		t_max.x = (((cell.x + 1) if dir.x > 0.0 else cell.x) - p.x) / dir.x
+	if dir.y != 0.0:
+		t_delta.y = absf(1.0 / dir.y)
+		t_max.y = (((cell.y + 1) if dir.y > 0.0 else cell.y) - p.y) / dir.y
+	var limit := max_dist / TILE
+	while true:
+		var t: float
+		if t_max.x < t_max.y:
+			t = t_max.x
+			t_max.x += t_delta.x
+			cell.x += step.x
+		else:
+			t = t_max.y
+			t_max.y += t_delta.y
+			cell.y += step.y
+		if t >= limit:
+			return max_dist
+		if is_blocked(cell.x, cell.y):
+			return t * TILE
+	return max_dist
+
+
+func has_line_of_sight(a: Vector2, b: Vector2) -> bool:
+	var d := b - a
+	var len := d.length()
+	if len < 1.0:
+		return true
+	return ray_dist(a, d / len, len) >= len
+
+
+func _build_nav() -> void:
+	_astar = AStarGrid2D.new()
+	_astar.region = Rect2i(0, 0, cols, rows)
+	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_astar.update()
+	for r in rows:
+		for c in cols:
+			if is_blocked(c, r):
+				_astar.set_point_solid(Vector2i(c, r), true)
+				continue
+			# trasy trzymają się z dala od ścian
+			for dr in range(-1, 2):
+				for dc in range(-1, 2):
+					if is_blocked(c + dc, r + dr):
+						_astar.set_point_weight_scale(Vector2i(c, r), 3.0)
+
+
+## Ścieżka (środki kafelków) z `from` do `to`; pusta, jeśli nie ma przejścia.
+func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var a := Vector2i((from / TILE).floor())
+	var b := Vector2i((to / TILE).floor())
+	var out := PackedVector2Array()
+	if is_blocked(a.x, a.y) or is_blocked(b.x, b.y):
+		return out
+	for id in _astar.get_id_path(a, b):
+		out.append((Vector2(id) + Vector2(0.5, 0.5)) * TILE)
+	return out
+
+
+func _spawn_enemies(count: int) -> void:
+	var spots := enemy_spawns.duplicate()
+	spots.shuffle()
+	spots = spots.filter(func(s): return s.distance_to(player.position) > 500.0)
+	for i in count:
+		var e := EnemyScript.new()
+		e.kind = randi() % 3
+		e.position = spots[i % spots.size()]
+		e.player = player
+		e.killed.connect(func(xp): player.xp += xp)
+		add_child(e)
+
+
+func _on_player_shot(pos: Vector2, dir: Vector2, silenced: bool) -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.react_shot(pos, dir, silenced)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

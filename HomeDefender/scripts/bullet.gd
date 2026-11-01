@@ -11,6 +11,9 @@ const FURNITURE_ENERGY_LOSS := 0.35
 
 var direction := Vector2.RIGHT
 var energy := 1.0
+var speed := SPEED
+var from_player := true
+var color := Color(1.0, 0.1, 0.1)
 var _age := 0.0
 var _last_tile := Vector2i(-1, -1)
 
@@ -21,11 +24,14 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	var level := get_parent()
-	var dist := SPEED * energy * delta
+	var dist := speed * energy * delta
 	while dist > 0.0:
 		var s := minf(STEP, dist)
 		dist -= s
 		position += direction * s
+		if _hits_target(level):
+			queue_free()
+			return
 		var tile := Vector2i((position / level.TILE).floor())
 		if tile == _last_tile:
 			continue
@@ -43,6 +49,20 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func _hits_target(level: Node) -> bool:
+	if from_player:
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if e.position.distance_squared_to(position) < 121.0:
+				e.hit(direction)
+				return true
+	else:
+		var p: Node2D = level.player
+		if not p.dead and p.position.distance_squared_to(position) < 121.0:
+			p.take_hit()
+			return true
+	return false
+
+
 func _spawn_chips() -> void:
 	var fx := Node2D.new()
 	fx.set_script(ChipsScript)
@@ -52,4 +72,4 @@ func _spawn_chips() -> void:
 
 
 func _draw() -> void:
-	draw_line(-direction * 15.0, Vector2.ZERO, Color(1.0, 0.1, 0.1), 6.0)
+	draw_line(-direction * 15.0, Vector2.ZERO, color, 6.0)

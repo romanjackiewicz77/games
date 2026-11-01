@@ -44,7 +44,7 @@ const DOUBLE_TAP := 0.3
 const BulletScript := preload("res://scripts/bullet.gd")
 const HIT_DAMAGE := 0.99  # trafiony gracz traci 99% maks. HP
 
-signal shot_fired(position: Vector2, silenced: bool)
+signal shot_fired(position: Vector2, direction: Vector2, silenced: bool)
 signal died
 
 var max_hp := 100.0
@@ -52,6 +52,7 @@ var hp := 100.0
 var ammo := 8  # pistolet: na start jeden magazynek
 var weapon_name := "Pistol"
 var dead := false
+var xp := 0  # suma punktów doświadczenia z całej gry
 
 
 func shoot() -> void:
@@ -69,7 +70,7 @@ func shoot() -> void:
 	b.position = muzzle
 	b.direction = Vector2.from_angle(aim_angle)
 	level.add_child(b)
-	shot_fired.emit(muzzle, false)
+	shot_fired.emit(muzzle, b.direction, false)
 
 
 func take_hit() -> void:

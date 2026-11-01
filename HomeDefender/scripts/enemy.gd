@@ -1,0 +1,256 @@
+extends Node2D
+## Przeciwnik: szuka gracza, widzi (stożek + linia widzenia), słyszy (głośność maleje z odległością),
+## strzela z rozrzutem, ginie od jednego trafienia. Typy: Amator / Średniak / Zawodowiec.
+
+signal killed(xp: int)
+
+const RADIUS := 9.0
+const SIGHT_RANGE := 500.0
+const FOV_SEARCH := deg_to_rad(60.0)
+const FOV_SHOOT := deg_to_rad(30.0)
+const NOTICE_TIME := 0.25
+const ICON_TIME := 4.0
+const SHOT_HEARING_RANGE := 1000.0
+const BULLET_SPEED := 1100.0
+const SLOW_BULLET_SPEED := 350.0
+const SPREAD := deg_to_rad(8.0)
+const MUZZLE := 15.0
+
+const BulletScript := preload("res://scripts/bullet.gd")
+const BloodScript := preload("res://scripts/blood.gd")
+
+# unik, zapominanie strzału, strzał w zwolnionym tempie, nagroda pd
+const KINDS := [
+	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.30, "xp": 10},
+	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.40, "forget": 0.15, "slow": 0.0, "xp": 20},
+	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.75, "forget": 0.0, "slow": 0.0, "xp": 40},
+]
+
+enum State { SEARCH, ALERT, ATTACK }
+
+var kind := 0
+var player: Node2D
+var state := State.SEARCH
+var facing := 0.0
+var _path := PackedVector2Array()
+var _path_i := 0
+var _see_timer := 0.0
+var _lost_timer := 0.0
+var _last_known := Vector2.ZERO
+var _shoot_cd := 1.0
+var _icon_time := 0.0
+var _hear_timer := 0.0
+var _repath_timer := 0.0
+var _dodge_vel := Vector2.ZERO
+var _dodge_time := 0.0
+var _fov := FOV_SEARCH
+var _sees := false
+
+
+func _ready() -> void:
+	add_to_group("enemies")
+	facing = randf() * TAU
+	_pick_patrol()
+
+
+func hit(dir: Vector2) -> void:
+	var blood := Node2D.new()
+	blood.set_script(BloodScript)
+	blood.position = position + dir * 10.0
+	get_parent().add_child(blood)
+	killed.emit(KINDS[kind]["xp"])
+	queue_free()
+
+
+func react_shot(pos: Vector2, dir: Vector2, silenced: bool) -> void:
+	_try_dodge(pos, dir)
+	if silenced:
+		return
+	var d := position.distance_to(pos)
+	if d < SHOT_HEARING_RANGE and randf() < 0.3 + 0.7 * (1.0 - d / SHOT_HEARING_RANGE):
+		_hear(pos)
+
+
+func _try_dodge(pos: Vector2, dir: Vector2) -> void:
+	if state == State.SEARCH or _dodge_time > 0.0 or randf() >= KINDS[kind]["dodge"]:
+		return
+	var rel := position - pos
+	var along := rel.dot(dir)
+	if along <= 0.0 or absf(rel.cross(dir)) > 24.0:
+		return
+	if get_parent().ray_dist(pos, dir, along) < along:
+		return
+	var side := dir.orthogonal() * (1.0 if randf() < 0.5 else -1.0)
+	var lvl := get_parent()
+	var probe := position + side * 20.0
+	if lvl.is_blocked(int(probe.x / lvl.TILE), int(probe.y / lvl.TILE)):
+		side = -side
+	_dodge_vel = side * 350.0
+	_dodge_time = 0.22
+
+
+func _hear(pos: Vector2) -> void:
+	if _sees or state == State.ATTACK:
+		return
+	_icon_time = ICON_TIME
+	_last_known = pos
+	state = State.ALERT
+	_goto(pos)
+
+
+func _physics_process(delta: float) -> void:
+	_sees = _can_see_player()
+	_icon_time = 0.0 if _sees else maxf(_icon_time - delta, 0.0)
+	_hear_player(delta)
+	_update_state(delta)
+
+	var move_speed := 0.0
+	var aim_target := NAN
+	match state:
+		State.SEARCH:
+			move_speed = 90.0
+			if _path_i >= _path.size():
+				_pick_patrol()
+		State.ALERT:
+			move_speed = 130.0
+			if _path_i >= _path.size():
+				state = State.SEARCH
+		State.ATTACK:
+			if _sees:
+				aim_target = (player.position - position).angle()
+				if position.distance_to(player.position) > 250.0:
+					move_speed = 110.0
+					_repath_timer -= delta
+					if _repath_timer <= 0.0:
+						_repath_timer = 0.5
+						_goto(player.position)
+				_try_shoot(delta)
+			else:
+				move_speed = 130.0
+				if _path_i >= _path.size():
+					_goto(_last_known)
+	_fov = FOV_SHOOT if (state == State.ATTACK and _sees) else FOV_SEARCH
+
+	var vel := Vector2.ZERO
+	if _dodge_time > 0.0:
+		_dodge_time -= delta
+		vel = _dodge_vel
+	elif move_speed > 0.0 and _path_i < _path.size():
+		var to := _path[_path_i] - position
+		if to.length() < 4.0:
+			_path_i += 1
+		else:
+			vel = to.normalized() * move_speed
+			if is_nan(aim_target):
+				aim_target = vel.angle()
+	if not is_nan(aim_target):
+		facing = rotate_toward(facing, aim_target, 6.0 * delta)
+	if vel != Vector2.ZERO:
+		position = get_parent().resolve_circle(position + vel * delta, RADIUS)
+	queue_redraw()
+
+
+func _update_state(delta: float) -> void:
+	if _sees:
+		_see_timer += delta
+		_lost_timer = 0.0
+		_last_known = player.position
+		if _see_timer >= NOTICE_TIME and state != State.ATTACK:
+			state = State.ATTACK
+			_repath_timer = 0.0
+	else:
+		_see_timer = 0.0
+		if state == State.ATTACK:
+			_lost_timer += delta
+			if _lost_timer > 1.5:
+				state = State.ALERT
+				_goto(_last_known)
+
+
+func _can_see_player() -> bool:
+	if player.dead:
+		return false
+	var to := player.position - position
+	var d := to.length()
+	if d > SIGHT_RANGE * player.visibility:
+		return false
+	if d > 30.0 and absf(angle_difference(facing, to.angle())) > _fov * 0.5:
+		return false
+	return get_parent().has_line_of_sight(position, player.position)
+
+
+func _hear_player(delta: float) -> void:
+	_hear_timer -= delta
+	if _hear_timer > 0.0 or player.dead:
+		return
+	_hear_timer = 0.2
+	var r: float = player.noise_radius
+	if r <= 0.0:
+		return
+	var d := position.distance_to(player.position)
+	if d < r and randf() < 0.4 * (1.0 - d / r):
+		_hear(player.position)
+
+
+func _try_shoot(delta: float) -> void:
+	_shoot_cd -= delta
+	if _shoot_cd > 0.0 or _see_timer < NOTICE_TIME:
+		return
+	var aim := (player.position - position).angle()
+	if absf(angle_difference(facing, aim)) > 0.25:
+		return
+	_shoot_cd = randf_range(0.9, 1.5)
+	var k: Dictionary = KINDS[kind]
+	if randf() < k["forget"]:
+		return
+	var b := Node2D.new()
+	b.set_script(BulletScript)
+	b.direction = Vector2.from_angle(facing + randf_range(-SPREAD, SPREAD))
+	b.position = position + b.direction * MUZZLE
+	b.from_player = false
+	b.color = Color(1.0, 0.6, 0.1)
+	b.speed = SLOW_BULLET_SPEED if randf() < k["slow"] else BULLET_SPEED
+	get_parent().add_child(b)
+
+
+func _goto(target: Vector2) -> void:
+	_path = get_parent().find_path(position, target)
+	_path_i = 1 if _path.size() > 1 else 0
+
+
+func _pick_patrol() -> void:
+	var lvl := get_parent()
+	for _i in 30:
+		var t := position + Vector2.from_angle(randf() * TAU) * randf_range(250.0, 900.0)
+		var p: PackedVector2Array = lvl.find_path(position, t)
+		if p.size() > 2:
+			_path = p
+			_path_i = 1
+			return
+	_path = PackedVector2Array()
+	_path_i = 0
+
+
+func _draw() -> void:
+	_draw_fov()
+	var col: Color = KINDS[kind]["color"]
+	draw_circle(Vector2.ZERO, RADIUS, col)
+	draw_line(Vector2.from_angle(facing) * RADIUS * 0.6, Vector2.from_angle(facing) * MUZZLE,
+		Color(0.15, 0.15, 0.15), 3.0)
+	if _icon_time > 0.0:
+		var font := ThemeDB.fallback_font
+		draw_string(font, Vector2(-5, -16), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.9, 0.05, 0.05))
+
+
+func _draw_fov() -> void:
+	var lvl := get_parent()
+	var pts := PackedVector2Array([Vector2.ZERO])
+	var n := 24
+	for i in n + 1:
+		var a := facing - _fov * 0.5 + _fov * float(i) / n
+		var dir := Vector2.from_angle(a)
+		pts.append(dir * lvl.ray_dist(position, dir, SIGHT_RANGE))
+	draw_colored_polygon(pts, Color(1, 0.1, 0.1, 0.12))
+	var edge := Color(1, 0.1, 0.1, 0.6)
+	draw_line(Vector2.ZERO, pts[1], edge, 1.5)
+	draw_line(Vector2.ZERO, pts[pts.size() - 1], edge, 1.5)

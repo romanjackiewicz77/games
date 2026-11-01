@@ -32,8 +32,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_label.text = "%s     Ammo: %d     HP: %d / %d" % [
-		player.weapon_name, player.ammo, ceili(player.hp), ceili(player.max_hp)]
+	_label.text = "%s     Ammo: %d     HP: %d / %d     XP: %d" % [
+		player.weapon_name, player.ammo, ceili(player.hp), ceili(player.max_hp), player.xp]
 	if player.dead:
 		_center.text = "GAME OVER\nR - restart"
 	elif get_tree().paused:

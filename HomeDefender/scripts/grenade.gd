@@ -7,7 +7,7 @@ const BLAST_RADIUS := 140.0
 const NOISE_RADIUS := 900.0
 const MAX_BOUNCES := 2
 const BOOM_TIME := 0.45
-const ENEMY_FUSE := 1.45  # granat przeciwnika wybucha po tylu sekundach od rzutu
+const ENEMY_FUSE := 2.45  # granat przeciwnika wybucha po tylu sekundach od rzutu
 
 var vel := Vector2.ZERO
 var hostile := false  # granat przeciwnika: rani tylko gracza

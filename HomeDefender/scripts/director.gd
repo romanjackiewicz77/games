@@ -250,6 +250,10 @@ func _try_flank(all: Array, lvl: Node, delta: float) -> void:
 				return
 
 
+func clear_bodies() -> void:
+	_bodies.clear()
+
+
 func add_body(pos: Vector2) -> void:
 	_bodies.append({"pos": pos, "t": _clock})
 

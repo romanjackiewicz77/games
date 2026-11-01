@@ -167,3 +167,5 @@ Reakcja na strzał/hałas: przeciwnik idzie w tamtą stronę, ale zatrzymuje si�
 - **Fair play**: Amator ma min. 0,6 s do pierwszego strzału; rozrzut rośnie z dystansem (od 500 px do ×2 przy 1000 px).
 
 - **Strzał z dystansu**: przeciwnik, który widzi gracza, stoi w miejscu i strzela z maksymalnej odległości (nie podchodzi).
+
+- **Skalowanie fal**: każda kolejna fala daje +40% (liniowo: x1,0 / 1,4 / 1,8 / 2,2…) do: zasięgu wezwania grupy (600 px), czasu utraty celu (4,5 s), dokładności (mniejszy rozrzut) i limitu strzelców w salwie (3). Fala 1 bez zmian.

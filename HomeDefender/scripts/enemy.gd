@@ -288,7 +288,7 @@ func _update_state(delta: float) -> void:
 		_see_timer = 0.0
 		if state == State.ATTACK:
 			_lost_timer += delta
-			if _lost_timer > 4.5:
+			if _lost_timer > 4.5 * get_parent().director.boost():
 				state = State.ALERT
 				_extra_leg = true
 				_flank_time = 0.0
@@ -423,7 +423,7 @@ func _fire() -> void:
 	var b := Node2D.new()
 	b.set_script(BulletScript)
 	var far := clampf((position.distance_to(player.position) - 500.0) / 500.0, 0.0, 1.0)
-	var spread: float = k["spread"] * (1.0 + far)
+	var spread: float = k["spread"] * (1.0 + far) / get_parent().director.boost()
 	b.direction = Vector2.from_angle(facing + deg_to_rad(randf_range(-spread, spread)))
 	b.position = position + b.direction * MUZZLE
 	b.from_player = false

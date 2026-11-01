@@ -30,6 +30,11 @@ const FLANK_STILL := 8.0       # tyle sekund bezruchu gracza uruchamia okrążan
 const MAX_SHOOTERS := 3
 const BODY_SEE := 350.0
 var _heat := {}
+var wave := 1
+
+## Każda kolejna fala: +40% (liniowo) do zasięgu wezwania, czasu utraty celu, dokładności i limitu strzelców.
+func boost() -> float:
+	return 1.0 + 0.4 * (wave - 1)
 var _still_pos := Vector2.ZERO
 var _still_time := 0.0
 var _flank_cd := 0.0
@@ -168,7 +173,7 @@ func _process(delta: float) -> void:
 func may_shoot(e: Node) -> bool:
 	if mode == Mode.VOLLEY:
 		var i := _attackers.find(e)
-		return _volley_left > 0.0 and (i < 0 or posmod(i - _turn, _attackers.size()) < MAX_SHOOTERS)
+		return _volley_left > 0.0 and (i < 0 or posmod(i - _turn, _attackers.size()) < roundi(MAX_SHOOTERS * boost()))
 	return not _attackers.is_empty() and _attackers[_turn % _attackers.size()] == e
 
 
@@ -184,7 +189,7 @@ func slot_pos(e: Node) -> Vector2:
 
 func alert_group(src: Node) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e != src and e.position.distance_to(src.position) < CALL_RANGE:
+		if e != src and e.position.distance_to(src.position) < CALL_RANGE * boost():
 			e.call_alert(player.position)
 
 ## Gracz stoi w miejscu: 1–2 przeciwników okrąża go bocznym punktem, reszta go przyszpila.
@@ -237,7 +242,7 @@ func _check_bodies(all: Array) -> void:
 			e._icon_time = e.ICON_TIME
 			e.say("Man down!", 2.5)
 			for o in all:
-				if o.position.distance_to(b["pos"]) < CALL_RANGE:
+				if o.position.distance_to(b["pos"]) < CALL_RANGE * boost():
 					o.call_alert(b["pos"])
 			_bodies.erase(b)
 			break

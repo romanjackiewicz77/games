@@ -403,7 +403,7 @@ func _spawn_enemies(count: int, wave := 1) -> void:
 		z.shuffle()
 	for i in count:
 		var e := EnemyScript.new()
-		e.kind = randi() % 3
+		e.kind = 2 if wave >= 8 else randi() % 3
 		var z: Array = zones[i % zones.size()]
 		e.position = z[(i / zones.size()) % z.size()]
 		e.player = player

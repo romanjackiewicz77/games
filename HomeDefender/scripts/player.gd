@@ -3,6 +3,7 @@ extends CharacterBody2D
 ## natychmiastowe celowanie myszą, kursor-celownik i zielona linia od lufy do kursora.
 ## Skala: 1 px = 1 cm.
 
+const Sfx := preload("res://scripts/sfx.gd")
 const RADIUS := 18.0
 const WALK_SPEED := 190.0
 const RUN_SPEED := 260.0

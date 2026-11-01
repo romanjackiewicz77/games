@@ -2,6 +2,7 @@ extends Node2D
 ## Wczytuje mapę tekstową (maps/*.txt), rysuje rzut jako tło i buduje kolizje ścian oraz mebli.
 ## Skala: 1 kafelek = 12 cm = 12 px (1 px = 1 cm). F1 – podgląd siatki, F2 – widok całej mapy.
 
+const Sfx := preload("res://scripts/sfx.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const EnemyScript := preload("res://scripts/enemy.gd")

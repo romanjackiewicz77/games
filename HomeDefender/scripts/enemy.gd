@@ -2,6 +2,7 @@ extends Node2D
 ## Przeciwnik: szuka gracza, widzi (stoĹĽek + linia widzenia), sĹ‚yszy (gĹ‚oĹ›noĹ›Ä‡ maleje z odlegĹ‚oĹ›ciÄ…),
 ## strzela z rozrzutem, ginie od jednego trafienia. Typy: Amator / Ĺšredniak / Zawodowiec.
 
+const Sfx := preload("res://scripts/sfx.gd")
 signal killed(xp: int)
 
 const RADIUS := 18.0

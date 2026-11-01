@@ -1,21 +1,28 @@
-extends Node
+extends RefCounted
 ## Efekty dźwiękowe generowane w kodzie (bez plików). Sfx.play("nazwa") lub Sfx.play_at("nazwa", pozycja).
 ## Miejsce na muzykę: dodaj AudioStreamPlayer z własnym plikiem w Sfx.start_music().
 
 const RATE := 22050
 const POOL := 14
 
-var _sounds := {}
-var _players: Array[AudioStreamPlayer] = []
-var _next := 0
+static var _sounds := {}
+static var _players: Array = []
+static var _next := 0
+static var _host: Node
 
 
-func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
+static func _build() -> void:
+	_players.clear()
+	_host = Node.new()
+	_host.process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
-		add_child(p)
+		_host.add_child(p)
 		_players.append(p)
+	var loop := Engine.get_main_loop() as SceneTree
+	loop.root.add_child.call_deferred(_host)
+	if not _sounds.is_empty():
+		return
 	_sounds["shot"] = _noise(0.22, 14.0, 0.9, 140.0)
 	_sounds["silenced"] = _noise(0.12, 25.0, 0.3, 0.0)
 	_sounds["shotgun"] = _noise(0.45, 7.0, 1.0, 90.0)
@@ -38,14 +45,17 @@ func _ready() -> void:
 	_sounds["click"] = _tone(600.0, 0.04, 40.0, 0.3)
 
 
-func start_music() -> void:
+static func start_music() -> void:
 	pass
 
 
-func play(sound: String, volume_db := 0.0) -> void:
-	if not _sounds.has(sound):
+static func play(sound: String, volume_db := 0.0) -> void:
+	if not is_instance_valid(_host):
+		_build()
 		return
-	var p := _players[_next]
+	if not _host.is_inside_tree() or not _sounds.has(sound):
+		return
+	var p: AudioStreamPlayer = _players[_next]
 	_next = (_next + 1) % POOL
 	p.stream = _sounds[sound]
 	p.volume_db = volume_db
@@ -54,15 +64,15 @@ func play(sound: String, volume_db := 0.0) -> void:
 
 
 ## Głośność maleje z odległością od gracza.
-func play_at(sound: String, pos: Vector2, volume_db := 0.0) -> void:
-	var lvl := get_tree().current_scene
+static func play_at(sound: String, pos: Vector2, volume_db := 0.0) -> void:
+	var lvl := (Engine.get_main_loop() as SceneTree).current_scene
 	var pl = lvl.get("player") if lvl != null else null
 	var d: float = pos.distance_to(pl.position) if pl != null else 0.0
 	var att := -clampf(d / 1000.0, 0.0, 1.0) * 24.0
 	play(sound, volume_db + att)
 
 
-func _wav(data: PackedFloat32Array) -> AudioStreamWAV:
+static func _wav(data: PackedFloat32Array) -> AudioStreamWAV:
 	var bytes := PackedByteArray()
 	bytes.resize(data.size() * 2)
 	for i in data.size():
@@ -75,7 +85,7 @@ func _wav(data: PackedFloat32Array) -> AudioStreamWAV:
 
 
 ## Szum z zanikaniem (decay), opcjonalnie niski "łomot" (thump Hz) i filtr (hiss = szum wysokotonowy).
-func _noise(length: float, decay: float, amp: float, thump: float, hiss := false) -> AudioStreamWAV:
+static func _noise(length: float, decay: float, amp: float, thump: float, hiss := false) -> AudioStreamWAV:
 	var n := int(length * RATE)
 	var d := PackedFloat32Array()
 	d.resize(n)
@@ -94,7 +104,7 @@ func _noise(length: float, decay: float, amp: float, thump: float, hiss := false
 	return _wav(d)
 
 
-func _tone(freq: float, length: float, decay: float, amp: float, freq_end := 0.0) -> AudioStreamWAV:
+static func _tone(freq: float, length: float, decay: float, amp: float, freq_end := 0.0) -> AudioStreamWAV:
 	var n := int(length * RATE)
 	var d := PackedFloat32Array()
 	d.resize(n)
@@ -108,7 +118,7 @@ func _tone(freq: float, length: float, decay: float, amp: float, freq_end := 0.0
 
 
 ## Kasa fiskalna: mechaniczne "ka", potem dzwonek "ching".
-func _cash() -> AudioStreamWAV:
+static func _cash() -> AudioStreamWAV:
 	var n := int(0.7 * RATE)
 	var d := PackedFloat32Array()
 	d.resize(n)
@@ -125,7 +135,7 @@ func _cash() -> AudioStreamWAV:
 
 
 ## Przeładowanie: dwa metaliczne kliknięcia (wyjęcie magazynka) lub mocne "klak" (zamek na końcu).
-func _reload_sound(rack: bool) -> AudioStreamWAV:
+static func _reload_sound(rack: bool) -> AudioStreamWAV:
 	var n := int(0.4 * RATE)
 	var d := PackedFloat32Array()
 	d.resize(n)
@@ -144,7 +154,7 @@ func _reload_sound(rack: bool) -> AudioStreamWAV:
 
 
 ## Jęk agonii: niski głos z wibrato, opadającą wysokością i szumem.
-func _groan(base: float, length: float, vib: float, rough: float) -> AudioStreamWAV:
+static func _groan(base: float, length: float, vib: float, rough: float) -> AudioStreamWAV:
 	var n := int(length * RATE)
 	var d := PackedFloat32Array()
 	d.resize(n)
@@ -161,7 +171,7 @@ func _groan(base: float, length: float, vib: float, rough: float) -> AudioStream
 	return _wav(d)
 
 
-func _siren() -> AudioStreamWAV:
+static func _siren() -> AudioStreamWAV:
 	var n := int(1.6 * RATE)
 	var d := PackedFloat32Array()
 	d.resize(n)

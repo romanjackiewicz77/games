@@ -2,7 +2,8 @@ extends Node2D
 ## Pocisk: znika po trafieniu w ścianę lub po czasie.
 ## Meble: 35% szansy zatrzymania, w przeciwnym razie pocisk przebija i traci energię.
 
-const SPEED := 1100.0
+const SPEED := 1650.0
+const ChipsScript := preload("res://scripts/chips.gd")
 const LIFETIME := 1.2
 const STEP := 3.0
 const FURNITURE_STOP_CHANCE := 0.35
@@ -31,6 +32,7 @@ func _physics_process(delta: float) -> void:
 		_last_tile = tile
 		var ch: String = level.tile_char(tile.x, tile.y)
 		if ch == "#":
+			_spawn_chips()
 			queue_free()
 			return
 		if ch == "F":
@@ -41,5 +43,13 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+func _spawn_chips() -> void:
+	var fx := Node2D.new()
+	fx.set_script(ChipsScript)
+	fx.position = position - direction * 2.0
+	fx.normal = -direction
+	get_parent().add_child(fx)
+
+
 func _draw() -> void:
-	draw_line(-direction * 10.0, Vector2.ZERO, Color(1.0, 0.1, 0.1), 2.0)
+	draw_line(-direction * 10.0, Vector2.ZERO, Color(1.0, 0.1, 0.1), 4.0)

@@ -77,6 +77,8 @@ var _fov := 1.0
 var _sees := false
 var has_grenade := true
 var _hp := 1
+var _max_hp := 1
+var _hp_show := 0.0
 var _charge := 0.0  # snajper: czas do strzału (laser widoczny)
 var _flash := 0.0
 var stealth_kill := false
@@ -88,6 +90,7 @@ var _free_time := 0.0
 func _ready() -> void:
 	add_to_group("enemies")
 	_hp = KINDS[kind].get("hp", 1)
+	_max_hp = _hp
 	facing = randf() * TAU
 	_pick_patrol()
 
@@ -103,6 +106,7 @@ func hit(dir: Vector2) -> void:
 	_hp -= 1
 	if _hp > 0:
 		_flash = 0.15
+		_hp_show = 3.0
 		Sfx.play_at("ping", position)
 		return
 	Sfx.play_at("kill", position)
@@ -169,6 +173,7 @@ func _sight() -> float:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_flash = maxf(_flash - delta, 0.0)
+	_hp_show = maxf(_hp_show - delta, 0.0)
 	if _charge > 0.0:
 		_charge -= delta
 		if _charge <= 0.0 and not player.dead:
@@ -603,6 +608,8 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, RADIUS, col)
 	if _hp > 1:
 		draw_arc(Vector2.ZERO, RADIUS + 3.0, 0.0, TAU, 24, Color(0.75, 0.8, 0.9), 4.0)
+	if _hp_show > 0.0:
+		draw_string(ThemeDB.fallback_font, Vector2(-26, -RADIUS - 10.0), "%d%% HP" % roundi(100.0 * _hp / _max_hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
 	if _charge > 0.0:
 		var ld := Vector2.from_angle(facing)
 		var ll: float = get_parent().ray_dist(position, ld, 1300.0)

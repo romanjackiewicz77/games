@@ -36,6 +36,8 @@ var _scout_time := 0.0
 var _arrow_target := Vector2.ZERO
 var _arrow_time := 0.0
 var _say_text := ""
+var _say_time := 0.0
+var _reply_delay := 0.0
 var _alert_hold := -1.0
 const SAFE_DIST_MIN := 250.0
 const SAFE_DIST_MAX := 350.0
@@ -135,6 +137,11 @@ func _hear(pos: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_arrow_time = maxf(_arrow_time - delta, 0.0)
+	_say_time = maxf(_say_time - delta, 0.0)
+	if _reply_delay > 0.0:
+		_reply_delay -= delta
+		if _reply_delay <= 0.0:
+			say(get_parent().director.REPLIES.pick_random(), 3.0)
 	_sees = _can_see_player()
 	_icon_time = 0.0 if _sees else maxf(_icon_time - delta, 0.0)
 	_hear_player(delta)
@@ -406,6 +413,11 @@ func _fire() -> void:
 	get_parent().add_child(b)
 
 
+func say(text: String, time: float) -> void:
+	_say_text = text
+	_say_time = time
+
+
 ## Bardzo duża czujność: idź w najlepsze miejsce widokowe i rozglądaj się z podwójnym polem widzenia.
 func start_vigil(spot: Vector2) -> void:
 	_vigil_time = VIGIL_TIME
@@ -500,8 +512,9 @@ func _draw() -> void:
 		draw_line(dir * RADIUS, to, arrow_col, 3.0)
 		draw_line(to, to - dir.rotated(0.5) * 24.0, arrow_col, 3.0)
 		draw_line(to, to - dir.rotated(-0.5) * 24.0, arrow_col, 3.0)
-		_draw_bubble(_say_text)
 	draw_circle(Vector2.ZERO, RADIUS, col)
+	if _say_time > 0.0:
+		_draw_bubble(_say_text)
 	draw_line(Vector2.from_angle(facing) * RADIUS * 0.6, Vector2.from_angle(facing) * MUZZLE,
 		Color(0.15, 0.15, 0.15), 6.0)
 	if _icon_time > 0.0:

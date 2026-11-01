@@ -15,6 +15,9 @@ const SURROUND_DIST := 260.0
 const CALL_RANGE := 600.0
 
 const ARROW_TIME := 4.0
+const REPLIES := [
+	"Roger that.", "On my way.", "Copy. Moving.", "Got it, boss.",
+	"Checking it now.", "Understood.", "Heading there.", "Yes, sir!"]
 const SAYINGS := [
 	"Check over there. Alone.", "You, search that area!", "Go. We'll hold here.",
 	"Sweep that side. Quietly.", "Take a look. Stay sharp.", "Move out, find him!",
@@ -77,7 +80,8 @@ func _manage_group(delta: float) -> void:
 		s._goto(t)
 		leader._arrow_target = t
 		leader._arrow_time = ARROW_TIME
-		leader._say_text = SAYINGS.pick_random()
+		leader.say(SAYINGS.pick_random(), ARROW_TIME)
+		s._reply_delay = 1.6
 		_delegate_timer = randf_range(20.0, 30.0)
 
 

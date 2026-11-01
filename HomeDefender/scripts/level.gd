@@ -150,7 +150,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event.keycode == KEY_F2:
 		overview = not overview
 		var cam := player.get_node("Camera") as Camera2D
-		cam.zoom = Vector2.ONE * (0.65 if overview else 1.0)
+		cam.zoom = Vector2.ONE * (0.5 if overview else player.CAMERA_ZOOM)
 
 
 func _draw() -> void:

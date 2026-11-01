@@ -10,6 +10,7 @@ const CROUCH_SPEED := 70.0
 const ACCEL := 1000.0  # przyspieszenie px/s^2 (delikatna bezwładność)
 const DECEL := 1300.0  # hamowanie px/s^2
 const MUZZLE_DIST := 17.0
+const CAMERA_ZOOM := 0.77  # widok o ok. 30% szerszy
 
 ## Promień słyszalności ruchu (px) do ustalenia; kucanie = bezgłośnie.
 const NOISE_WALK := 40.0
@@ -30,6 +31,7 @@ var noise_radius := 0.0
 func _ready() -> void:
 	var cam := Camera2D.new()
 	cam.name = "Camera"
+	cam.zoom = Vector2.ONE * CAMERA_ZOOM
 	add_child(cam)
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 

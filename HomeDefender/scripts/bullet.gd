@@ -2,7 +2,7 @@ extends Node2D
 ## Pocisk: znika po trafieniu w ścianę lub po czasie.
 ## Meble: 35% szansy zatrzymania, w przeciwnym razie pocisk przebija i traci energię.
 
-const SPEED := 2475.0
+const SPEED := 2846.0
 const ChipsScript := preload("res://scripts/chips.gd")
 const LIFETIME := 1.2
 const STEP := 3.0
@@ -52,4 +52,4 @@ func _spawn_chips() -> void:
 
 
 func _draw() -> void:
-	draw_line(-direction * 10.0, Vector2.ZERO, Color(1.0, 0.1, 0.1), 4.0)
+	draw_line(-direction * 15.0, Vector2.ZERO, Color(1.0, 0.1, 0.1), 6.0)

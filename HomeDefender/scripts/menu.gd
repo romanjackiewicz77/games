@@ -20,7 +20,7 @@ func _ready() -> void:
 	add_child(label)
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	var go: bool = event is InputEventMouseButton and event.pressed
 	if event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		go = true

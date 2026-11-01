@@ -28,6 +28,16 @@ enum Tac { OPEN, TO_COVER, HIDE, PEEK }
 
 const PEEK_NOTICE := 0.08
 
+enum Role { FOLLOWER, LEADER, SCOUT }
+
+var role := Role.FOLLOWER
+var scout_target := Vector2.ZERO
+var _scout_time := 0.0
+var _arrow_target := Vector2.ZERO
+var _arrow_time := 0.0
+var _pause := 0.0
+var _t := 0.0
+var _look_base := 0.0
 var _tac := Tac.OPEN
 var _tac_timer := 0.0
 var _peek_shot := false
@@ -115,6 +125,8 @@ func _hear(pos: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_t += delta
+	_arrow_time = maxf(_arrow_time - delta, 0.0)
 	_sees = _can_see_player()
 	_icon_time = 0.0 if _sees else maxf(_icon_time - delta, 0.0)
 	_hear_player(delta)
@@ -124,9 +136,7 @@ func _physics_process(delta: float) -> void:
 	var aim_target := NAN
 	match state:
 		State.SEARCH:
-			move_speed = 90.0
-			if _path_i >= _path.size():
-				_pick_patrol()
+			move_speed = _search_step(delta)
 		State.ALERT:
 			move_speed = 130.0
 			if _path_i >= _path.size():
@@ -165,8 +175,11 @@ func _physics_process(delta: float) -> void:
 			_path_i += 1
 		else:
 			vel = to.normalized() * move_speed
-			if is_nan(aim_target):
+			_look_base = vel.angle()
+			if is_nan(aim_target) and state != State.SEARCH:
 				aim_target = vel.angle()
+	if is_nan(aim_target) and state == State.SEARCH:
+		aim_target = _look_base + sin(_t * 1.6 + float(get_instance_id() % 7)) * 0.9
 	if not is_nan(aim_target):
 		facing = rotate_toward(facing, aim_target, 6.0 * delta)
 	if vel != Vector2.ZERO:
@@ -355,6 +368,48 @@ func _try_shoot(delta: float) -> void:
 	get_parent().add_child(b)
 
 
+## Ostrożne poszukiwanie: lider prowadzi, reszta trzyma szyk, zwiadowca przeszukuje wskazany obszar.
+func _search_step(delta: float) -> float:
+	if _pause > 0.0:
+		_pause -= delta
+		return 0.0
+	match role:
+		Role.LEADER:
+			if _path_i >= _path.size():
+				_pause = 1.0
+				_pick_patrol()
+			return 70.0
+		Role.SCOUT:
+			_scout_time -= delta
+			if _scout_time <= 0.0:
+				role = Role.FOLLOWER
+				return 70.0
+			if _path_i >= _path.size():
+				_pause = 0.8
+				var lvl := get_parent()
+				for _i in 15:
+					var t: Vector2 = scout_target + Vector2.from_angle(randf() * TAU) * randf_range(40.0, 220.0)
+					var p: PackedVector2Array = lvl.find_path(position, t)
+					if p.size() > 1:
+						_path = p
+						_path_i = 1
+						break
+			return 90.0
+		_:
+			var leader: Node2D = get_parent().director.leader
+			if leader == null or not is_instance_valid(leader):
+				if _path_i >= _path.size():
+					_pick_patrol()
+				return 90.0
+			_repath_timer -= delta
+			var spot := leader.position + Vector2.from_angle(float(get_instance_id() % 7) * 0.9) * 80.0
+			if _repath_timer <= 0.0:
+				_repath_timer = 1.0
+				if position.distance_to(spot) > 60.0:
+					_goto(spot)
+			return 100.0 if position.distance_to(leader.position) > 200.0 else 70.0
+
+
 func _goto(target: Vector2) -> void:
 	_path = get_parent().find_path(position, target)
 	_path_i = 1 if _path.size() > 1 else 0
@@ -375,7 +430,14 @@ func _pick_patrol() -> void:
 
 func _draw() -> void:
 	_draw_fov()
-	var col: Color = KINDS[kind]["color"]
+	var col: Color = Color(0.9, 0.05, 0.05) if role == Role.LEADER else KINDS[kind]["color"]
+	if _arrow_time > 0.0:
+		var to := _arrow_target - position
+		var dir := to.normalized()
+		var arrow_col := Color(1, 1, 1, 0.9)
+		draw_line(dir * RADIUS, to, arrow_col, 3.0)
+		draw_line(to, to - dir.rotated(0.5) * 24.0, arrow_col, 3.0)
+		draw_line(to, to - dir.rotated(-0.5) * 24.0, arrow_col, 3.0)
 	draw_circle(Vector2.ZERO, RADIUS, col)
 	draw_line(Vector2.from_angle(facing) * RADIUS * 0.6, Vector2.from_angle(facing) * MUZZLE,
 		Color(0.15, 0.15, 0.15), 6.0)
@@ -393,7 +455,8 @@ func _draw_fov() -> void:
 		var dir := Vector2.from_angle(a)
 		pts.append(dir * lvl.ray_dist(position, dir, SIGHT_RANGE))
 	var base := Color(1, 0.1, 0.1) if state == State.ATTACK else Color(0.1, 0.85, 0.1)
-	draw_colored_polygon(pts, Color(base, 0.12))
+	if not Geometry2D.triangulate_polygon(pts).is_empty():
+		draw_colored_polygon(pts, Color(base, 0.12))
 	var edge := Color(base, 0.6)
 	draw_line(Vector2.ZERO, pts[1], edge, 1.5)
 	draw_line(Vector2.ZERO, pts[pts.size() - 1], edge, 1.5)

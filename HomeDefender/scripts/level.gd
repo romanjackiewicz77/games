@@ -225,13 +225,15 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 
 func _spawn_enemies(count: int) -> void:
-	var spots := enemy_spawns.duplicate()
-	spots.shuffle()
-	spots = spots.filter(func(s): return s.distance_to(player.position) > 500.0)
+	# Grupa wchodzi do mieszkania na dole mapy (najniższy punkt startowy).
+	var base: Vector2 = enemy_spawns[0]
+	for s in enemy_spawns:
+		if s.y > base.y:
+			base = s
 	for i in count:
 		var e := EnemyScript.new()
 		e.kind = randi() % 3
-		e.position = spots[i % spots.size()]
+		e.position = resolve_circle(base + Vector2((i % 3 - 1) * 40.0, (i / 3) * 40.0), 18.0)
 		e.player = player
 		e.killed.connect(func(xp): player.xp += xp)
 		add_child(e)

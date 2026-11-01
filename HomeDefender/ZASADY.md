@@ -136,3 +136,7 @@ Ikona znika z mapy po podniesieniu. Gracz podnosi przedmiot, podchodząc do nieg
 ## Taktyka ataku (kryjówki)
 Po zauważeniu gracza przeciwnik z szansą zależną od typu (Amator 15%, Średniak 85%, Zawodowiec 100%) idzie za osłonę (bez linii widzenia do gracza), czeka 1–2,5 s, wychyla się na ok. 1,6 s, oddaje jeden strzał (czas zauważenia 0,08 s) i wraca do osłony. Bez osłony/miejsca do wychylenia walczy otwarcie.
 
+
+## Grupa i lider
+Przeciwnicy wchodzą grupą od dołu mapy. Najwyższy rangą (typ, potem najstarszy) jest liderem (czerwony). Poruszają się ostrożnie (70 px/s, rozglądają się, postoje 1 s), reszta trzyma szyk przy liderze. Po 20 s zabezpieczania lider oddelegowuje jednego do samotnego przeszukania obszaru 400–1000 px dalej: biała strzałka od lidera do celu znika po 4 s. Kolejne oddelegowanie co 20–30 s; nie w trakcie walki.
+

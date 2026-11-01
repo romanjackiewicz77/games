@@ -75,12 +75,14 @@ func _draw() -> void:
 	var aim := Vector2.from_angle(aim_angle)
 	var mouse := get_local_mouse_position()
 	# zielona linia lufa -> kursor
-	draw_line(aim * MUZZLE_DIST, mouse, Color(0.2, 1.0, 0.2, 0.8), 1.5)
+	var line_col := BODY_COLOR_CROUCH if crouching else BODY_COLOR
+	line_col.a = 0.9
+	draw_line(aim * MUZZLE_DIST, mouse, line_col, 1.5)
 	# postać i broń
 	draw_circle(Vector2.ZERO, RADIUS, BODY_COLOR_CROUCH if crouching else BODY_COLOR)
 	draw_line(aim * RADIUS * 0.6, aim * MUZZLE_DIST, Color(0.85, 0.85, 0.85), 3.0)
 	# kursor-celownik
 	var ch := Color(0.3, 1.0, 0.3)
-	draw_arc(mouse, 8.0, 0.0, TAU, 24, ch, 1.5)
+	draw_arc(mouse, 8.0, 0.0, TAU, 24, ch, 3.0)
 	for d in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		draw_line(mouse + d * 4.0, mouse + d * 12.0, ch, 1.5)
+		draw_line(mouse + d * 4.0, mouse + d * 13.0, ch, 3.0)

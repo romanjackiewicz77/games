@@ -79,6 +79,7 @@ var has_grenade := true
 var _hp := 1
 var _max_hp := 1
 var _hp_show := 0.0
+var _dead := false
 var _charge := 0.0  # snajper: czas do strzału (laser widoczny)
 var _flash := 0.0
 var stealth_kill := false
@@ -99,7 +100,7 @@ const SPAWN_SHIELD := 5.0
 
 
 func hit(dir: Vector2) -> void:
-	if _t < SPAWN_SHIELD:
+	if _t < SPAWN_SHIELD or _dead:
 		return
 	if stealth_kill:
 		_hp = 1
@@ -109,6 +110,7 @@ func hit(dir: Vector2) -> void:
 		_hp_show = 3.0
 		Sfx.play_at("ping", position)
 		return
+	_dead = true
 	Sfx.play_at("kill", position)
 	get_parent().on_enemy_killed(self)
 	var blood := Node2D.new()

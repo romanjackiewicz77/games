@@ -4,7 +4,6 @@ extends Node2D
 
 const PlayerScript := preload("res://scripts/player.gd")
 const TILE := 12.0
-const SMOOTHING := 1.5  # tolerancja uproszczenia konturu kolizji (w kafelkach)
 
 @export_file("*.txt") var map_path := "res://maps/map_01.txt"
 @export var plan_path := "res://maps/game_map_01.png"
@@ -62,20 +61,21 @@ func _build_collision() -> void:
 	var body := StaticBody2D.new()
 	body.name = "Walls"
 	add_child(body)
-	# Jeden gładki kontur zamiast osobnych prostokątów: brak szwów i schodków, na których zacina się ruch.
-	var bits := BitMap.new()
-	bits.create(Vector2i(cols, rows))
 	for r in rows:
-		for c in cols:
-			bits.set_bit(c, r, is_blocked(c, r))
-	for outline in bits.opaque_to_polygons(Rect2i(0, 0, cols, rows), SMOOTHING):
-		var poly := CollisionPolygon2D.new()
-		poly.build_mode = CollisionPolygon2D.BUILD_SEGMENTS
-		var points := PackedVector2Array()
-		for p in outline:
-			points.append(p * TILE)
-		poly.polygon = points
-		body.add_child(poly)
+		var c := 0
+		while c < cols:
+			if not is_blocked(c, r):
+				c += 1
+				continue
+			var start := c
+			while c < cols and is_blocked(c, r):
+				c += 1
+			var shape := CollisionShape2D.new()
+			var rect := RectangleShape2D.new()
+			rect.size = Vector2(c - start, 1) * TILE
+			shape.shape = rect
+			shape.position = Vector2(start + (c - start) * 0.5, r + 0.5) * TILE
+			body.add_child(shape)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

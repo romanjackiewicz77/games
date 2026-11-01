@@ -120,8 +120,11 @@ func _draw() -> void:
 	# fala hałasu: rozszerzające się kręgi (linia 50% przezroczysta), zanikają przy granicy
 	for r in _rings:
 		var t: float = r["age"] / RING_LIFETIME
+		var fade := 1.0 - t
+		var c := BODY_COLOR
+		draw_circle(to_local(r["pos"]), NOISE_RUN * t, Color(0.5, 0.72, 1.0, 0.5 * fade))
 		draw_arc(to_local(r["pos"]), NOISE_RUN * t, 0.0, TAU, 64,
-			Color(BODY_COLOR.r, BODY_COLOR.g, BODY_COLOR.b, 0.5 * (1.0 - t)), 2.0)
+			Color(c.r, c.g, c.b, 0.75 * fade), 2.0)
 	# zielona linia lufa -> kursor
 	var line_col := BODY_COLOR_CROUCH if crouching else BODY_COLOR
 	line_col.a = 0.9

@@ -383,7 +383,7 @@ func _spawn_enemies(count: int, wave := 1) -> void:
 		e.player = player
 		e.killed.connect(func(xp):
 			player.xp += xp
-			_spawn_pickup(_drop_type(), e.position))
+			_spawn_pickup(_drop_type(), e.position, true))
 		add_child(e)
 
 
@@ -392,12 +392,18 @@ func _drop_type() -> String:
 	return "mag2" if r < 0.5 else ("shells" if r < 0.85 else "grenade")
 
 
-func _spawn_pickup(type: String, pos: Vector2) -> void:
+func _spawn_pickup(type: String, pos: Vector2, toss := false) -> void:
 	var p := Node2D.new()
 	p.set_script(PickupScript)
 	p.type = type
 	p.player = player
 	p.position = pos
+	if toss:
+		for _i in 12:
+			var to := pos + Vector2.from_angle(randf() * TAU) * randf_range(25.0, 40.0)
+			if not is_blocked(int(floorf(to.x / TILE)), int(floorf(to.y / TILE))) and has_line_of_sight(pos, to):
+				p.fly_to = to
+				break
 	add_child(p)
 
 

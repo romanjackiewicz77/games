@@ -11,11 +11,24 @@ const MEDKIT_ICON := preload("res://items/apteczka.png")
 var type := "mag"
 var player: Node2D
 var _t := 0.0
+var fly_to := Vector2.INF  # cel wylotu po łuku (drop z przeciwnika)
+var _from := Vector2.ZERO
+var _fly := 0.0
+const FLY_TIME := 0.35
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	queue_redraw()
+	if fly_to != Vector2.INF:
+		if _fly == 0.0:
+			_from = position
+		_fly += delta
+		var k := minf(_fly / FLY_TIME, 1.0)
+		position = _from.lerp(fly_to, k)
+		if k < 1.0:
+			return
+		fly_to = Vector2.INF
 	if player.dead or position.distance_to(player.position) > PICK_DIST:
 		return
 	if type == "medkit" and player.hp >= player.max_hp:
@@ -25,6 +38,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if fly_to != Vector2.INF and _fly > 0.0:
+		draw_set_transform(Vector2(0, -sin(minf(_fly / FLY_TIME, 1.0) * PI) * 22.0))
 	var pulse := 0.5 + 0.5 * sin(_t * 4.0)
 	draw_arc(Vector2.ZERO, 17.0 + 2.0 * pulse, 0.0, TAU, 24, Color(1.0, 0.9, 0.2, 0.4 + 0.4 * pulse), 2.0)
 	var label := ""

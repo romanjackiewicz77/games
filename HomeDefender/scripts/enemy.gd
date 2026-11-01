@@ -9,8 +9,8 @@ const SIGHT_RANGE := 700.0
 const NOTICE_TIME := 0.25
 const ICON_TIME := 7.0
 const SHOT_HEARING_RANGE := 1000.0
-const BULLET_SPEED := 2600.0
-const SLOW_BULLET_SPEED := 1950.0
+const BULLET_SPEED := 3600.0
+const SLOW_BULLET_SPEED := 2950.0
 const MUZZLE := 30.0
 
 const BulletScript := preload("res://scripts/bullet.gd")
@@ -18,9 +18,9 @@ const BloodScript := preload("res://scripts/blood.gd")
 
 # unik, zapominanie strzału, strzał w zwolnionym tempie, nagroda pd
 const KINDS := [
-	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "cover": 0.15, "spread": 25.0, "fov_search": 35.0, "fov_shoot": 5.0, "xp": 10},
+	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "cover": 0.15, "spread": 25.0, "fov_search": 45.0, "fov_shoot": 15.0, "xp": 10},
 	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "cover": 0.85, "spread": 10.0, "fov_search": 55.0, "fov_shoot": 25.0, "xp": 20},
-	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "cover": 1.0, "spread": 3.0, "fov_search": 75.0, "fov_shoot": 75.0, "xp": 40},
+	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "cover": 1.0, "spread": 3.0, "fov_search": 95.0, "fov_shoot": 95.0, "xp": 40},
 ]
 
 enum State { SEARCH, ALERT, ATTACK }
@@ -153,7 +153,7 @@ func _physics_process(delta: float) -> void:
 				var slot: Vector2 = get_parent().director.slot_pos(self)
 				var near := position.distance_to(player.position) < 220.0
 				if not near and position.distance_to(slot) > 40.0:
-					move_speed = 110.0
+					move_speed = 150.0
 					_repath_timer -= delta
 					if _repath_timer <= 0.0:
 						_repath_timer = 0.5
@@ -162,7 +162,7 @@ func _physics_process(delta: float) -> void:
 							_goto(player.position)
 				_try_shoot(delta)
 			else:
-				move_speed = 150.0
+				move_speed = 250.0
 				if _path_i >= _path.size():
 					_goto(_last_known)
 	_fov = deg_to_rad(KINDS[kind]["fov_shoot"] if (state == State.ATTACK and _sees) else KINDS[kind]["fov_search"])
@@ -363,7 +363,7 @@ func _try_shoot(delta: float) -> void:
 	var aim := (player.position - position).angle()
 	if absf(angle_difference(facing, aim)) > 0.25:
 		return
-	_shoot_cd = randf_range(0.9, 1.5)
+	_shoot_cd = randf_range(0.5, 1.0)
 	_peek_shot = true
 	var k: Dictionary = KINDS[kind]
 	if randf() < k["forget"]:

@@ -72,6 +72,7 @@ var _dodge_vel := Vector2.ZERO
 var _dodge_time := 0.0
 var _fov := 1.0
 var _sees := false
+var has_grenade := true
 var _stuck_time := 0.0
 var _stuck_count := 0
 var _free_time := 0.0

@@ -187,3 +187,7 @@ Przez pierwsze 5 s od pojawienia siê przeciwnika nie mo¿na zabiæ (pociski i gran
 
 ## Dropy z przeciwników
 Zabity przeciwnik zostawia losowo (po 1/3): magazynek (+2), granat (+1, bez limitu) lub naboje do strzelby (+2, max 2).
+
+## Dropy (zmiana) i granaty przeciwników
+Drop: magazynek 50%, naboje do strzelby 35%, granat 15%.
+Ka¿dy przeciwnik ma 1 granat. Rzuca go, gdy widzi gracza z 170–330 px (po 5 s tarczy). Tylko jeden rzut na 12–20 s (nie wszyscy naraz). Granat przeciwnika rani tylko gracza, nie przeciwników i nie wywo³uje boostu.

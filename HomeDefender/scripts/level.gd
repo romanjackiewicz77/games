@@ -383,8 +383,13 @@ func _spawn_enemies(count: int, wave := 1) -> void:
 		e.player = player
 		e.killed.connect(func(xp):
 			player.xp += xp
-			_spawn_pickup(["mag2", "grenade", "shells"].pick_random(), e.position))
+			_spawn_pickup(_drop_type(), e.position))
 		add_child(e)
+
+
+func _drop_type() -> String:
+	var r := randf()
+	return "mag2" if r < 0.5 else ("shells" if r < 0.85 else "grenade")
 
 
 func _spawn_pickup(type: String, pos: Vector2) -> void:

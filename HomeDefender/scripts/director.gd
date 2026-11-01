@@ -31,6 +31,9 @@ const MAX_SHOOTERS := 3
 const BODY_SEE := 350.0
 var _heat := {}
 var boosted := false
+const GRENADE_MIN := 170.0
+const GRENADE_MAX := 330.0
+var _grenade_cd := 15.0
 
 ## Po pierwszym wykrytym strzale: +40% do zasięgu wezwania, czasu utraty celu, dokładności i limitu strzelców
 ## (jednorazowo, do zabicia wszystkich przeciwników fali).
@@ -169,6 +172,30 @@ func _process(delta: float) -> void:
 		_volley_left = VOLLEY_WINDOW
 	_volley_left = maxf(_volley_left - delta, 0.0)
 	_manage_group(delta)
+	_try_grenade(delta)
+
+
+func _try_grenade(delta: float) -> void:
+	_grenade_cd -= delta
+	if _grenade_cd > 0.0 or player.dead:
+		return
+	var lvl := get_parent()
+	for e in _attackers:
+		if not e.has_grenade or e._t < e.SPAWN_SHIELD:
+			continue
+		var d: float = e.position.distance_to(player.position)
+		if d < GRENADE_MIN or d > GRENADE_MAX or not lvl.has_line_of_sight(e.position, player.position):
+			continue
+		e.has_grenade = false
+		_grenade_cd = randf_range(12.0, 20.0)  # nie wszyscy naraz
+		var g := Node2D.new()
+		g.set_script(preload("res://scripts/grenade.gd"))
+		g.hostile = true
+		g.position = e.position
+		g.vel = (player.position - e.position).normalized() * sqrt(2.0 * g.FRICTION * d) * 1.05
+		lvl.add_child(g)
+		e.say("Granat!", 2.0)
+		return
 
 
 func may_shoot(e: Node) -> bool:

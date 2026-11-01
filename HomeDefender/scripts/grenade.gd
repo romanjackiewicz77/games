@@ -9,6 +9,7 @@ const MAX_BOUNCES := 2
 const BOOM_TIME := 0.45
 
 var vel := Vector2.ZERO
+var hostile := false  # granat przeciwnika: rani tylko gracza
 var _bounces := 0
 var _boom := -1.0
 
@@ -50,8 +51,11 @@ func _physics_process(delta: float) -> void:
 func _explode() -> void:
 	_boom = 0.0
 	var lvl := get_parent()
-	lvl.director.boosted = true
+	if not hostile:
+		lvl.director.boosted = true
 	for e in get_tree().get_nodes_in_group("enemies"):
+		if hostile:
+			break
 		if e.is_queued_for_deletion():
 			continue
 		var d: float = e.position.distance_to(position)
@@ -67,7 +71,7 @@ func _explode() -> void:
 
 func _draw() -> void:
 	if _boom < 0.0:
-		draw_circle(Vector2.ZERO, 6.0, Color(0.1, 0.35, 0.1))
+		draw_circle(Vector2.ZERO, 6.0, Color(0.6, 0.1, 0.1) if hostile else Color(0.1, 0.35, 0.1))
 		draw_arc(Vector2.ZERO, 6.0, 0.0, TAU, 16, Color(0.0, 0.0, 0.0), 1.5)
 		return
 	var k := _boom / BOOM_TIME

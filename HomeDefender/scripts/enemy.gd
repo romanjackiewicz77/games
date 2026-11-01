@@ -36,6 +36,9 @@ var _scout_time := 0.0
 var _arrow_target := Vector2.ZERO
 var _arrow_time := 0.0
 var _say_text := ""
+var _alert_hold := -1.0
+const SAFE_DIST_MIN := 250.0
+const SAFE_DIST_MAX := 350.0
 var _vigil_time := 0.0
 const VIGIL_TIME := 20.0
 var _pause := 0.0
@@ -117,7 +120,7 @@ func call_alert(pos: Vector2) -> void:
 		return
 	_last_known = pos
 	state = State.ALERT
-	_goto(pos)
+	_goto_safe(pos)
 
 
 func _hear(pos: Vector2) -> void:
@@ -126,7 +129,7 @@ func _hear(pos: Vector2) -> void:
 	_icon_time = ICON_TIME
 	_last_known = pos
 	state = State.ALERT
-	_goto(pos)
+	_goto_safe(pos)
 
 
 func _physics_process(delta: float) -> void:
@@ -145,7 +148,14 @@ func _physics_process(delta: float) -> void:
 		State.ALERT:
 			move_speed = 130.0
 			if _path_i >= _path.size():
-				state = State.SEARCH
+				move_speed = 0.0
+				aim_target = (_last_known - position).angle()
+				if _alert_hold < 0.0:
+					_alert_hold = 3.0
+				_alert_hold -= delta
+				if _alert_hold <= 0.0:
+					_alert_hold = -1.0
+					state = State.SEARCH
 		State.ATTACK:
 			if _tac != Tac.OPEN:
 				var res := _tactic_step(delta)
@@ -446,6 +456,17 @@ func _search_step(delta: float) -> float:
 func _goto(target: Vector2) -> void:
 	_path = get_parent().find_path(position, target)
 	_path_i = 1 if _path.size() > 1 else 0
+
+
+## Idzie w stronę hałasu/strzału, ale zatrzymuje się w bezpiecznej odległości od źródła.
+func _goto_safe(target: Vector2) -> void:
+	_goto(target)
+	_alert_hold = -1.0
+	var safe := randf_range(SAFE_DIST_MIN, SAFE_DIST_MAX)
+	for i in range(_path_i, _path.size()):
+		if _path[i].distance_to(target) <= safe:
+			_path.resize(maxi(i, _path_i))
+			break
 
 
 func _pick_patrol() -> void:

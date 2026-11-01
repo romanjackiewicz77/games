@@ -153,3 +153,5 @@ Patrol: co 8–16 s szukający gwałtownie obraca się tyłem do kierunku marszu
 Mapa jest dzielona automatycznie na pomieszczenia (ok. 10). Grupa pamięta, kiedy w którym ktoś był; lider i oddelegowany idą do najdawniej nieodwiedzonych. Pierwsze oddelegowanie po 10 s. Strzałka oddelegowania: ciemna zieleń, przezroczystość 50%. Po wejściu do nowego pomieszczenia (nikt tam nie był 90 s) jeden Średniak/Zawodowiec (nie zwiadowca) wchodzi na 20 s w tryb dużej czujności: pole widzenia ×2, staje w punkcie z najlepszą widocznością i rozgląda się dookoła. Jednocześnie tylko jeden; alert/atak przerywa.
 
 Łóżka (pola B na mapie): blokują ruch i pociski jak meble, ale przez nie widać na 20% zasięgu wzroku (140 px od patrzącego); dalej łóżko zasłania.
+
+Reakcja na strzał/hałas: przeciwnik idzie w tamtą stronę, ale zatrzymuje się w bezpiecznej odległości 250–350 px od źródła, patrzy na nie 3 s i wraca do patrolu.

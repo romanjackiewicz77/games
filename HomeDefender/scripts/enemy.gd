@@ -6,8 +6,6 @@ signal killed(xp: int)
 
 const RADIUS := 18.0
 const SIGHT_RANGE := 700.0
-const FOV_SEARCH := deg_to_rad(75.0)
-const FOV_SHOOT := deg_to_rad(15.0)
 const NOTICE_TIME := 0.25
 const ICON_TIME := 7.0
 const SHOT_HEARING_RANGE := 1000.0
@@ -20,9 +18,9 @@ const BloodScript := preload("res://scripts/blood.gd")
 
 # unik, zapominanie strzału, strzał w zwolnionym tempie, nagroda pd
 const KINDS := [
-	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "spread": 25.0, "xp": 10},
-	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "spread": 10.0, "xp": 20},
-	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "spread": 3.0, "xp": 40},
+	{"name": "Amator", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "spread": 25.0, "fov_search": 35.0, "fov_shoot": 5.0, "xp": 10},
+	{"name": "Średniak", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "spread": 10.0, "fov_search": 55.0, "fov_shoot": 25.0, "xp": 20},
+	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "spread": 3.0, "fov_search": 75.0, "fov_shoot": 75.0, "xp": 40},
 ]
 
 enum State { SEARCH, ALERT, ATTACK }
@@ -42,7 +40,7 @@ var _hear_timer := 0.0
 var _repath_timer := 0.0
 var _dodge_vel := Vector2.ZERO
 var _dodge_time := 0.0
-var _fov := FOV_SEARCH
+var _fov := 1.0
 var _sees := false
 var _stuck_time := 0.0
 var _stuck_count := 0
@@ -131,7 +129,7 @@ func _physics_process(delta: float) -> void:
 				move_speed = 130.0
 				if _path_i >= _path.size():
 					_goto(_last_known)
-	_fov = FOV_SHOOT if (state == State.ATTACK and _sees) else FOV_SEARCH
+	_fov = deg_to_rad(KINDS[kind]["fov_shoot"] if (state == State.ATTACK and _sees) else KINDS[kind]["fov_search"])
 
 	var vel := Vector2.ZERO
 	if _dodge_time > 0.0:

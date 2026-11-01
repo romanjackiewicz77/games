@@ -104,8 +104,8 @@ Ikona znika z mapy po podniesieniu. Gracz podnosi przedmiot, podchodząc do nieg
 ## 10. Przeciwnicy: wizualizacja pola widzenia
 
 - Pokazany jest kąt widzenia przeciwnika: blady czerwony wycinek, granice jako mocniejsze czerwone linie.
-- Szukanie: kąt szerszy, 75°.
-- Strzelanie: kąt zawężony do 15°.
+- Szukanie: kąt zależny od typu — Amator 35°, Średniak 55°, Zawodowiec 75°.
+- Strzelanie: kąt zawężony — Amator 5°, Średniak 25°, Zawodowiec 75°.
 - Wizualizacja nie przechodzi przez meble ani ściany.
 
 ## 11. Taktyka przeciwników (director)

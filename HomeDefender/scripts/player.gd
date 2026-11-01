@@ -100,7 +100,7 @@ func throw_grenade() -> void:
 	g.set_script(GrenadeScript)
 	g.position = global_position
 	var dist := (get_global_mouse_position() - global_position).length()
-	g.vel = Vector2.from_angle(aim_angle) * clampf(dist * 3.0, 300.0, 800.0)
+	g.vel = Vector2.from_angle(aim_angle) * clampf(dist * 2.5, 250.0, 650.0)
 	get_parent().add_child(g)
 
 

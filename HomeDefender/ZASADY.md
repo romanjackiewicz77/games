@@ -179,3 +179,5 @@ Reakcja na strzał/hałas: przeciwnik idzie w tamtą stronę, ale zatrzymuje si�
 - Strzelba: **20 śrucin**, każda wielkości odprysku ściany (2,5–5 px). Apteczkę można podnieść tylko przy HP < 100%.
 
 - Ikona apteczki: `items/apteczka.png` (podmieniasz plik = zmieniasz ikonę).
+
+- Granat: krótsze odbicia (tarcie 700 px/s², po odbiciu zostaje 40% prędkości, max zasięg rzutu ok. 300 px).

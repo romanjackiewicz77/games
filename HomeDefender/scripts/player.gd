@@ -51,7 +51,7 @@ var max_hp := 100.0
 var hp := 100.0
 var ammo := 8  # pistolet: naboje w magazynku (max 8)
 var ammo_reserve := 0
-var shells := 0  # strzelba: naboje w komorze (max 6)
+var shells := 0  # strzelba: naboje w komorze (max 4)
 var shells_reserve := 0
 var reload_left := 0.0
 var _reload_total := 1.0
@@ -61,7 +61,7 @@ var grenades := 2
 var weapon := 0  # 0 = pistolet, 1 = strzelba
 var _cooldown := 0.0
 const GrenadeScript := preload("res://scripts/grenade.gd")
-const SHELLS_MAX := 6
+const SHELLS_MAX := 4  # pojemność strzelby; zapas nie ma limitu
 const MAG_SIZE := 8
 const PISTOL_RELOAD := 2.0
 const SHOTGUN_RELOAD := 3.0
@@ -104,7 +104,7 @@ func pickup(type: String) -> void:
 		"mag": ammo_reserve += 4
 		"mag2": ammo_reserve += 2
 		"grenade": grenades += 1
-		"shells": shells_reserve = mini(shells_reserve + 2, SHELLS_MAX)
+		"shells": shells_reserve += 2
 		"medkit": hp = max_hp
 		"silencer": silencer = true
 		"shotgun":

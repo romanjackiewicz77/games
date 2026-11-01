@@ -6,8 +6,8 @@ signal killed(xp: int)
 
 const RADIUS := 18.0
 const SIGHT_RANGE := 500.0
-const FOV_SEARCH := deg_to_rad(60.0)
-const FOV_SHOOT := deg_to_rad(30.0)
+const FOV_SEARCH := deg_to_rad(75.0)
+const FOV_SHOOT := deg_to_rad(15.0)
 const NOTICE_TIME := 0.25
 const ICON_TIME := 4.0
 const SHOT_HEARING_RANGE := 1000.0

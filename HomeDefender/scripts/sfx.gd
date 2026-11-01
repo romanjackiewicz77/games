@@ -127,15 +127,16 @@ func _reload_sound(rack: bool) -> AudioStreamWAV:
 	var n := int(0.4 * RATE)
 	var d := PackedFloat32Array()
 	d.resize(n)
-	var hits := [0.0, 0.0] if rack else [0.0, 0.2]
+	var second := 0.0 if rack else 0.2
+	var freq := 1400.0 if rack else 2200.0
+	var decay := 45.0 if rack else 70.0
 	for i in n:
 		var t := float(i) / RATE
 		var v := 0.0
-		for h in hits:
-			if t >= h:
-				var b: float = t - h
-				var f := 1400.0 if rack else 2200.0
-				v += ((randf() * 2.0 - 1.0) * 0.5 + sin(TAU * f * b) * 0.5) * exp(-b * (45.0 if rack else 70.0)) * 0.6
+		for start in [0.0, second]:
+			var age: float = t - start
+			if age >= 0.0:
+				v += ((randf() * 2.0 - 1.0) * 0.5 + sin(TAU * freq * age) * 0.5) * exp(-age * decay) * 0.6
 		d[i] = clampf(v, -1.0, 1.0)
 	return _wav(d)
 

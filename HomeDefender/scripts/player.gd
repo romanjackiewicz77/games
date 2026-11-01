@@ -50,14 +50,14 @@ signal died
 var max_hp := 100.0
 var hp := 100.0
 var ammo := 8  # pistolet: na start jeden magazynek
-var shells := 0  # strzelba (osobna amunicja, pojemność 2)
+var shells := 0  # strzelba (osobna amunicja, pojemność 6)
 var has_shotgun := false
 var silencer := false
 var grenades := 2
 var weapon := 0  # 0 = pistolet, 1 = strzelba
 var _cooldown := 0.0
 const GrenadeScript := preload("res://scripts/grenade.gd")
-const SHELLS_MAX := 2
+const SHELLS_MAX := 6
 const PELLETS := 20
 const PELLET_SPREAD := 9.0
 const PELLET_LIFE := 0.5  # przy połowie prędkości = zasięg ok. 925 px

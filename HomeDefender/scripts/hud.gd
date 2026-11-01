@@ -21,7 +21,7 @@ func _ready() -> void:
 	_label.anchor_right = 1.0
 	_label.anchor_bottom = 1.0
 	_label.offset_top = -40.0
-	_label.offset_left = 20.0
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_label)
 	_center = Label.new()
 	_center.add_theme_font_size_override("font_size", 48)

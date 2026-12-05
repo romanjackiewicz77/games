@@ -28,8 +28,9 @@ func _draw_icon(ic: Control, cell: int) -> void:
 			ic.draw_texture_rect(MEDKIT_ICON, r, false)
 var _center: Label
 var _panel: PanelContainer
+var _placed_center := true
 var _dim: ColorRect
-const BAR_HEIGHT := 60.8  # ok. 1,6 cm
+const BAR_HEIGHT := 49.4  # ok. 1,3 cm
 var _bleed: Label
 
 
@@ -86,7 +87,7 @@ func _ready() -> void:
 	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dim.visible = false
 	add_child(_dim)
-	var cc := CenterContainer.new()
+	var cc := Control.new()
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cc)
@@ -157,6 +158,16 @@ func _process(_delta: float) -> void:
 	else:
 		_center.text = ""
 	_panel.visible = _center.text != ""
+	if _panel.visible and player.dead != _placed_center:
+		_placed_center = player.dead
+		_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH if _placed_center else Control.GROW_DIRECTION_BEGIN
+		_panel.grow_vertical = Control.GROW_DIRECTION_BOTH if _placed_center else Control.GROW_DIRECTION_END
+		if _placed_center:
+			_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		else:
+			_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+			_panel.offset_right = -16.0
+			_panel.offset_top = 64.0
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

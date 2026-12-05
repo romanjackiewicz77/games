@@ -8,6 +8,8 @@ const MENU_DB := -3.74  # głośność -35%
 const BLOOD := Color(0.6, 0.02, 0.04)
 const MAPS := ["Family Apartment"]  # lista dostępnych map (na razie jedna)
 const MAP_PLANS := ["res://maps/game_map_01.png"]  # plan do podglądu, w tej samej kolejności co MAPS
+const MAP_DESCS := ["Defend the family apartment against waves of intruders. They enter through the red entrances and search the rooms. A single hit kills, and without a medkit you bleed out after 90 s. Ammo is scarce, so use the knife from behind, smoke grenades and cover."]
+var _map_desc: Label
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
 var level: Node
@@ -147,10 +149,16 @@ func _build_preview(root: Control) -> void:
 	_map_title = _label("", 24, Color.BLACK)
 	_map_title.position = Vector2(8, 0)
 	_preview.add_child(_map_title)
+	_map_desc = _label("", 15, Color(0.25, 0.25, 0.25))
+	_map_desc.position = Vector2(8, 34)
+	_map_desc.custom_minimum_size = Vector2(650, 0)
+	_map_desc.size = Vector2(650, 50)
+	_map_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preview.add_child(_map_desc)
 	_map_img = TextureRect.new()
 	_map_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_map_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_map_img.position = Vector2(0, 50)
+	_map_img.position = Vector2(0, 100)
 	_map_img.size = Vector2(660, 437)
 	_preview.add_child(_map_img)
 	var frame := Panel.new()
@@ -164,7 +172,7 @@ func _build_preview(root: Control) -> void:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview.add_child(frame)
 	var play := Button.new()
-	play.text = "play"
+	play.text = "Play"
 	play.focus_mode = Control.FOCUS_NONE
 	play.add_theme_font_size_override("font_size", 22)
 	play.add_theme_color_override("font_color", Color.BLACK)
@@ -176,7 +184,7 @@ func _build_preview(root: Control) -> void:
 		sb.border_color = BLOOD if state != "normal" else Color.BLACK
 		play.add_theme_stylebox_override(state, sb)
 	play.size = Vector2(160, 44)
-	play.position = Vector2(500, 500)
+	play.position = Vector2(500, 552)
 	play.pressed.connect(func():
 		Sfx.play("shot", MENU_DB)
 		_start())
@@ -214,6 +222,7 @@ func _process(d: float) -> void:
 	_preview.visible = _maps.visible
 	if _maps.visible and _sel < MAPS.size():
 		_map_title.text = MAPS[_sel]
+		_map_desc.text = MAP_DESCS[_sel]
 		_map_img.texture = load(MAP_PLANS[_sel])
 
 

@@ -1,4 +1,4 @@
-extends Node2D
+﻿extends Node2D
 ## Rozpadające się ciało przeciwnika: kawałki odlatują zgodnie z kierunkiem strzału,
 ## odbijają się od ścian i mebli, znikają po 1,5 s.
 
@@ -16,29 +16,23 @@ var _pieces: Array = []
 
 
 func _ready() -> void:
-	for i in SLICES:
-		var a0 := TAU * i / SLICES
-		var a1 := TAU * (i + 1) / SLICES
-		var c := Vector2.from_angle((a0 + a1) * 0.5) * RADIUS * 0.55
-		var pts := PackedVector2Array([-c])
-		for k in 5:
-			pts.append(Vector2.from_angle(lerpf(a0, a1, k / 4.0)) * RADIUS - c)
+	var kinds := ["arm", "arm", "leg", "leg", "head", "heart"]
+	for i in kinds.size():
+		var c := Vector2.from_angle(TAU * i / kinds.size() + randf() * 0.5) * RADIUS * 0.4
 		_pieces.append({
-			"poly": pts,
+			"kind": kinds[i],
 			"p": c,
 			"v": dir * randf_range(260.0, 480.0) + c.normalized() * randf_range(60.0, 180.0),
-			"rot": 0.0,
+			"rot": randf() * TAU,
 			"w": randf_range(-12.0, 12.0),
-			"gun": false,
 		})
 	var gp := Vector2.from_angle(facing) * RADIUS * 0.8
 	_pieces.append({
-		"poly": PackedVector2Array(),
+		"kind": "gun",
 		"p": gp,
 		"v": dir * randf_range(300.0, 520.0) + Vector2.from_angle(randf() * TAU) * 80.0,
 		"rot": facing,
 		"w": randf_range(-14.0, 14.0),
-		"gun": true,
 	})
 
 
@@ -76,7 +70,20 @@ func _draw() -> void:
 	var a := clampf((LIFETIME - _age) / FADE, 0.0, 1.0)
 	for pc in _pieces:
 		draw_set_transform(pc["p"], pc["rot"])
-		if pc["gun"]:
-			draw_line(Vector2.ZERO, Vector2(RADIUS * 0.6, 0.0), Color(0.15, 0.15, 0.15, a), 6.0)
-		else:
-			draw_colored_polygon(pc["poly"], Color(color, a))
+		var col := Color(color, a)
+		match pc["kind"]:
+			"gun":
+				draw_line(Vector2.ZERO, Vector2(RADIUS * 0.6, 0.0), Color(0.15, 0.15, 0.15, a), 6.0)
+			"arm":
+				draw_line(Vector2(-7, 0), Vector2(7, 0), col, 5.0)
+				draw_circle(Vector2(8, 0), 3.0, col)
+			"leg":
+				draw_line(Vector2(-9, 0), Vector2(9, 0), col, 6.0)
+				draw_line(Vector2(9, 0), Vector2(12, 4), col, 6.0)
+			"head":
+				draw_circle(Vector2.ZERO, 7.0, col)
+			"heart":
+				var rc := Color(0.85, 0.05, 0.1, a)
+				draw_circle(Vector2(-3, -2), 3.5, rc)
+				draw_circle(Vector2(3, -2), 3.5, rc)
+				draw_colored_polygon(PackedVector2Array([Vector2(-6.5, 0), Vector2(6.5, 0), Vector2(0, 8)]), rc)

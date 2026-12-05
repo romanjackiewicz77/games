@@ -20,6 +20,10 @@ var _fuse := 0.0
 var _origin := Vector2.INF
 
 
+func _ready() -> void:
+	add_to_group("grenades")
+
+
 func _physics_process(delta: float) -> void:
 	if _boom >= 0.0:
 		_boom += delta

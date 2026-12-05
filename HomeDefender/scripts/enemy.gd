@@ -177,6 +177,68 @@ func _sight() -> float:
 	return KINDS[kind].get("sight", SIGHT_RANGE) * get_parent().light
 
 
+## Ucieczka przed granatem gracza: po zauważeniu granatu tylko 10% przeciwników naprawdę ucieka
+## (biegnie poza zasięg wybuchu), reszta panikuje chwilę i zastyga.
+const GRENADE_NOTICE := 260.0
+const FLEE_SUCCESS := 0.10
+var _flee_time := 0.0
+var _flee_from: Node2D
+var _flee_ok := false
+var _flee_panic := 0.0
+var _seen_grenades: Array = []
+
+
+func _watch_grenades(delta: float) -> void:
+	if _flee_time > 0.0:
+		return
+	var lvl := get_parent()
+	for g in get_tree().get_nodes_in_group("grenades"):
+		if g.hostile or g._boom >= 0.0 or g in _seen_grenades:
+			continue
+		if position.distance_to(g.position) > GRENADE_NOTICE or not lvl.has_line_of_sight(position, g.position):
+			continue
+		_seen_grenades.append(g)
+		_flee_from = g
+		_flee_ok = randf() < FLEE_SUCCESS
+		_flee_panic = 0.6
+		_flee_time = 8.0
+		_path.clear()
+		_path_i = 0
+		say("Grenade!", 1.5)
+		return
+
+
+func _flee_step(delta: float) -> void:
+	_flee_time -= delta
+	if not is_instance_valid(_flee_from) or _flee_from._boom >= 0.0:
+		_flee_time = 0.0
+		return
+	var away: Vector2 = position - _flee_from.position
+	if _flee_ok and away.length() > _flee_from.BLAST_RADIUS + 50.0:
+		_flee_time = 0.0
+		return
+	var speed := 0.0
+	if _flee_ok:
+		speed = 170.0
+	elif _flee_panic > 0.0:
+		_flee_panic -= delta
+		speed = 70.0
+	if speed == 0.0:
+		return
+	var lvl := get_parent()
+	var base := away.normalized() if away.length() > 1.0 else Vector2.from_angle(randf() * TAU)
+	var best := base
+	var best_len := -1.0
+	for a in [0.0, 0.7, -0.7, 1.4, -1.4]:
+		var dir := base.rotated(a)
+		var l: float = lvl.ray_dist(position, dir, 60.0)
+		if l > best_len + 0.1:
+			best_len = l
+			best = dir
+	facing = rotate_toward(facing, best.angle(), 12.0 * delta)
+	position = lvl.resolve_circle(position + best * speed * delta, RADIUS)
+
+
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_flash = maxf(_flash - delta, 0.0)
@@ -198,6 +260,12 @@ func _physics_process(delta: float) -> void:
 	if _t >= SPAWN_SHIELD:
 		_hear_player(delta)
 	_update_state(delta)
+	if _t >= SPAWN_SHIELD:
+		_watch_grenades(delta)
+	if _flee_time > 0.0:
+		_flee_step(delta)
+		queue_redraw()
+		return
 
 	var move_speed := 0.0
 	var aim_target := NAN

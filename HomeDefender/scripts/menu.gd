@@ -46,9 +46,6 @@ func _ready() -> void:
 	head.add_child(gun)
 	head.add_child(_label("Home Defender", 60, Color.BLACK))
 	box.add_child(head)
-	var ver := _label("v2.0", 20, Color(0.3, 0.3, 0.3))
-	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	box.add_child(ver)
 	var body := MarginContainer.new()
 	body.add_theme_constant_override("margin_left", 40)
 	box.add_child(body)
@@ -172,6 +169,13 @@ func _start() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if _settings.visible:
+			_toggle_settings()
+		elif _help.visible:
+			_toggle_help()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
 		_start()

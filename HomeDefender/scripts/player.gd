@@ -74,6 +74,8 @@ const PELLET_SPREAD := 9.0
 const PELLET_LIFE := 0.5  # przy połowie prędkości = zasięg ok. 925 px
 const SHOTGUN_DELAY := 0.6
 var dead := false
+const LOW_HP := 0.3  # poniżej tego ułamka zdrowia słychać bicie serca
+var _heart_t := 0.0
 var hit_dir := Vector2.ZERO
 var hit_time := 0.0
 var _knife_cd := 0.0
@@ -329,6 +331,10 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_knife_cd = maxf(_knife_cd - delta, 0.0)
 	hit_time = maxf(hit_time - delta, 0.0)
+	_heart_t -= delta
+	if not dead and hp <= max_hp * LOW_HP and not get_tree().paused and _heart_t <= 0.0:
+		Sfx.play("heartbeat")
+		_heart_t = Sfx.length("heartbeat")
 	if not dead and velocity.length() > 20.0 and not crouching:
 		_step_t -= delta
 		if _step_t <= 0.0:

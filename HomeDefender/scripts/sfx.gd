@@ -49,6 +49,7 @@ static func _build() -> void:
 	for k in 5:
 		_sounds["groan%d" % (k + 1)] = _groan(95.0 + 22.0 * k, 0.7 + 0.12 * k, 4.0 + k, 0.5 + 0.35 * (k % 3))
 	_sounds["click"] = _tone(600.0, 0.04, 40.0, 0.3)
+	_sounds["heartbeat"] = _tone(60.0, 0.8, 6.0, 0.6)
 	for k in _sounds.keys():
 		for ext in ["ogg", "mp3", "wav"]:
 			var path: String = "res://audio/sfx/%s.%s" % [k, ext]
@@ -155,8 +156,13 @@ static func play(sound: String, volume_db := 0.0) -> void:
 	_next = (_next + 1) % POOL
 	p.stream = _sounds[sound]
 	p.volume_db = volume_db + _db(sfx_volume)
-	p.pitch_scale = 1.0 if sound in ["reload", "shotgun_reload"] else randf_range(0.93, 1.07)
+	p.pitch_scale = 1.0 if sound in ["reload", "shotgun_reload", "heartbeat"] else randf_range(0.93, 1.07)
 	p.play(START_OFFSET.get(sound, 0.0))
+
+
+static func length(sound: String) -> float:
+	var s: AudioStream = _sounds.get(sound)
+	return s.get_length() if s else 1.0
 
 
 ## Głośność maleje z odległością od gracza.

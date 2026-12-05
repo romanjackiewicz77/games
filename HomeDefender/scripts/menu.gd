@@ -10,6 +10,7 @@ const MAPS := ["Family Apartment"]  # lista dostępnych map (na razie jedna)
 const MAP_PLANS := ["res://maps/game_map_01.png"]  # plan do podglądu, w tej samej kolejności co MAPS
 const MAP_DESCS := ["Defend the family apartment against waves of intruders. They enter through the red entrances and search the rooms. A single hit kills, and without a medkit you bleed out after 90 s. Ammo is scarce, so use the knife from behind, smoke grenades and cover."]
 var _map_desc: Label
+var _play: Button
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
 var level: Node
@@ -178,16 +179,17 @@ func _build_preview(root: Control) -> void:
 	play.add_theme_color_override("font_color", Color.BLACK)
 	play.add_theme_color_override("font_hover_color", BLOOD)
 	for state in ["normal", "hover", "pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0, 0, 0, 0)
-		sb.set_border_width_all(2)
-		sb.border_color = BLOOD if state != "normal" else Color.BLACK
-		play.add_theme_stylebox_override(state, sb)
+		play.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	play.size = Vector2(160, 44)
 	play.position = Vector2(500, 552)
 	play.pressed.connect(func():
 		Sfx.play("shot", MENU_DB)
 		_start())
+	play.mouse_entered.connect(func():
+		var i := _items().find(play)
+		if i >= 0:
+			_sel = i)
+	_play = play
 	_preview.add_child(play)
 
 
@@ -196,8 +198,10 @@ func _items() -> Array:
 		return [_help.get_child(1)]
 	if _maps.visible:
 		var ml: Array = []
-		for i in range(1, _maps.get_child_count()):
+		for i in range(1, _maps.get_child_count() - 1):
 			ml.append(_maps.get_child(i))
+		ml.append(_play)
+		ml.append(_maps.get_child(_maps.get_child_count() - 1))
 		return ml
 	if _settings.visible:
 		var l: Array = [_settings.get_child(1), _gm]
@@ -244,6 +248,13 @@ func _activate() -> void:
 
 
 func _adjust(step: float) -> void:
+	if _maps.visible:
+		var n := MAPS.size()
+		if step > 0.0 and _sel < n:
+			_sel = n
+		elif step < 0.0 and _sel == n:
+			_sel = n - 1
+		return
 	var it: Control = _items()[_sel]
 	if it is VBoxContainer:
 		var s := it.get_child(1) as HSlider

@@ -8,6 +8,7 @@ const RISE := 5.5
 var _tex: GradientTexture2D
 var _p: Array = []
 var _t := 0.0
+var active := true  # false = nowy dym przestaje się wydobywać, stary dogasa
 
 
 func _ready() -> void:
@@ -23,7 +24,7 @@ func _ready() -> void:
 	_tex.height = 64
 	for i in COUNT:
 		_p.append({
-			"off": LIFE * i / COUNT,
+			"born": -LIFE * i / COUNT,
 			"ph": randf() * TAU,
 			"amp": randf_range(0.8, 1.2),
 			"freq": randf_range(0.9, 1.3),
@@ -39,7 +40,12 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for pc in _p:
-		var age: float = fposmod(_t + float(pc["off"]), LIFE)
+		var age: float = _t - float(pc["born"])
+		if age >= LIFE:
+			if not active:
+				continue
+			pc["born"] = _t
+			age = 0.0
 		var k := age / LIFE
 		var x: float = float(pc["drift"]) * age + sin(age * float(pc["freq"]) + float(pc["ph"])) * (3.0 + 11.0 * k) * float(pc["amp"])
 		var y := -age * RISE

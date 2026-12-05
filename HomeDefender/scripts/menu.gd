@@ -17,6 +17,9 @@ var _gm: CheckButton
 var _gvol: Control
 var _pointer: TextureRect
 var _sel := 0
+var _smoke: Node2D
+var _idle := 0.0
+const SMOKE_IDLE_LIMIT := 180.0
 
 
 func _ready() -> void:
@@ -51,7 +54,8 @@ func _ready() -> void:
 	gun.custom_minimum_size = Vector2(31, 31)
 	gun.modulate = Color.BLACK
 	head.add_child(gun)
-	gun.add_child(_muzzle_smoke(Vector2(27.0, 4.0)))
+	_smoke = _muzzle_smoke(Vector2(27.0, 4.0))
+	gun.add_child(_smoke)
 	head.add_child(_label("Home Defender", 48, Color.BLACK))
 	box.add_child(head)
 	var body := MarginContainer.new()
@@ -129,7 +133,10 @@ func _items() -> Array:
 	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3)]
 
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	_idle += d
+	if _idle >= SMOKE_IDLE_LIMIT:
+		_smoke.set("active", false)
 	var items := _items()
 	_sel = clampi(_sel, 0, items.size() - 1)
 	var r: Rect2 = (items[_sel] as Control).get_global_rect()
@@ -251,6 +258,9 @@ func _start() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative.length() > 0.0):
+		_idle = 0.0
+		_smoke.set("active", true)
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		Sfx.play("reload", MENU_DB)
 		if _settings.visible:

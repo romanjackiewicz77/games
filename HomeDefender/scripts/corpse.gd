@@ -1,8 +1,8 @@
-﻿extends Node2D
+extends Node2D
 ## Rozpadające się ciało przeciwnika: kawałki odlatują zgodnie z kierunkiem strzału,
 ## odbijają się od ścian i mebli, znikają po 1,5 s.
 
-const LIFETIME := 1.5
+const LIFETIME := 2.0
 const FADE := 0.5
 const FRICTION := 4.0
 const RADIUS := 18.0
@@ -22,7 +22,7 @@ func _ready() -> void:
 		_pieces.append({
 			"kind": kinds[i],
 			"p": c,
-			"v": dir * randf_range(260.0, 480.0) + c.normalized() * randf_range(60.0, 180.0),
+			"v": dir.rotated(randf_range(-1.4, 1.4)) * randf_range(364.0, 672.0) + c.normalized() * randf_range(84.0, 252.0),
 			"rot": randf() * TAU,
 			"w": randf_range(-12.0, 12.0),
 		})
@@ -30,7 +30,7 @@ func _ready() -> void:
 	_pieces.append({
 		"kind": "gun",
 		"p": gp,
-		"v": dir * randf_range(300.0, 520.0) + Vector2.from_angle(randf() * TAU) * 80.0,
+		"v": dir.rotated(randf_range(-1.4, 1.4)) * randf_range(420.0, 728.0) + Vector2.from_angle(randf() * TAU) * 80.0,
 		"rot": facing,
 		"w": randf_range(-14.0, 14.0),
 	})

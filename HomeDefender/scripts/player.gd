@@ -79,7 +79,7 @@ var _heart_t := 0.0
 const BloodTrailScript := preload("res://scripts/blood_trail.gd")
 var _last_drop := Vector2.INF
 var _trail_n := 0
-const BLEED_TIME := 180.0  # bez apteczki gracz wykrwawia się po 3 minutach
+const BLEED_TIME := 90.0  # bez apteczki gracz wykrwawia się po 1,5 minuty
 var bleed_t := 0.0
 var _drop_t := 0.0
 

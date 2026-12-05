@@ -85,7 +85,7 @@ var bleed_t := 0.0
 var _drop_t := 0.0
 
 
-const HEAL_TIME := 10.0  # apteczka leczy stopniowo przez 10 s
+const HEAL_TIME := 4.0  # apteczka: po 4 s zdrowie wraca do 100%
 var heal_left := 0.0
 
 
@@ -93,7 +93,6 @@ func _heal(delta: float) -> void:
 	if heal_left <= 0.0:
 		return
 	heal_left = maxf(heal_left - delta, 0.0)
-	hp = minf(hp + max_hp * delta / HEAL_TIME, max_hp)
 	if heal_left <= 0.0:
 		hp = max_hp
 

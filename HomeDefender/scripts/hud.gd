@@ -8,6 +8,7 @@ const CELL_WIDTHS := [110, 150, 190, 150, 170, 170, 130, 250, 190]
 const ICONS := [2, 3, 4, 5]  # komórki z ikoną: broń, naboje, granaty, HP
 const SHOTGUN_ICON := preload("res://items/shotgun.png")
 const PISTOL_ICON := preload("res://items/pistol.png")
+const AMMO_ICON := preload("res://items/ammo.png")
 const SHELLS_ICON := preload("res://items/naboje.png")
 const GRENADE_ICON := preload("res://items/granat.png")
 const MEDKIT_ICON := preload("res://items/apteczka.png")
@@ -20,7 +21,7 @@ func _draw_icon(ic: Control, cell: int) -> void:
 		2:
 			ic.draw_texture_rect(SHOTGUN_ICON if player.weapon == 1 else PISTOL_ICON, r, false)
 		3:
-			ic.draw_texture_rect(SHELLS_ICON, r.grow(-3.4), false)
+			ic.draw_texture_rect(SHELLS_ICON if player.weapon == 1 else AMMO_ICON, r.grow(-3.4), false)
 		4:
 			ic.draw_texture_rect(GRENADE_ICON, r.grow(-6.1), false)
 		5:

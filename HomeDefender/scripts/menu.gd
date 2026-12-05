@@ -328,7 +328,7 @@ func _slider(title: String, value: float, on_change: Callable, preview: bool) ->
 	s.step = 1.0
 	s.value = value * 100.0
 	s.focus_mode = Control.FOCUS_NONE
-	s.custom_minimum_size = Vector2(320, 28)
+	s.custom_minimum_size = Vector2(320, 40)
 	s.value_changed.connect(func(v):
 		on_change.call(v / 100.0)
 		lab.text = "%s: %d%%" % [title, roundi(v)])

@@ -30,11 +30,18 @@ var visibility := 1.0
 var noise_radius := 0.0
 
 
+var _crosshair: Node2D
+
+
 func _ready() -> void:
 	var cam := Camera2D.new()
 	cam.name = "Camera"
 	cam.zoom = Vector2.ONE * CAMERA_ZOOM
 	add_child(cam)
+	_crosshair = Node2D.new()
+	_crosshair.z_index = 100
+	_crosshair.draw.connect(_draw_crosshair)
+	add_child(_crosshair)
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 
@@ -436,8 +443,12 @@ func _draw() -> void:
 	if heal_left > 0.0:
 		var hy := -RADIUS - (36.0 if reload_left > 0.0 else 12.0)
 		draw_string(ThemeDB.fallback_font, Vector2(-20, hy), "%.1f s" % heal_left, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.2, 0.8, 0.2))
-	# kursor-celownik
+	_crosshair.queue_redraw()
+
+
+func _draw_crosshair() -> void:
+	var mouse := get_local_mouse_position()
 	var ch := Color(0.65, 0.05, 0.05)
-	draw_arc(mouse, 8.0, 0.0, TAU, 24, ch, 3.0)
+	_crosshair.draw_arc(mouse, 8.0, 0.0, TAU, 24, ch, 3.0)
 	for d in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		draw_line(mouse + d * 4.0, mouse + d * 13.0, ch, 3.0)
+		_crosshair.draw_line(mouse + d * 4.0, mouse + d * 13.0, ch, 3.0)

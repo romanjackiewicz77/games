@@ -163,49 +163,11 @@ func _adjust(step: float) -> void:
 		Sfx.save_settings()
 
 
-func _muzzle_smoke(pos: Vector2) -> CPUParticles2D:
-	var tex := GradientTexture2D.new()
-	var g := Gradient.new()
-	g.set_color(0, Color(1, 1, 1, 1))
-	g.set_color(1, Color(1, 1, 1, 0))
-	tex.gradient = g
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(1.0, 0.5)
-	tex.width = 64
-	tex.height = 64
-	var p := CPUParticles2D.new()
-	p.position = pos
-	p.texture = tex
-	p.amount = 30
-	p.lifetime = 7.0
-	p.preprocess = 7.0
-	p.direction = Vector2(0.2, -1.0)
-	p.spread = 7.0
-	p.gravity = Vector2(2.0, -3.0)
-	p.initial_velocity_min = 7.0
-	p.initial_velocity_max = 13.0
-	p.damping_min = 0.2
-	p.damping_max = 0.6
-	p.angle_min = -180.0
-	p.angle_max = 180.0
-	p.angular_velocity_min = -25.0
-	p.angular_velocity_max = 25.0
-	p.scale_amount_min = 0.1
-	p.scale_amount_max = 0.18
-	var sc := Curve.new()
-	sc.add_point(Vector2(0.0, 0.4))
-	sc.add_point(Vector2(1.0, 1.9))
-	p.scale_amount_curve = sc
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.25, 0.25, 0.27, 0.6))
-	ramp.add_point(0.1, Color(0.3, 0.3, 0.32, 0.55))
-	ramp.add_point(0.65, Color(0.5, 0.5, 0.52, 0.25))
-	ramp.set_color(ramp.get_point_count() - 1, Color(0.7, 0.7, 0.72, 0.0))
-	p.color_ramp = ramp
-	p.speed_scale = 0.5
-	p.emitting = true
-	return p
+func _muzzle_smoke(pos: Vector2) -> Node2D:
+	var n := Node2D.new()
+	n.set_script(preload("res://scripts/muzzle_smoke.gd"))
+	n.position = pos
+	return n
 
 
 func _label(text: String, size: int, color: Color) -> Label:

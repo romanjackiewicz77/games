@@ -46,7 +46,7 @@ func _draw() -> void:
 	var label := ""
 	match type:
 		"ammo":
-			draw_texture_rect(AMMO_ICON, Rect2(-14, -14, 28, 28), false)
+			draw_texture_rect(AMMO_ICON, Rect2(-9.1, -9.1, 18.2, 18.2), false)
 			label = "+4"
 		"medkit":
 			draw_texture_rect(MEDKIT_ICON, Rect2(-14, -14, 28, 28), false)

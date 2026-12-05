@@ -27,7 +27,7 @@ func _draw_icon(ic: Control, cell: int) -> void:
 		5:
 			ic.draw_texture_rect(MEDKIT_ICON, r, false)
 var _center: Label
-const BAR_HEIGHT := 76.0  # ok. 2 cm
+const BAR_HEIGHT := 60.8  # ok. 1,6 cm
 var _bleed: Label
 
 

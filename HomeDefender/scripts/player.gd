@@ -11,7 +11,7 @@ const CROUCH_SPEED := 70.0
 const ACCEL := 1000.0  # przyspieszenie px/s^2 (delikatna bezwładność)
 const DECEL := 1300.0  # hamowanie px/s^2
 const MUZZLE_DIST := 34.0
-const CAMERA_ZOOM := 0.77  # widok o ok. 30% szerszy
+const CAMERA_ZOOM := 0.5775  # oddalone o 25% względem 0.77
 
 ## Promień słyszalności ruchu (px) do ustalenia; kucanie = bezgłośnie.
 const NOISE_WALK := 40.0

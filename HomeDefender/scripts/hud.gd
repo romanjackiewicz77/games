@@ -98,7 +98,7 @@ func _process(_delta: float) -> void:
 	_bleed.text = "Bleeding out: %d s" % ceili(rest) if (player.bleed_t > 0.0 and rest <= 30.0 and not player.dead) else ""
 	var left := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion()).size()
 	var combo_text := ("x%d" % mini(level.combo, 5)) if level.combo > 1 else ""
-	var vals := ["Wave %d" % level.wave, "Wins: %d" % level.wins, player.weapon_name(), "Ammo: %d/%d" % [player.weapon_ammo(), player.weapon_reserve()], "Grenades: %d" % player.grenades, "HP: %d / %d" % [ceili(player.hp), ceili(player.max_hp)], "XP: %d" % player.xp, "Score: %d %s" % [level.score, combo_text], "Enemies: %d" % left]
+	var vals := ["Wave %d" % level.wave, "Wins: %d" % level.wins, player.weapon_name(), "Ammo: %s" % (str(player.weapon_ammo()) if player.weapon != 1 else "%d/%d" % [player.weapon_ammo(), player.weapon_reserve()]), "Grenades: %d" % player.grenades, "HP: %d / %d" % [ceili(player.hp), ceili(player.max_hp)], "XP: %d" % player.xp, "Score: %d %s" % [level.score, combo_text], "Enemies: %d" % left]
 	for k in _cells.size():
 		_cells[k].text = vals[k]
 	for ic in _icons:

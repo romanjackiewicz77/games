@@ -64,7 +64,7 @@ func _ready() -> void:
 	_build_nav()
 	player.shot_fired.connect(_on_player_shot)
 	_spawn_enemies(START_ENEMIES)
-	for t in ["mag", "medkit", "shotgun", "silencer"]:
+	for t in ["ammo", "ammo", "medkit", "shotgun", "silencer"]:
 		_spawn_pickup(t, _random_floor_pos())
 	var hud := HudScript.new()
 	hud.player = player
@@ -540,7 +540,7 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 func _drop_type() -> String:
 	var r := randf()
 	if r < 0.47:
-		return "mag2"
+		return "ammo"
 	if r < 0.80:
 		return "shells"
 	return "grenade" if r < 0.94 else "medkit"

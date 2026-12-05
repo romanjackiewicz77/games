@@ -51,8 +51,7 @@ signal died
 
 var max_hp := 100.0
 var hp := 100.0
-var ammo := 8  # pistolet: naboje w magazynku (max 8)
-var ammo_reserve := 0
+var ammo := 8  # pistolet: pula naboi (bez magazynku i przeładowania)
 var shells := 0  # strzelba: naboje w komorze (max 4)
 var shells_reserve := 0
 var reload_left := 0.0
@@ -66,8 +65,7 @@ var weapon := 0  # 0 = pistolet, 1 = strzelba
 var _cooldown := 0.0
 const GrenadeScript := preload("res://scripts/grenade.gd")
 const SHELLS_MAX := 4  # pojemność strzelby; zapas nie ma limitu
-const MAG_SIZE := 8
-const PISTOL_RELOAD := 1.2   # = długość dźwięku reload.mp3
+const AMMO_PICKUP := 4  # naboje do pistoletu z jednego dropu
 const SHOTGUN_RELOAD := 1.5  # = długość dźwięku shotgun_reload.mp3
 const PELLETS := 20
 const PELLET_SPREAD := 9.0
@@ -135,7 +133,7 @@ func weapon_ammo() -> int:
 
 
 func weapon_reserve() -> int:
-	return shells_reserve if weapon == 1 else ammo_reserve
+	return shells_reserve if weapon == 1 else 0
 
 
 func select_weapon(w: int) -> void:
@@ -149,8 +147,7 @@ func select_weapon(w: int) -> void:
 func pickup(type: String) -> void:
 	Sfx.play("pick%d" % randi_range(1, 3))
 	match type:
-		"mag": ammo_reserve += 4
-		"mag2": ammo_reserve += 2
+		"ammo": ammo += AMMO_PICKUP
 		"grenade": grenades += 1
 		"shells": shells_reserve += 2
 		"medkit": hp = max_hp
@@ -309,28 +306,22 @@ func _update_reload(delta: float) -> void:
 		reload_left -= delta
 		if reload_left <= 0.0:
 			reload_left = 0.0
-			if weapon == 1:
-				var n := mini(SHELLS_MAX - shells, shells_reserve)
-				shells += n
-				shells_reserve -= n
-			else:
-				var n := mini(MAG_SIZE - ammo, ammo_reserve)
-				ammo += n
-				ammo_reserve -= n
+			var n := mini(SHELLS_MAX - shells, shells_reserve)
+			shells += n
+			shells_reserve -= n
 	elif not dead and weapon_ammo() <= 0 and weapon_reserve() > 0:
 		_start_reload()
 
 
 func _start_reload() -> void:
-	_reload_total = SHOTGUN_RELOAD if weapon == 1 else PISTOL_RELOAD
+	_reload_total = SHOTGUN_RELOAD
 	reload_left = _reload_total
-	Sfx.play("shotgun_reload" if weapon == 1 else "reload")
+	Sfx.play("shotgun_reload")
 
 
-## Ręczne przeładowanie (R): tylko gdy magazynek nie jest pełny i są zapasowe naboje.
+## Ręczne przeładowanie (R): tylko strzelba (pistolet nie ma magazynka).
 func manual_reload() -> void:
-	var cap := SHELLS_MAX if weapon == 1 else MAG_SIZE
-	if dead or get_tree().paused or reload_left > 0.0 or weapon_ammo() >= cap or weapon_reserve() <= 0:
+	if weapon != 1 or dead or get_tree().paused or reload_left > 0.0 or shells >= SHELLS_MAX or shells_reserve <= 0:
 		return
 	_start_reload()
 

@@ -1,14 +1,15 @@
 extends Node2D
 ## Przedmiot na mapie: znika po podniesieniu (podejście do niego).
-## Typy: mag (+4), mag2 (+2, drop po zabitym), medkit, shotgun, silencer.
+## Typy: ammo (+4), medkit, shotgun, silencer.
 
 const PICK_DIST := 26.0
 const SHOTGUN_ICON := preload("res://items/shotgun.png")
 const GRENADE_ICON := preload("res://items/granat.png")
 const SHELLS_ICON := preload("res://items/naboje.png")
 const MEDKIT_ICON := preload("res://items/apteczka.png")
+const AMMO_ICON := preload("res://items/ammo.png")
 
-var type := "mag"
+var type := "ammo"
 var player: Node2D
 var _t := 0.0
 var fly_to := Vector2.INF  # cel wylotu po łuku (drop z przeciwnika)
@@ -44,11 +45,9 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, 17.0 + 2.0 * pulse, 0.0, TAU, 24, Color(1.0, 0.9, 0.2, 0.4 + 0.4 * pulse), 2.0)
 	var label := ""
 	match type:
-		"mag", "mag2":
-			var s := 1.0 if type == "mag" else 0.7
-			draw_rect(Rect2(Vector2(-6, -9) * s, Vector2(12, 18) * s), Color(0.25, 0.25, 0.3))
-			draw_rect(Rect2(Vector2(-4, -11) * s, Vector2(8, 4) * s), Color(0.9, 0.75, 0.2))
-			label = "+4" if type == "mag" else "+2"
+		"ammo":
+			draw_texture_rect(AMMO_ICON, Rect2(-14, -14, 28, 28), false)
+			label = "+4"
 		"medkit":
 			draw_texture_rect(MEDKIT_ICON, Rect2(-14, -14, 28, 28), false)
 			label = "HP"
@@ -70,7 +69,7 @@ func _draw() -> void:
 	if label != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-12, 28), label, HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color(1, 1, 1))
 
-const NAMES := {"mag": "Magazine (+4)", "mag2": "Magazine (+2)", "medkit": "Medkit", "shotgun": "Shotgun",
+const NAMES := {"ammo": "Ammo (+4)", "medkit": "Medkit", "shotgun": "Shotgun",
 	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer"}
 
 

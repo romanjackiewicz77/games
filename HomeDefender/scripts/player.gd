@@ -85,8 +85,25 @@ var bleed_t := 0.0
 var _drop_t := 0.0
 
 
+const HEAL_TIME := 10.0  # apteczka leczy stopniowo przez 10 s
+var heal_left := 0.0
+
+
+func _heal(delta: float) -> void:
+	if heal_left <= 0.0:
+		return
+	heal_left = maxf(heal_left - delta, 0.0)
+	hp = minf(hp + max_hp * delta / HEAL_TIME, max_hp)
+	if heal_left <= 0.0:
+		hp = max_hp
+
+
 ## Ranny gracz traci krew: krople spływają losowo, a po BLEED_TIME bez apteczki umiera.
 func _bleed(delta: float) -> void:
+	_heal(delta)
+	if heal_left > 0.0:
+		bleed_t = 0.0
+		return
 	if hp >= max_hp:
 		bleed_t = 0.0
 		return
@@ -153,7 +170,7 @@ func pickup(type: String) -> void:
 		"ammo": ammo_reserve += AMMO_PICKUP
 		"grenade": grenades += 1
 		"shells": shells_reserve += 2
-		"medkit": hp = max_hp
+		"medkit": heal_left = HEAL_TIME
 		"silencer":
 			silencer = true
 			silencer_shots += SILENCER_SHOTS

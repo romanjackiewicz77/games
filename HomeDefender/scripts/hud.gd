@@ -133,7 +133,12 @@ func _draw_line_ornament(l: Control) -> void:
 
 func _process(_delta: float) -> void:
 	var rest: float = player.BLEED_TIME - player.bleed_t
-	_bleed.text = "Bleeding out: %d s" % ceili(rest) if (player.bleed_t > 0.0 and rest <= 30.0 and not player.dead) else ""
+	if player.heal_left > 0.0 and not player.dead:
+		_bleed.add_theme_color_override("font_color", Color(0.2, 0.8, 0.2))
+		_bleed.text = "Healing: %d s" % ceili(player.heal_left)
+	else:
+		_bleed.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))
+		_bleed.text = "Bleeding out: %d s" % ceili(rest) if (player.bleed_t > 0.0 and rest <= 30.0 and not player.dead) else ""
 	var left := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion()).size()
 	var combo_text := ("x%d" % mini(level.combo, 5)) if level.combo > 1 else ""
 	var vals := ["Wave %d" % level.wave, "Wins: %d" % level.wins, player.weapon_name(), "Ammo: %d/%d" % [player.weapon_ammo(), player.weapon_reserve()], "Grenades: %d" % player.grenades, "HP: %d / %d" % [ceili(player.hp), ceili(player.max_hp)], "XP: %d" % player.xp, "Score: %d %s" % [level.score, combo_text], "Enemies: %d" % left]

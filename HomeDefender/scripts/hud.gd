@@ -6,7 +6,7 @@ var level: Node
 var _cells: Array[Label] = []
 const CELL_WIDTHS := [110, 150, 190, 150, 170, 170, 130, 250, 190]
 const ICONS := [2, 3, 4, 5]  # komórki z ikoną: broń, naboje, granaty, HP
-const SHOTGUN_ICON := preload("res://items/strzelba.png")
+const SHOTGUN_ICON := preload("res://items/shotgun.png")
 const SHELLS_ICON := preload("res://items/naboje.png")
 const GRENADE_ICON := preload("res://items/granat.png")
 const MEDKIT_ICON := preload("res://items/apteczka.png")

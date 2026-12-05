@@ -3,7 +3,7 @@ extends Node2D
 ## Typy: mag (+4), mag2 (+2, drop po zabitym), medkit, shotgun, silencer.
 
 const PICK_DIST := 26.0
-const SHOTGUN_ICON := preload("res://items/strzelba.png")
+const SHOTGUN_ICON := preload("res://items/shotgun.png")
 const GRENADE_ICON := preload("res://items/granat.png")
 const SHELLS_ICON := preload("res://items/naboje.png")
 const MEDKIT_ICON := preload("res://items/apteczka.png")

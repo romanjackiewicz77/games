@@ -5,14 +5,14 @@ extends Node2D
 const Sfx := preload("res://scripts/sfx.gd")
 signal killed(xp: int)
 
-const RADIUS := 18.0
+var RADIUS := 18.0
 const SIGHT_RANGE := 700.0
 const NOTICE_TIME := 0.25
 const ICON_TIME := 7.0
 const SHOT_HEARING_RANGE := 1000.0
 const BULLET_SPEED := 3600.0
 const SLOW_BULLET_SPEED := 2950.0
-const MUZZLE := 30.0
+var MUZZLE := 30.0
 
 const BulletScript := preload("res://scripts/bullet.gd")
 const BloodScript := preload("res://scripts/blood.gd")
@@ -92,6 +92,8 @@ var _free_time := 0.0
 
 
 func _ready() -> void:
+	RADIUS *= get_parent().char_scale
+	MUZZLE *= get_parent().char_scale
 	add_to_group("enemies")
 	_hp = KINDS[kind].get("hp", 1)
 	_max_hp = _hp

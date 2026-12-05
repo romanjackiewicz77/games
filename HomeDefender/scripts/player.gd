@@ -4,13 +4,13 @@ extends CharacterBody2D
 ## Skala: 1 px = 1 cm.
 
 const Sfx := preload("res://scripts/sfx.gd")
-const RADIUS := 18.0
+var RADIUS := 18.0
 const WALK_SPEED := 190.0
 const RUN_SPEED := 260.0
 const CROUCH_SPEED := 70.0
 const ACCEL := 1000.0  # przyspieszenie px/s^2 (delikatna bezwładność)
 const DECEL := 1300.0  # hamowanie px/s^2
-const MUZZLE_DIST := 34.0
+var MUZZLE_DIST := 34.0
 const CAMERA_ZOOM := 0.5775  # oddalone o 25% względem 0.77
 
 ## Promień słyszalności ruchu (px) do ustalenia; kucanie = bezgłośnie.
@@ -34,9 +34,11 @@ var _crosshair: Node2D
 
 
 func _ready() -> void:
+	RADIUS *= get_parent().char_scale
+	MUZZLE_DIST *= get_parent().char_scale
 	var cam := Camera2D.new()
 	cam.name = "Camera"
-	cam.zoom = Vector2.ONE * CAMERA_ZOOM
+	cam.zoom = Vector2.ONE * get_parent().cam_zoom
 	add_child(cam)
 	_crosshair = Node2D.new()
 	_crosshair.z_index = 100

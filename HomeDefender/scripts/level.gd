@@ -15,10 +15,12 @@ var _astar: AStarGrid2D
 const TILE := 12.0
 
 const MAP_DEFS := [
-	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best"},
-	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2"},
+	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 1.0, "zoom": 0.5775},
+	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2", "scale": 0.8, "zoom": 0.69},
 ]
 var map_index := 0
+var char_scale := 1.0  # rozmiar gracza i przeciwników
+var cam_zoom := 0.5775
 
 @export_file("*.txt") var map_path := "res://maps/map_01.txt"
 @export var plan_path := "res://maps/game_map_01.png"
@@ -62,6 +64,8 @@ func _ready() -> void:
 	map_path = MAP_DEFS[map_index]["map"]
 	plan_path = MAP_DEFS[map_index]["plan"]
 	plan_roi = MAP_DEFS[map_index]["roi"]
+	char_scale = MAP_DEFS[map_index]["scale"]
+	cam_zoom = MAP_DEFS[map_index]["zoom"]
 	_load_map()
 	_build_rooms()
 	player_start = player_spots.pick_random()
@@ -632,7 +636,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event.keycode == KEY_F2:
 		overview = not overview
 		var cam := player.get_node("Camera") as Camera2D
-		cam.zoom = Vector2.ONE * (0.5 if overview else player.CAMERA_ZOOM)
+		cam.zoom = Vector2.ONE * (0.5 if overview else cam_zoom)
 
 
 func _draw() -> void:

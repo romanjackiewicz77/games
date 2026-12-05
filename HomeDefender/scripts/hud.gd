@@ -27,6 +27,8 @@ func _draw_icon(ic: Control, cell: int) -> void:
 		5:
 			ic.draw_texture_rect(MEDKIT_ICON, r, false)
 var _center: Label
+var _panel: PanelContainer
+var _dim: ColorRect
 const BAR_HEIGHT := 60.8  # ok. 1,6 cm
 var _bleed: Label
 
@@ -78,12 +80,36 @@ func _ready() -> void:
 		else:
 			row.add_child(c)
 		_cells.append(c)
+	_dim = ColorRect.new()
+	_dim.color = Color(0, 0, 0, 0.55)
+	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dim.visible = false
+	add_child(_dim)
+	var cc := CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cc)
+	_panel = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1, 0.96)
+	sb.border_color = Color.BLACK
+	sb.set_border_width_all(5)
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 48.0
+	sb.content_margin_right = 48.0
+	sb.content_margin_top = 26.0
+	sb.content_margin_bottom = 26.0
+	sb.shadow_color = Color(0, 0, 0, 0.5)
+	sb.shadow_size = 14
+	_panel.add_theme_stylebox_override("panel", sb)
+	_panel.visible = false
+	cc.add_child(_panel)
 	_center = Label.new()
 	_center.add_theme_font_size_override("font_size", 40)
-	_center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_center.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	add_child(_center)
+	_panel.add_child(_center)
 	_bleed = Label.new()
 	_bleed.add_theme_font_size_override("font_size", 34)
 	_bleed.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))
@@ -114,20 +140,23 @@ func _process(_delta: float) -> void:
 		_cells[k].text = vals[k]
 	for ic in _icons:
 		ic.queue_redraw()
+	_center.add_theme_font_size_override("font_size", 52 if player.dead else 38)
+	_dim.visible = player.dead
 	if player.dead:
 		_center.text = "GAME OVER\nWave %d   Kills: %d   Score: %d\nBest score: %d\nR - restart" % [level.wave, level.kills, level.score, maxi(level.best_score(), level.score)]
-		_center.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))
+		_center.add_theme_color_override("font_color", Color(0.8, 0.0, 0.0))
 	elif level.countdown > 0.0:
 		_center.text = "Wave %d cleared!\nNext in %d s" % [level.wave, ceili(level.countdown)]
-		_center.add_theme_color_override("font_color", Color(0.0, 0.5, 0.1))
+		_center.add_theme_color_override("font_color", Color(0.0, 0.4, 0.1))
 	elif level.event_time > 0.0:
 		_center.text = level.event_text
-		_center.add_theme_color_override("font_color", Color(0.0, 0.5, 0.1))
+		_center.add_theme_color_override("font_color", Color(0.0, 0.4, 0.1))
 	elif get_tree().paused:
 		_center.text = "PAUSE"
-		_center.add_theme_color_override("font_color", Color(0.0, 0.5, 0.1))
+		_center.add_theme_color_override("font_color", Color(0.0, 0.4, 0.1))
 	else:
 		_center.text = ""
+	_panel.visible = _center.text != ""
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

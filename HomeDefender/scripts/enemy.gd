@@ -16,6 +16,7 @@ const MUZZLE := 30.0
 
 const BulletScript := preload("res://scripts/bullet.gd")
 const BloodScript := preload("res://scripts/blood.gd")
+const CorpseScript := preload("res://scripts/corpse.gd")
 
 # unik, zapominanie strzaĹ‚u, strzaĹ‚ w zwolnionym tempie, nagroda pd
 const KINDS := [
@@ -122,6 +123,14 @@ func hit(dir: Vector2) -> void:
 	blood.dir = dir.normalized()
 	get_parent().add_child(blood)
 	get_parent().move_child(blood, 0)
+	var corpse := Node2D.new()
+	corpse.set_script(CorpseScript)
+	corpse.position = position
+	corpse.dir = dir.normalized()
+	corpse.facing = facing
+	corpse.color = Color(0.9, 0.05, 0.05) if role == Role.LEADER else KINDS[kind]["color"]
+	get_parent().add_child(corpse)
+	get_parent().move_child(corpse, 1)
 	killed.emit(KINDS[kind]["xp"])
 	get_parent().director.add_body(position)
 	queue_free()

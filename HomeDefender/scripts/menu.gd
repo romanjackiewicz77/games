@@ -4,6 +4,8 @@ const Sfx := preload("res://scripts/sfx.gd")
 
 const GREEN := Color(0.2, 0.75, 0.3)
 const FONT := preload("res://fonts/kristen.ttf")
+const MENU_DB := -3.74  # głośność -35%
+const BLOOD := Color(0.6, 0.02, 0.04)
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
 var level: Node
@@ -131,14 +133,24 @@ func _process(_d: float) -> void:
 	var items := _items()
 	_sel = clampi(_sel, 0, items.size() - 1)
 	var r: Rect2 = (items[_sel] as Control).get_global_rect()
+	for i in items.size():
+		_tint(items[i], BLOOD if i == _sel else Color.BLACK)
 	_pointer.position = Vector2(r.position.x - 42.0, r.position.y + minf(r.size.y, 34.0) * 0.5 - 12.0)
+
+
+func _tint(it: Control, col: Color) -> void:
+	if it is VBoxContainer:
+		it.get_child(0).add_theme_color_override("font_color", col)
+	else:
+		for n in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			it.add_theme_color_override(n, col)
 
 
 func _activate() -> void:
 	var it: Control = _items()[_sel]
 	if it is CheckButton:
 		it.button_pressed = not it.button_pressed
-		Sfx.play("shot")
+		Sfx.play("shot", MENU_DB)
 	elif it is Button:
 		it.pressed.emit()
 
@@ -223,7 +235,7 @@ func _button(text: String, action: Callable) -> Button:
 	for state in ["normal", "hover", "pressed"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	b.pressed.connect(func():
-		Sfx.play("shot")
+		Sfx.play("shot", MENU_DB)
 		action.call())
 	b.mouse_entered.connect(func():
 		var i := _items().find(b)
@@ -277,7 +289,7 @@ func _start() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		Sfx.play("reload")
+		Sfx.play("reload", MENU_DB)
 		if _settings.visible:
 			_toggle_settings()
 		elif _help.visible:

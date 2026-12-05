@@ -6,7 +6,7 @@ const GREEN := Color(0.2, 0.75, 0.3)
 const FONT := preload("res://fonts/kristen.ttf")
 const MENU_DB := -3.74  # głośność -35%
 const BLOOD := Color(0.6, 0.02, 0.04)
-const MAPS := ["Map 1"]  # lista dostępnych map (na razie jedna)
+const MAPS := ["Family Apartment"]  # lista dostępnych map (na razie jedna)
 const MAP_PLANS := ["res://maps/game_map_01.png"]  # plan do podglądu, w tej samej kolejności co MAPS
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 

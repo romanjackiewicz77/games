@@ -51,7 +51,7 @@ signal died
 
 var max_hp := 100.0
 var hp := 100.0
-var ammo := 8  # pistolet: naboje w magazynku (max 8)
+var ammo := 4  # pistolet: naboje w magazynku na starcie (max 8)
 var ammo_reserve := 0
 var shells := 0  # strzelba: naboje w komorze (max 4)
 var shells_reserve := 0

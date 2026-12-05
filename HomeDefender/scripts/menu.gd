@@ -7,12 +7,16 @@ const FONT := preload("res://fonts/kristen.ttf")
 const MENU_DB := -3.74  # głośność -35%
 const BLOOD := Color(0.6, 0.02, 0.04)
 const MAPS := ["Map 1"]  # lista dostępnych map (na razie jedna)
+const MAP_PLANS := ["res://maps/game_map_01.png"]  # plan do podglądu, w tej samej kolejności co MAPS
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
 var level: Node
 var _main: VBoxContainer
 var _help: VBoxContainer
 var _maps: VBoxContainer
+var _preview: Control
+var _map_title: Label
+var _map_img: TextureRect
 var _settings: VBoxContainer
 var _back_s: Button
 var _gm: CheckButton
@@ -127,7 +131,56 @@ func _ready() -> void:
 	_pointer.modulate = Color.BLACK
 	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_pointer)
+	_build_preview(root)
 	box.add_child(_label("W/S or arrows - move    Enter / Space - select    Esc - back", 13, Color(0.45, 0.45, 0.45)))
+
+
+func _build_preview(root: Control) -> void:
+	_preview = Control.new()
+	_preview.visible = false
+	_preview.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_preview.offset_left = -690.0
+	_preview.offset_right = -30.0
+	_preview.offset_top = 80.0
+	_preview.offset_bottom = 640.0
+	root.add_child(_preview)
+	_map_title = _label("", 24, Color.BLACK)
+	_map_title.position = Vector2(8, 0)
+	_preview.add_child(_map_title)
+	_map_img = TextureRect.new()
+	_map_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_map_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_map_img.position = Vector2(0, 50)
+	_map_img.size = Vector2(660, 437)
+	_preview.add_child(_map_img)
+	var frame := Panel.new()
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color(0, 0, 0, 0)
+	fs.set_border_width_all(2)
+	fs.border_color = Color.BLACK
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.position = _map_img.position
+	frame.size = _map_img.size
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview.add_child(frame)
+	var play := Button.new()
+	play.text = "play"
+	play.focus_mode = Control.FOCUS_NONE
+	play.add_theme_font_size_override("font_size", 22)
+	play.add_theme_color_override("font_color", Color.BLACK)
+	play.add_theme_color_override("font_hover_color", BLOOD)
+	for state in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0, 0, 0, 0)
+		sb.set_border_width_all(2)
+		sb.border_color = BLOOD if state != "normal" else Color.BLACK
+		play.add_theme_stylebox_override(state, sb)
+	play.size = Vector2(160, 44)
+	play.position = Vector2(500, 500)
+	play.pressed.connect(func():
+		Sfx.play("shot", MENU_DB)
+		_start())
+	_preview.add_child(play)
 
 
 func _items() -> Array:
@@ -158,6 +211,10 @@ func _process(d: float) -> void:
 	for i in items.size():
 		_tint(items[i], BLOOD if i == _sel else Color.BLACK)
 	_pointer.position = Vector2(r.position.x - 42.0, r.position.y + minf(r.size.y, 34.0) * 0.5 - 12.0)
+	_preview.visible = _maps.visible
+	if _maps.visible and _sel < MAPS.size():
+		_map_title.text = MAPS[_sel]
+		_map_img.texture = load(MAP_PLANS[_sel])
 
 
 func _tint(it: Control, col: Color) -> void:

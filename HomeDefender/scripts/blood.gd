@@ -11,13 +11,23 @@ var _blobs: Array = []
 var _drops: Array = []
 
 
+## Skraca przesunięcie tak, żeby krew nie wchodziła w ściany i meble.
+func _clip(from: Vector2, off: Vector2) -> Vector2:
+	var d := off.length()
+	var lvl := get_parent()
+	if d < 1.0 or lvl == null or not lvl.has_method("ray_dist"):
+		return off
+	var r: float = lvl.ray_dist(position + from, off / d, d)
+	return off / d * maxf(minf(r - 1.0, d), 0.0)
+
+
 func _ready() -> void:
 	add_to_group("blood")
 	for i in 26:
-		var off := Vector2.from_angle(randf() * TAU) * randf_range(0.0, 34.0)
+		var off := _clip(Vector2.ZERO, Vector2.from_angle(randf() * TAU) * randf_range(0.0, 34.0))
 		_blobs.append({"p": off, "r": 2.0 + pow(randf(), 2.5) * 12.0})
 	for i in 14:
-		var off := Vector2.from_angle(randf() * TAU) * randf_range(30.0, 70.0)
+		var off := _clip(Vector2.ZERO, Vector2.from_angle(randf() * TAU) * randf_range(30.0, 70.0))
 		_blobs.append({"p": off, "r": 1.0 + pow(randf(), 2.0) * 4.5})
 	_blobs.append({"p": Vector2.ZERO, "r": randf_range(10.0, 20.0)})
 	if dir != Vector2.ZERO:
@@ -29,9 +39,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	for d in _drops:
 		if d["fly"]:
-			d["p"] += d["v"] * delta
+			var step: Vector2 = d["v"] * delta
+			var moved := _clip(d["p"], step)
+			d["p"] += moved
 			d["v"] *= maxf(1.0 - 7.0 * delta, 0.0)
-			if d["v"].length() < 20.0:
+			if moved.length() < step.length() - 0.01 or d["v"].length() < 20.0:
 				d["fly"] = false
 				_blobs.append({"p": d["p"], "r": d["r"]})
 	if permanent:

@@ -118,7 +118,7 @@ func hit(dir: Vector2) -> void:
 	get_parent().on_enemy_killed(self)
 	var blood := Node2D.new()
 	blood.set_script(BloodScript)
-	blood.position = position + dir * 10.0
+	blood.position = position + dir * 10.0 if get_parent().ray_dist(position, dir.normalized(), 10.0) >= 10.0 else position
 	blood.dir = dir.normalized()
 	get_parent().add_child(blood)
 	get_parent().move_child(blood, 0)

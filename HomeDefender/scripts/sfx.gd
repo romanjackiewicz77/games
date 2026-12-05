@@ -74,6 +74,12 @@ static func start_music() -> void:
 	_music.play.call_deferred()
 
 
+static func stop_music() -> void:
+	if is_instance_valid(_music):
+		_music.queue_free()
+	_music = null
+
+
 static func play(sound: String, volume_db := 0.0) -> void:
 	if not is_instance_valid(_host):
 		_build()

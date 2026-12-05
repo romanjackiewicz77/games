@@ -92,6 +92,7 @@ func _toggle_help() -> void:
 
 func _start() -> void:
 	level.started = true
+	Sfx.stop_music()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
 	queue_free()

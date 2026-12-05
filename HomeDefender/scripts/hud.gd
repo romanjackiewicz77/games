@@ -48,23 +48,7 @@ func _ready() -> void:
 	line.offset_top = -BAR_HEIGHT
 	line.offset_bottom = -BAR_HEIGHT + 9.0
 	add_child(line)
-	# cieniowanie: półprzezroczyste pasy nad linią (na polu gry) i pod nią (na pasku)
-	for i in 8:
-		var al := 0.45 * (1.0 - i / 8.0)
-		for side in [-1, 1]:
-			var sh := ColorRect.new()
-			sh.color = Color(0, 0, 0, al)
-			sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			sh.anchor_top = 1.0
-			sh.anchor_right = 1.0
-			sh.anchor_bottom = 1.0
-			if side < 0:
-				sh.offset_bottom = -BAR_HEIGHT - i * 2.0
-				sh.offset_top = sh.offset_bottom - 2.0
-			else:
-				sh.offset_top = -BAR_HEIGHT + 9.0 + i * 2.0
-				sh.offset_bottom = sh.offset_top + 2.0
-			add_child(sh)
+	line.draw.connect(_draw_line_ornament.bind(line))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.anchor_top = 1.0
@@ -108,6 +92,16 @@ func _ready() -> void:
 	_bleed.offset_right = -16.0
 	_bleed.offset_top = 10.0
 	add_child(_bleed)
+
+func _draw_line_ornament(l: Control) -> void:
+	# 9 px: czarna belka z rzędem białych rombów pośrodku i cienkimi białymi kreskami
+	var w := l.size.x
+	l.draw_rect(Rect2(0, 1, w, 1), Color.WHITE)
+	l.draw_rect(Rect2(0, 7, w, 1), Color.WHITE)
+	var x := 8.0
+	while x < w:
+		l.draw_colored_polygon(PackedVector2Array([Vector2(x - 4, 4.5), Vector2(x, 0.5), Vector2(x + 4, 4.5), Vector2(x, 8.5)]), Color.WHITE)
+		x += 24.0
 
 
 func _process(_delta: float) -> void:

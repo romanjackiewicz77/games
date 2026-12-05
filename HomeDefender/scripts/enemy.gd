@@ -119,6 +119,7 @@ func hit(dir: Vector2) -> void:
 	var blood := Node2D.new()
 	blood.set_script(BloodScript)
 	blood.position = position + dir * 10.0
+	blood.dir = dir.normalized()
 	get_parent().add_child(blood)
 	get_parent().move_child(blood, 0)
 	killed.emit(KINDS[kind]["xp"])

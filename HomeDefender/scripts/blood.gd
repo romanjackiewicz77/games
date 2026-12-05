@@ -4,21 +4,34 @@ extends Node2D
 const LIFETIME := 5.0
 
 var permanent := false  # plama gracza zostaje na stałe
+var dir := Vector2.ZERO  # kierunek chlapnięcia (zgodnie z lotem pocisku)
 var _age := 0.0
 var _blobs: Array = []
+var _drops: Array = []
 
 
 func _ready() -> void:
-	for i in 30:
+	for i in 26:
 		var off := Vector2.from_angle(randf() * TAU) * randf_range(0.0, 34.0)
-		_blobs.append({"p": off, "r": randf_range(3.0, 10.0)})
+		_blobs.append({"p": off, "r": 2.0 + pow(randf(), 2.5) * 12.0})
 	for i in 14:
 		var off := Vector2.from_angle(randf() * TAU) * randf_range(30.0, 70.0)
-		_blobs.append({"p": off, "r": randf_range(1.5, 4.0)})
-	_blobs.append({"p": Vector2.ZERO, "r": 16.0})
+		_blobs.append({"p": off, "r": 1.0 + pow(randf(), 2.0) * 4.5})
+	_blobs.append({"p": Vector2.ZERO, "r": randf_range(10.0, 20.0)})
+	if dir != Vector2.ZERO:
+		for i in 28:
+			var v := dir.rotated(randf_range(-0.55, 0.55)) * randf_range(140.0, 520.0)
+			_drops.append({"p": Vector2.ZERO, "v": v, "r": 1.5 + pow(randf(), 2.0) * 7.0, "fly": true})
 
 
 func _process(delta: float) -> void:
+	for d in _drops:
+		if d["fly"]:
+			d["p"] += d["v"] * delta
+			d["v"] *= maxf(1.0 - 7.0 * delta, 0.0)
+			if d["v"].length() < 20.0:
+				d["fly"] = false
+				_blobs.append({"p": d["p"], "r": d["r"]})
 	if permanent:
 		queue_redraw()
 		return
@@ -31,5 +44,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var a := 0.85 if permanent else clampf(LIFETIME - _age, 0.0, 1.0) * 0.85
+	var col := Color(0.55, 0.02, 0.02, a)
 	for b in _blobs:
-		draw_circle(b["p"], b["r"], Color(0.55, 0.02, 0.02, a))
+		draw_circle(b["p"], b["r"], col)
+	for d in _drops:
+		if d["fly"]:
+			draw_line(d["p"], d["p"] - d["v"] * 0.03, col, d["r"] * 1.4)
+			draw_circle(d["p"], d["r"], col)

@@ -15,14 +15,15 @@ var _astar: AStarGrid2D
 const TILE := 12.0
 
 const MAP_DEFS := [
-	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 1.0, "fx": 1.0, "zoom": 0.5775, "speed": 1.0, "cross": 1.0, "ui": 1.0},
-	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2", "scale": 0.46656, "fx": 0.5184, "zoom": 0.952, "speed": 0.75, "cross": 0.75, "ui": 0.65},
+	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 1.0, "fx": 1.0, "zoom": 0.5775, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
+	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2", "scale": 0.443232, "fx": 0.5184, "zoom": 0.952, "speed": 0.7125, "cross": 0.5625, "ui": 0.65, "pick": 1.05},
 ]
 var map_index := 0
 var char_scale := 1.0  # rozmiar gracza i przeciwników
 var fx_scale := 1.0  # rozmiar dropów, dymu, krwi, pocisków itd.
 var speed_mult := 1.0  # mnożnik prędkości gracza i przeciwników
 var ch_scale := 1.0  # rozmiar celownika
+var pick_mult := 1.0  # dodatkowy mnożnik ikon dropów
 var cam_zoom := 0.5775
 var ui_scale := 1.0  # rozmiar strzałki i chmurki wrogów
 
@@ -73,6 +74,7 @@ func _ready() -> void:
 	speed_mult = MAP_DEFS[map_index]["speed"]
 	ch_scale = MAP_DEFS[map_index]["cross"]
 	ui_scale = MAP_DEFS[map_index]["ui"]
+	pick_mult = MAP_DEFS[map_index]["pick"]
 	cam_zoom = MAP_DEFS[map_index]["zoom"]
 	_load_map()
 	_build_rooms()

@@ -21,7 +21,7 @@ const FLY_TIME := 0.35
 func _ready() -> void:
 	var l := get_parent()
 	if "fx_scale" in l:
-		scale = Vector2.ONE * l.fx_scale
+		scale = Vector2.ONE * l.fx_scale * l.pick_mult
 
 
 func _process(delta: float) -> void:

@@ -433,6 +433,9 @@ func _draw() -> void:
 	draw_line(aim * RADIUS * 0.6, aim * MUZZLE_DIST, Color(0.85, 0.85, 0.85), 6.0)
 	if reload_left > 0.0:
 		draw_string(ThemeDB.fallback_font, Vector2(-20, -RADIUS - 12.0), "%.1f s" % reload_left, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.2, 0.5, 1.0))
+	if heal_left > 0.0:
+		var hy := -RADIUS - (36.0 if reload_left > 0.0 else 12.0)
+		draw_string(ThemeDB.fallback_font, Vector2(-20, hy), "%.1f s" % heal_left, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.2, 0.8, 0.2))
 	# kursor-celownik
 	var ch := Color(0.65, 0.05, 0.05)
 	draw_arc(mouse, 8.0, 0.0, TAU, 24, ch, 3.0)

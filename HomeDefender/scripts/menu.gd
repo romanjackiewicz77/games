@@ -12,6 +12,7 @@ const MAP_DESCS := ["Defend the family apartment against waves of intruders. The
 var _map_desc: Label
 var _play: Button
 var _count := 0.0
+var _count_shown := 0
 var _count_label: Label
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
@@ -225,7 +226,11 @@ func _process(d: float) -> void:
 		if _count <= 0.0:
 			_begin()
 			return
-		_count_label.text = "Show them who's boss!   %d" % ceili(_count)
+		var n := ceili(_count)
+		if n != _count_shown:
+			_count_shown = n
+			Sfx.play("ping")
+		_count_label.text = "Show them who's boss!   %d" % n
 	var items := _items()
 	_sel = clampi(_sel, 0, items.size() - 1)
 	var r: Rect2 = (items[_sel] as Control).get_global_rect()
@@ -355,7 +360,7 @@ func _toggle_help() -> void:
 func _start() -> void:
 	if _count > 0.0:
 		return
-	_count = 3.0
+	_count = 5.0
 	_sel = MAPS.size()
 	_count_label.visible = true
 

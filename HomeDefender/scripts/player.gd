@@ -103,7 +103,7 @@ func select_weapon(w: int) -> void:
 
 
 func pickup(type: String) -> void:
-	Sfx.play("pick")
+	Sfx.play("pick%d" % randi_range(1, 3))
 	match type:
 		"mag": ammo_reserve += 4
 		"mag2": ammo_reserve += 2

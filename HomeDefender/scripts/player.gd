@@ -76,6 +76,9 @@ const SHOTGUN_DELAY := 0.6
 var dead := false
 const LOW_HP := 0.3  # poniżej tego ułamka zdrowia słychać bicie serca
 var _heart_t := 0.0
+const BloodTrailScript := preload("res://scripts/blood_trail.gd")
+var _last_drop := Vector2.INF
+var _trail_n := 0
 var hit_dir := Vector2.ZERO
 var hit_time := 0.0
 var _knife_cd := 0.0
@@ -320,6 +323,16 @@ func _physics_process(delta: float) -> void:
 	# Po zderzeniu zostaje tylko składowa ruchu, która faktycznie się wykonała.
 	velocity = (new_pos - position) / delta if delta > 0.0 else velocity
 	position = new_pos
+
+	if hp < max_hp and position.distance_to(_last_drop) > 28.0:
+		_last_drop = position
+		_trail_n += 1
+		var drop := Node2D.new()
+		drop.set_script(BloodTrailScript)
+		drop.idx = _trail_n
+		drop.position = position
+		get_parent().add_child(drop)
+		get_parent().move_child(drop, 0)
 
 	visibility = 0.5 if crouching else 1.0
 	var moving := velocity.length() > 10.0

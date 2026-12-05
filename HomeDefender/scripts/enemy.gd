@@ -168,6 +168,7 @@ func _hear(pos: Vector2) -> void:
 	if _sees or state == State.ATTACK:
 		return
 	_icon_time = ICON_TIME
+	_trail_on = false
 	_last_known = pos
 	state = State.ALERT
 	_goto_safe(pos)
@@ -186,6 +187,77 @@ var _flee_from: Node2D
 var _flee_ok := false
 var _flee_panic := 0.0
 var _seen_grenades: Array = []
+
+
+## Ślad krwi rannego gracza: zauważony ślad zwołuje kolegów, potem idą od kropli do kropli
+## (tempo ALERT, stop w bezpiecznej odległości od gracza).
+const TRAIL_SEE := 220.0
+const TRAIL_STEP := 110.0
+var _trail_on := false
+var _trail_idx := 0
+var _trail_cd := 0.0
+
+
+func _trail_drops() -> Array:
+	return get_tree().get_nodes_in_group("blood_trail")
+
+
+func call_trail(idx: int, pos: Vector2) -> void:
+	if state != State.SEARCH or _flee_time > 0.0:
+		return
+	_trail_on = true
+	_trail_idx = idx
+	state = State.ALERT
+	_goto(pos)
+	_alert_hold = -1.0
+
+
+func _watch_trail(delta: float) -> void:
+	if state == State.ATTACK or _flee_time > 0.0 or player.dead:
+		_trail_on = false
+		return
+	_trail_cd -= delta
+	if _trail_cd > 0.0:
+		return
+	_trail_cd = 0.25
+	var lvl := get_parent()
+	if state == State.SEARCH:
+		var best: Node2D = null
+		for d in _trail_drops():
+			if position.distance_to(d.position) > TRAIL_SEE:
+				continue
+			if absf(angle_difference(facing, (d.position - position).angle())) > _fov * 0.5 + 0.4:
+				continue
+			if not lvl.has_line_of_sight(position, d.position):
+				continue
+			if best == null or d.idx > best.idx:
+				best = d
+		if best == null:
+			return
+		_icon_time = ICON_TIME
+		say("Blood trail!", 2.5)
+		var dir = lvl.director
+		for o in lvl.get_children():
+			if o != self and o.has_method("call_trail") and o.position.distance_to(position) < dir.CALL_RANGE * dir.boost():
+				o.call_trail(best.idx, best.position)
+		call_trail(best.idx, best.position)
+	elif state == State.ALERT and _trail_on and _path_i >= _path.size():
+		if position.distance_to(player.position) < SAFE_DIST_MIN:
+			_trail_on = false
+			return
+		var next: Node2D = null
+		for d in _trail_drops():
+			if d.idx <= _trail_idx or position.distance_to(d.position) > TRAIL_STEP:
+				continue
+			if next == null or d.idx < next.idx:
+				if lvl.has_line_of_sight(position, d.position):
+					next = d
+		if next == null:
+			_trail_on = false
+			return
+		_trail_idx = next.idx
+		_goto(next.position)
+		_alert_hold = -1.0
 
 
 func _watch_grenades(delta: float) -> void:
@@ -262,6 +334,7 @@ func _physics_process(delta: float) -> void:
 	_update_state(delta)
 	if _t >= SPAWN_SHIELD:
 		_watch_grenades(delta)
+		_watch_trail(delta)
 	if _flee_time > 0.0:
 		_flee_step(delta)
 		queue_redraw()

@@ -237,6 +237,8 @@ func _input(event: InputEvent) -> void:
 			select_weapon(1)
 		elif event.physical_keycode == KEY_F:
 			melee()
+		elif event.physical_keycode == KEY_R:
+			manual_reload()
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -271,19 +273,31 @@ func _update_reload(delta: float) -> void:
 		if reload_left <= 0.0:
 			reload_left = 0.0
 			if weapon == 1:
-				var n := mini(SHELLS_MAX, shells_reserve)
-				shells = n
+				var n := mini(SHELLS_MAX - shells, shells_reserve)
+				shells += n
 				shells_reserve -= n
 			else:
-				var n := mini(MAG_SIZE, ammo_reserve)
-				ammo = n
+				var n := mini(MAG_SIZE - ammo, ammo_reserve)
+				ammo += n
 				ammo_reserve -= n
 			if weapon != 1:
 				Sfx.play("rack")
 	elif not dead and weapon_ammo() <= 0 and weapon_reserve() > 0:
-		_reload_total = SHOTGUN_RELOAD if weapon == 1 else PISTOL_RELOAD
-		reload_left = _reload_total
-		Sfx.play("shotgun_reload" if weapon == 1 else "reload")
+		_start_reload()
+
+
+func _start_reload() -> void:
+	_reload_total = SHOTGUN_RELOAD if weapon == 1 else PISTOL_RELOAD
+	reload_left = _reload_total
+	Sfx.play("shotgun_reload" if weapon == 1 else "reload")
+
+
+## Ręczne przeładowanie (R): tylko gdy magazynek nie jest pełny i są zapasowe naboje.
+func manual_reload() -> void:
+	var cap := SHELLS_MAX if weapon == 1 else MAG_SIZE
+	if dead or get_tree().paused or reload_left > 0.0 or weapon_ammo() >= cap or weapon_reserve() <= 0:
+		return
+	_start_reload()
 
 
 func _physics_process(delta: float) -> void:

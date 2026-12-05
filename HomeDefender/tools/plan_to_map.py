@@ -22,13 +22,14 @@ INK_THRESHOLD = 238  # jasne kreskowanie Ĺ›cian teĹĽ liczy siÄ™ jako tus
 WALL_FILL_RATIO = 0.35  # jakÄ… czÄ™Ĺ›Ä‡ kafelka musi zajmowaÄ‡ Ĺ›ciana
 
 
-def wall_mask(gray: np.ndarray) -> np.ndarray:
-    """Maska Ĺ›cian: wypeĹ‚nia kreskowanie, zostawia grube, proste odcinki."""
+def wall_mask(gray: np.ndarray, margin: int = FRAME_MARGIN_PX) -> np.ndarray:
+    """Maska ścian: wypełnia kreskowanie, zostawia grube, proste odcinki."""
     ink = (gray < INK_THRESHOLD).astype(np.uint8) * 255
-    ink[:FRAME_MARGIN_PX] = 0
-    ink[-FRAME_MARGIN_PX:] = 0
-    ink[:, :FRAME_MARGIN_PX] = 0
-    ink[:, -FRAME_MARGIN_PX:] = 0
+    if margin > 0:
+        ink[:margin] = 0
+        ink[-margin:] = 0
+        ink[:, :margin] = 0
+        ink[:, -margin:] = 0
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (HATCH_FILL_PX, HATCH_FILL_PX))
     filled = cv2.morphologyEx(ink, cv2.MORPH_CLOSE, kernel)
     horizontal = cv2.morphologyEx(
@@ -69,14 +70,15 @@ def main() -> None:
     ap.add_argument("--px-per-cm", type=float, default=1.015, help="skala rzutu (piksele na cm)")
     ap.add_argument("--tile-cm", type=float, default=12.0)
     ap.add_argument("--start", default="1530,1055", help="x,y startu gracza w pikselach obrazu")
+    ap.add_argument("--margin", type=int, default=FRAME_MARGIN_PX, help="pomijana ramka arkusza (px)")
     args = ap.parse_args()
 
     gray = cv2.imread(args.image, cv2.IMREAD_GRAYSCALE)
     if gray is None:
-        raise SystemExit(f"Nie moĹĽna wczytaÄ‡ obrazu: {args.image}")
+        raise SystemExit(f"Nie można wczytać obrazu: {args.image}")
     roi = parse_ints(args.roi, 4)
     tile_px = args.tile_cm * args.px_per_cm
-    grid = to_grid(wall_mask(gray), roi, tile_px)
+    grid = to_grid(wall_mask(gray, args.margin), roi, tile_px)
 
     sx, sy = parse_ints(args.start, 2)
     col = int(round((sx - roi[0]) / tile_px))

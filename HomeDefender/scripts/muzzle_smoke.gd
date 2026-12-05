@@ -1,8 +1,8 @@
 extends Node2D
 ## Dym unoszący się z lufy: powoli w górę, wijący się slalomem, rosnący i zanikający.
 
-const COUNT := 280  # gęsto ułożone obłoczki zlewają się w ciągłą smugę
-const LIFE := 140.0
+const COUNT := 340  # gęsto ułożone obłoczki zlewają się w ciągłą smugę
+const LIFE := 170.0
 const RISE := 4.5
 
 var _tex: GradientTexture2D
@@ -49,16 +49,16 @@ func _draw() -> void:
 			pc["born"] = _t
 			age = 0.0
 		var k := age / LIFE
-		var x: float = float(pc["drift"]) * age + sin(age * float(pc["freq"]) + float(pc["ph"])) * (2.0 + 8.0 * k) * float(pc["amp"])
+		var x: float = float(pc["drift"]) * age + sin(age * float(pc["freq"]) + float(pc["ph"])) * (2.0 + 12.0 * k) * float(pc["amp"])
 		var y := -age * RISE
 		var a: float
 		if k < 0.02:
 			a = lerpf(0.0, 0.6, k / 0.02)
-		elif k < 0.65:
-			a = lerpf(0.6, 0.25, (k - 0.02) / 0.63)
+		elif k < 0.85:
+			a = lerpf(0.6, 0.4, (k - 0.02) / 0.83)
 		else:
-			a = lerpf(0.25, 0.0, (k - 0.65) / 0.35)
+			a = lerpf(0.4, 0.0, (k - 0.85) / 0.15)
 		a *= 0.2
-		var sz := 64.0 * lerpf(0.1, 0.32, k) * float(pc["sz"])
+		var sz := 64.0 * lerpf(0.1, 0.55, k) * float(pc["sz"])
 		var c := Color(0.3, 0.3, 0.32).lerp(Color(0.7, 0.7, 0.72), k)
 		draw_texture_rect(_tex, Rect2(Vector2(x, y) - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false, Color(c, a))

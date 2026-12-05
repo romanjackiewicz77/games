@@ -69,7 +69,6 @@ func _ready() -> void:
 	_main = VBoxContainer.new()
 	_main.add_theme_constant_override("separation", 12)
 	box.add_child(_main)
-	_main.add_child(_button("START", _start))
 	_main.add_child(_button("MAPS", _toggle_maps))
 	_main.add_child(_button("SETTINGS", _toggle_settings))
 	_main.add_child(_button("CONTROLS", _toggle_help))
@@ -88,7 +87,7 @@ func _ready() -> void:
 	box.add_child(_maps)
 	_maps.add_child(_label("MAPS", 27, Color.BLACK))
 	for m in MAPS:
-		_maps.add_child(_button(m, _toggle_maps))
+		_maps.add_child(_button(m, _start))
 	_maps.add_child(_button("BACK", _toggle_maps))
 	_settings = VBoxContainer.new()
 	_settings.visible = false
@@ -146,7 +145,7 @@ func _items() -> Array:
 		l.append(_settings.get_child(4))
 		l.append(_back_s)
 		return l
-	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3), _main.get_child(4)]
+	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3)]
 
 
 func _process(d: float) -> void:

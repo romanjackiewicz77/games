@@ -18,6 +18,12 @@ var _fly := 0.0
 const FLY_TIME := 0.35
 
 
+func _ready() -> void:
+	var l := get_parent()
+	if "char_scale" in l:
+		scale = Vector2.ONE * l.char_scale
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	queue_redraw()

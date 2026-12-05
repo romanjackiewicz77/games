@@ -16,6 +16,9 @@ var _pieces: Array = []
 
 
 func _ready() -> void:
+	var _l := get_parent()
+	if "char_scale" in _l:
+		scale = Vector2.ONE * _l.char_scale
 	var kinds := ["arm", "arm", "leg", "leg", "head", "heart"]
 	for i in kinds.size():
 		var c := Vector2.from_angle(TAU * i / kinds.size() + randf() * 0.5) * RADIUS * 0.4

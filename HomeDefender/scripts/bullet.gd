@@ -20,6 +20,12 @@ var _age := 0.0
 var _last_tile := Vector2i(-1, -1)
 
 
+func _ready() -> void:
+	var l := get_parent()
+	if "char_scale" in l:
+		scale = Vector2.ONE * l.char_scale
+
+
 func _physics_process(delta: float) -> void:
 	_age += delta
 	if _age > life:

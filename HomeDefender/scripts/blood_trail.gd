@@ -9,6 +9,9 @@ var _r := randf_range(2.5, 5.0)
 
 
 func _ready() -> void:
+	var _l := get_parent()
+	if "char_scale" in _l:
+		scale = Vector2.ONE * _l.char_scale
 	add_to_group("blood")
 	add_to_group("blood_trail")
 

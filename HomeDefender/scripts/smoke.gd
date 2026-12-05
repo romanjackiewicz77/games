@@ -12,9 +12,15 @@ var _puffs: Array = []
 
 func _ready() -> void:
 	add_to_group("smoke")
+	var s := 1.0
+	var l := get_parent()
+	if "char_scale" in l:
+		s = l.char_scale
+	radius *= s
+	scale = Vector2.ONE * s
 	for i in 28:
 		_puffs.append({
-			"p": Vector2.from_angle(randf() * TAU) * radius * sqrt(randf()),
+			"p": Vector2.from_angle(randf() * TAU) * radius / s * sqrt(randf()),
 			"r": randf_range(22.0, 46.0),
 			"ph": randf() * TAU,
 			"sp": randf_range(0.6, 1.6),

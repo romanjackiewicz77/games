@@ -108,7 +108,8 @@ func _explode() -> void:
 func _draw() -> void:
 	if _boom < 0.0:
 		draw_set_transform(Vector2.ZERO, _spin)
-		draw_texture_rect(ICON, Rect2(-10, -10, 20, 20), false, Color(1.0, 0.6, 0.6) if hostile else Color.WHITE)
+		var gs: float = get_parent().char_scale if "char_scale" in get_parent() else 1.0
+		draw_texture_rect(ICON, Rect2(Vector2(-10, -10) * gs, Vector2(20, 20) * gs), false, Color(1.0, 0.6, 0.6) if hostile else Color.WHITE)
 		return
 	var k := _boom / BOOM_TIME
 	draw_circle(Vector2.ZERO, BLAST_RADIUS * minf(k * 2.0, 1.0), Color(1.0, 0.55, 0.1, 0.6 * (1.0 - k)))

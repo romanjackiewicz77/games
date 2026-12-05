@@ -22,6 +22,9 @@ func _clip(from: Vector2, off: Vector2) -> Vector2:
 
 
 func _ready() -> void:
+	var _l := get_parent()
+	if "char_scale" in _l:
+		scale = Vector2.ONE * _l.char_scale
 	add_to_group("blood")
 	for i in 26:
 		var off := _clip(Vector2.ZERO, Vector2.from_angle(randf() * TAU) * randf_range(0.0, 34.0))

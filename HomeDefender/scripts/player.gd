@@ -67,8 +67,8 @@ var _cooldown := 0.0
 const GrenadeScript := preload("res://scripts/grenade.gd")
 const SHELLS_MAX := 4  # pojemność strzelby; zapas nie ma limitu
 const MAG_SIZE := 8
-const PISTOL_RELOAD := 2.0
-const SHOTGUN_RELOAD := 3.0
+const PISTOL_RELOAD := 1.2   # = długość dźwięku reload.mp3
+const SHOTGUN_RELOAD := 1.5  # = długość dźwięku shotgun_reload.mp3
 const PELLETS := 20
 const PELLET_SPREAD := 9.0
 const PELLET_LIFE := 0.5  # przy połowie prędkości = zasięg ok. 925 px

@@ -99,7 +99,7 @@ static func play(sound: String, volume_db := 0.0) -> void:
 	_next = (_next + 1) % POOL
 	p.stream = _sounds[sound]
 	p.volume_db = volume_db
-	p.pitch_scale = randf_range(0.93, 1.07)
+	p.pitch_scale = 1.0 if sound in ["reload", "shotgun_reload"] else randf_range(0.93, 1.07)
 	p.play(START_OFFSET.get(sound, 0.0))
 
 

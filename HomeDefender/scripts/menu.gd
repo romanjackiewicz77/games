@@ -56,7 +56,22 @@ func _ready() -> void:
 	_settings.add_theme_constant_override("separation", 16)
 	box.add_child(_settings)
 	_settings.add_child(_label("SETTINGS", 34, Color(1, 1, 1)))
-	_settings.add_child(_slider("Music volume", Sfx.music_volume, func(v): Sfx.set_music_volume(v), false))
+	_settings.add_child(_slider("Music volume", Sfx.music_volume, func(v):
+		Sfx.music_volume = v
+		Sfx.apply_music_volume(), false))
+	var gm := CheckButton.new()
+	gm.text = "Play music during game"
+	gm.button_pressed = Sfx.game_music
+	gm.focus_mode = Control.FOCUS_NONE
+	gm.add_theme_font_size_override("font_size", 22)
+	_settings.add_child(gm)
+	var gvol := _slider("Game music volume", Sfx.game_music_volume, func(v): Sfx.game_music_volume = v, false)
+	gvol.visible = Sfx.game_music
+	gm.toggled.connect(func(on):
+		Sfx.game_music = on
+		gvol.visible = on
+		Sfx.save_settings())
+	_settings.add_child(gvol)
 	_settings.add_child(_slider("Effects volume", Sfx.sfx_volume, func(v): Sfx.sfx_volume = v, true))
 	_settings.add_child(_button("BACK", _toggle_settings))
 	box.add_child(_label("Press ENTER to start", 16, Color(0.6, 0.6, 0.6)))
@@ -131,7 +146,7 @@ func _toggle_help() -> void:
 
 func _start() -> void:
 	level.started = true
-	Sfx.stop_music()
+	Sfx.enter_game()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
 	queue_free()

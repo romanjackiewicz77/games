@@ -171,6 +171,7 @@ func _build_preview(root: Control) -> void:
 	_map_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_map_img.custom_minimum_size = Vector2(660, 437)
 	col.add_child(_map_img)
+	col.add_child(_label("Best score: %d   (wave %d)" % [level.best_score(), level.best_wave()], 18, Color(0.2, 0.2, 0.2)))
 	var frame := Panel.new()
 	var fs := StyleBoxFlat.new()
 	fs.bg_color = Color(0, 0, 0, 0)

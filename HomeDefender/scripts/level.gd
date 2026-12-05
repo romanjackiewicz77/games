@@ -113,10 +113,17 @@ func best_score() -> int:
 	return int(cfg.get_value("best", "score", 0))
 
 
+func best_wave() -> int:
+	var cfg := ConfigFile.new()
+	cfg.load("user://best.cfg")
+	return int(cfg.get_value("best", "wave", 0))
+
+
 func _on_player_died() -> void:
 	if score > best_score():
 		var cfg := ConfigFile.new()
 		cfg.set_value("best", "score", score)
+		cfg.set_value("best", "wave", wave)
 		cfg.save("user://best.cfg")
 	Sfx.play("hurt")
 

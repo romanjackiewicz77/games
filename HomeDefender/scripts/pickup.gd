@@ -47,7 +47,7 @@ func _draw() -> void:
 	match type:
 		"ammo":
 			draw_texture_rect(AMMO_ICON, Rect2(-9.1, -9.1, 18.2, 18.2), false)
-			label = "+4"
+			label = "+2"
 		"medkit":
 			draw_texture_rect(MEDKIT_ICON, Rect2(-14, -14, 28, 28), false)
 			label = "HP"
@@ -69,7 +69,7 @@ func _draw() -> void:
 	if label != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-12, 28), label, HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color(1, 1, 1))
 
-const NAMES := {"ammo": "Ammo (+4)", "medkit": "Medkit", "shotgun": "Shotgun",
+const NAMES := {"ammo": "Ammo (+2)", "medkit": "Medkit", "shotgun": "Shotgun",
 	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer"}
 
 

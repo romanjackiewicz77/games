@@ -66,7 +66,7 @@ var weapon := 0  # 0 = pistolet, 1 = strzelba
 var _cooldown := 0.0
 const GrenadeScript := preload("res://scripts/grenade.gd")
 const SHELLS_MAX := 4  # pojemność strzelby; zapas nie ma limitu
-const AMMO_PICKUP := 4  # naboje do zapasu pistoletu z jednego dropu
+const AMMO_PICKUP := 2  # naboje do zapasu pistoletu z jednego dropu
 const MAG_SIZE := 8
 const PISTOL_RELOAD := 1.2   # = długość dźwięku reload.mp3
 const SHOTGUN_RELOAD := 1.5  # = długość dźwięku shotgun_reload.mp3

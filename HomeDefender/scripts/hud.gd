@@ -4,7 +4,7 @@ extends CanvasLayer
 var player: Node
 var level: Node
 var _cells: Array[Label] = []
-const CELL_WIDTHS := [110, 150, 190, 150, 170, 170, 130, 250, 190]
+const CELL_WIDTHS := [85, 90, 100, 110, 120, 130, 85, 175, 125]
 const ICONS := [2, 3, 4, 5]  # komórki z ikoną: broń, naboje, granaty, HP
 const SHOTGUN_ICON := preload("res://items/shotgun.png")
 const PISTOL_ICON := preload("res://items/pistol.png")
@@ -59,7 +59,7 @@ func _ready() -> void:
 	add_child(row)
 	for i in CELL_WIDTHS.size():
 		var c := Label.new()
-		c.add_theme_font_size_override("font_size", 22)
+		c.add_theme_font_size_override("font_size", 20)
 		c.add_theme_color_override("font_color", Color.BLACK)
 		c.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		c.custom_minimum_size = Vector2(CELL_WIDTHS[i], 0)

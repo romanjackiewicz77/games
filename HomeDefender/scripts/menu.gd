@@ -46,9 +46,10 @@ func _ready() -> void:
 	gun.texture = load("res://items/shotgun.png")
 	gun.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	gun.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	gun.custom_minimum_size = Vector2(72, 48)
+	gun.custom_minimum_size = Vector2(31, 31)
 	gun.modulate = Color.BLACK
 	head.add_child(gun)
+	gun.add_child(_muzzle_smoke(Vector2(26.0, 2.0)))
 	head.add_child(_label("Home Defender", 48, Color.BLACK))
 	box.add_child(head)
 	var body := MarginContainer.new()
@@ -148,6 +149,50 @@ func _adjust(step: float) -> void:
 		var s := it.get_child(1) as HSlider
 		s.value = clampf(s.value + step, 0.0, 100.0)
 		Sfx.save_settings()
+
+
+func _muzzle_smoke(pos: Vector2) -> CPUParticles2D:
+	var tex := GradientTexture2D.new()
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	var p := CPUParticles2D.new()
+	p.position = pos
+	p.texture = tex
+	p.amount = 28
+	p.lifetime = 3.2
+	p.preprocess = 3.2
+	p.direction = Vector2(0.15, -1.0)
+	p.spread = 14.0
+	p.gravity = Vector2(6.0, -4.0)
+	p.initial_velocity_min = 14.0
+	p.initial_velocity_max = 28.0
+	p.damping_min = 2.0
+	p.damping_max = 5.0
+	p.angle_min = -180.0
+	p.angle_max = 180.0
+	p.angular_velocity_min = -25.0
+	p.angular_velocity_max = 25.0
+	p.scale_amount_min = 0.12
+	p.scale_amount_max = 0.22
+	var sc := Curve.new()
+	sc.add_point(Vector2(0.0, 0.4))
+	sc.add_point(Vector2(1.0, 1.9))
+	p.scale_amount_curve = sc
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.25, 0.25, 0.27, 0.0))
+	ramp.add_point(0.12, Color(0.3, 0.3, 0.32, 0.55))
+	ramp.add_point(0.6, Color(0.5, 0.5, 0.52, 0.3))
+	ramp.set_color(ramp.get_point_count() - 1, Color(0.7, 0.7, 0.72, 0.0))
+	p.color_ramp = ramp
+	p.emitting = true
+	return p
 
 
 func _label(text: String, size: int, color: Color) -> Label:

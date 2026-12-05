@@ -371,7 +371,7 @@ func _physics_process(delta: float) -> void:
 	crouching = crouch_lock or Input.is_physical_key_pressed(KEY_CTRL)
 	running = (run_lock or Input.is_physical_key_pressed(KEY_SHIFT)) and not crouching
 	var speed := CROUCH_SPEED if crouching else (RUN_SPEED if running else WALK_SPEED)
-	var target := dir.normalized() * speed
+	var target: Vector2 = dir.normalized() * speed * get_parent().speed_mult
 	var rate := ACCEL if dir != Vector2.ZERO else DECEL
 	velocity = velocity.move_toward(target, rate * delta)
 
@@ -455,6 +455,7 @@ func _draw() -> void:
 func _draw_crosshair() -> void:
 	var mouse := get_local_mouse_position()
 	var ch := Color(0.65, 0.05, 0.05)
-	_crosshair.draw_arc(mouse, 8.0, 0.0, TAU, 24, ch, 3.0)
+	var k: float = get_parent().ch_scale
+	_crosshair.draw_arc(mouse, 8.0 * k, 0.0, TAU, 24, ch, 3.0 * k)
 	for d in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		_crosshair.draw_line(mouse + d * 4.0, mouse + d * 13.0, ch, 3.0)
+		_crosshair.draw_line(mouse + d * 4.0 * k, mouse + d * 13.0 * k, ch, 3.0 * k)

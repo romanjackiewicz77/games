@@ -3,6 +3,7 @@ extends CanvasLayer
 const Sfx := preload("res://scripts/sfx.gd")
 
 const GREEN := Color(0.2, 0.75, 0.3)
+const FONT := preload("res://fonts/kristen.ttf")
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
 var level: Node
@@ -16,26 +17,44 @@ func _ready() -> void:
 	layer = 50
 	Sfx.start_music()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var bg := TextureRect.new()
-	bg.texture = load(level.plan_path)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var th := Theme.new()
+	th.default_font = FONT
+	th.default_font_size = 22
+	root.theme = th
+	add_child(root)
+	var bg := ColorRect.new()
+	bg.color = Color.WHITE
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.modulate = Color(0.25, 0.25, 0.3)
-	add_child(bg)
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.55)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	root.add_child(bg)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	center.add_child(box)
-	box.add_child(_label("HOME DEFENDER", 72, Color(1, 1, 1)))
-	box.add_child(_label("v2.0", 22, GREEN))
-	box.add_child(_spacer(20))
+	box.add_theme_constant_override("separation", 6)
+	box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	box.offset_left = 40.0
+	box.offset_bottom = -30.0
+	root.add_child(box)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	var gun := TextureRect.new()
+	gun.texture = load("res://items/pistol.png")
+	gun.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	gun.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	gun.custom_minimum_size = Vector2(36, 60)
+	gun.modulate = Color.BLACK
+	head.add_child(gun)
+	head.add_child(_label("Home Defender", 60, Color.BLACK))
+	box.add_child(head)
+	var ver := _label("v2.0", 20, Color(0.3, 0.3, 0.3))
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	box.add_child(ver)
+	var body := MarginContainer.new()
+	body.add_theme_constant_override("margin_left", 40)
+	box.add_child(body)
+	var inner := VBoxContainer.new()
+	body.add_child(inner)
+	box = inner
 	_main = VBoxContainer.new()
 	_main.add_theme_constant_override("separation", 12)
 	box.add_child(_main)
@@ -44,18 +63,18 @@ func _ready() -> void:
 	_main.add_child(_button("CONTROLS", _toggle_help))
 	_main.add_child(_button("QUIT", func(): get_tree().quit()))
 	_main.add_child(_spacer(10))
-	_main.add_child(_label("Best score: %d" % level.best_score(), 22, Color(0.85, 0.85, 0.85)))
+	_main.add_child(_label("Best score: %d" % level.best_score(), 22, Color(0.2, 0.2, 0.2)))
 	_help = VBoxContainer.new()
 	_help.visible = false
 	_help.add_theme_constant_override("separation", 14)
 	box.add_child(_help)
-	_help.add_child(_label(CONTROLS, 22, Color(0.9, 0.9, 0.9)))
+	_help.add_child(_label(CONTROLS, 22, Color(0.1, 0.1, 0.1)))
 	_help.add_child(_button("BACK", _toggle_help))
 	_settings = VBoxContainer.new()
 	_settings.visible = false
 	_settings.add_theme_constant_override("separation", 16)
 	box.add_child(_settings)
-	_settings.add_child(_label("SETTINGS", 34, Color(1, 1, 1)))
+	_settings.add_child(_label("SETTINGS", 34, Color.BLACK))
 	_settings.add_child(_slider("Music volume", Sfx.music_volume, func(v):
 		Sfx.music_volume = v
 		Sfx.apply_music_volume(), false))
@@ -64,6 +83,9 @@ func _ready() -> void:
 	gm.button_pressed = Sfx.game_music
 	gm.focus_mode = Control.FOCUS_NONE
 	gm.add_theme_font_size_override("font_size", 22)
+	gm.add_theme_color_override("font_color", Color.BLACK)
+	gm.add_theme_color_override("font_hover_color", Color.BLACK)
+	gm.add_theme_color_override("font_pressed_color", Color.BLACK)
 	_settings.add_child(gm)
 	var gvol := _slider("Game music volume", Sfx.game_music_volume, func(v): Sfx.game_music_volume = v, false)
 	gvol.visible = Sfx.game_music
@@ -74,13 +96,13 @@ func _ready() -> void:
 	_settings.add_child(gvol)
 	_settings.add_child(_slider("Effects volume", Sfx.sfx_volume, func(v): Sfx.sfx_volume = v, true))
 	_settings.add_child(_button("BACK", _toggle_settings))
-	box.add_child(_label("Press ENTER to start", 16, Color(0.6, 0.6, 0.6)))
+	box.add_child(_label("Press ENTER to start", 16, Color(0.45, 0.45, 0.45)))
 
 
 func _label(text: String, size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	return l
@@ -95,25 +117,22 @@ func _spacer(h: float) -> Control:
 func _button(text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(320, 54)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(260, 40)
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 26)
-	var colors := {"normal": Color(0.08, 0.1, 0.09, 0.85), "hover": Color(0.1, 0.35, 0.15, 0.95), "pressed": Color(0.05, 0.2, 0.08)}
-	for state in colors:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = colors[state]
-		sb.border_color = GREEN
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(6)
-		b.add_theme_stylebox_override(state, sb)
+	b.add_theme_font_size_override("font_size", 28)
+	b.add_theme_color_override("font_color", Color.BLACK)
+	b.add_theme_color_override("font_hover_color", Color(0.55, 0.0, 0.0))
+	b.add_theme_color_override("font_pressed_color", Color(0.55, 0.0, 0.0))
+	for state in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	b.pressed.connect(action)
 	return b
-
 
 func _slider(title: String, value: float, on_change: Callable, preview: bool) -> Control:
 	var row := VBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
-	var lab := _label("%s: %d%%" % [title, roundi(value * 100.0)], 22, Color(0.9, 0.9, 0.9))
+	var lab := _label("%s: %d%%" % [title, roundi(value * 100.0)], 22, Color(0.1, 0.1, 0.1))
 	row.add_child(lab)
 	var s := HSlider.new()
 	s.min_value = 0.0

@@ -4,6 +4,8 @@ extends RefCounted
 
 const RATE := 22050
 const POOL := 14
+## Pominięcie początku pliku (s), żeby dźwięk startował w momencie wylotu pocisku.
+const START_OFFSET := {"shot": 0.06, "shotgun": 0.06}
 
 static var _sounds := {}
 static var _players: Array = []
@@ -98,7 +100,7 @@ static func play(sound: String, volume_db := 0.0) -> void:
 	p.stream = _sounds[sound]
 	p.volume_db = volume_db
 	p.pitch_scale = randf_range(0.93, 1.07)
-	p.play()
+	p.play(START_OFFSET.get(sound, 0.0))
 
 
 ## Głośność maleje z odległością od gracza.

@@ -559,6 +559,7 @@ func _spawn_pickup(type: String, pos: Vector2, toss := false) -> void:
 				p.fly_to = to
 				break
 	add_child(p)
+	move_child(p, 0)
 
 
 ## Losowe wolne miejsce w pomieszczeniu, z dala od startu gracza.

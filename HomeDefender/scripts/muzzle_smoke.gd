@@ -1,8 +1,8 @@
 extends Node2D
 ## Dym unoszący się z lufy: powoli w górę, wijący się slalomem, rosnący i zanikający.
 
-const COUNT := 340  # gęsto ułożone obłoczki zlewają się w ciągłą smugę
-const LIFE := 170.0
+const COUNT := 130  # gęsto ułożone obłoczki zlewają się w ciągłą smugę
+const LIFE := 65.0  # 65 s * RISE = ok. połowa wysokości ekranu
 const RISE := 4.5
 
 var _tex: GradientTexture2D
@@ -62,10 +62,10 @@ func _draw() -> void:
 		var a: float
 		if k < 0.02:
 			a = lerpf(0.0, 0.6, k / 0.02)
-		elif k < 0.85:
-			a = lerpf(0.6, 0.4, (k - 0.02) / 0.83)
+		elif k < 0.5:
+			a = lerpf(0.6, 0.45, (k - 0.02) / 0.48)
 		else:
-			a = lerpf(0.4, 0.0, (k - 0.85) / 0.15)
+			a = lerpf(0.45, 0.0, (k - 0.5) / 0.5)
 		a *= 0.2
 		var sz := 64.0 * lerpf(0.15, 0.825, k) * float(pc["sz"])
 		var c := Color(0.3, 0.3, 0.32).lerp(Color(0.7, 0.7, 0.72), k)

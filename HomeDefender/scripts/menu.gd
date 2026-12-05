@@ -13,6 +13,7 @@ var _help: VBoxContainer
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 50
+	Sfx.start_music()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var bg := TextureRect.new()
 	bg.texture = load(level.plan_path)
@@ -91,7 +92,6 @@ func _toggle_help() -> void:
 
 func _start() -> void:
 	level.started = true
-	Sfx.start_music()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
 	queue_free()

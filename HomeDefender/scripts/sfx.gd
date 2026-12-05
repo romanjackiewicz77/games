@@ -45,8 +45,33 @@ static func _build() -> void:
 	_sounds["click"] = _tone(600.0, 0.04, 40.0, 0.3)
 
 
+static var _music: AudioStreamPlayer
+
+
+## Muzyka z pliku: wrzuć res://audio/music.ogg (lub .mp3 / .wav). Brak pliku = cisza.
 static func start_music() -> void:
-	pass
+	if is_instance_valid(_music):
+		return
+	if not is_instance_valid(_host):
+		_build()
+	var stream: AudioStream = null
+	for ext in ["ogg", "mp3", "wav"]:
+		var path := "res://audio/music." + ext
+		if ResourceLoader.exists(path):
+			stream = load(path)
+			break
+	if stream == null:
+		return
+	if stream is AudioStreamOggVorbis or stream is AudioStreamMP3:
+		stream.loop = true
+	elif stream is AudioStreamWAV:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	_music = AudioStreamPlayer.new()
+	_music.stream = stream
+	_music.volume_db = -8.0
+	_music.process_mode = Node.PROCESS_MODE_ALWAYS
+	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_music)
+	_music.play.call_deferred()
 
 
 static func play(sound: String, volume_db := 0.0) -> void:

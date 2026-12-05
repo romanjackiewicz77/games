@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const Sfx := preload("res://scripts/sfx.gd")
+
 const GREEN := Color(0.2, 0.75, 0.3)
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  restart\n\nSurvive the waves. A single hit kills."
 
@@ -89,6 +91,7 @@ func _toggle_help() -> void:
 
 func _start() -> void:
 	level.started = true
+	Sfx.start_music()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
 	queue_free()

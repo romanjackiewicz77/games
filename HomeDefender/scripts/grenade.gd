@@ -18,6 +18,9 @@ var _bounces := 0
 var _boom := -1.0
 var _fuse := 0.0
 var _origin := Vector2.INF
+var _spin := 0.0
+const ICON := preload("res://items/granat.png")
+const SmokeScript := preload("res://scripts/smoke.gd")
 
 
 func _ready() -> void:
@@ -32,6 +35,8 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	var lvl := get_parent()
+	_spin += (9.0 if vel != Vector2.ZERO else 4.0) * delta
+	queue_redraw()
 	if _origin == Vector2.INF:
 		_origin = position
 	if vel == Vector2.ZERO:
@@ -76,6 +81,10 @@ func _explode() -> void:
 	_boom = 0.0
 	var lvl := get_parent()
 	Sfx.play_at("boom", position)
+	var smoke := Node2D.new()
+	smoke.set_script(SmokeScript)
+	smoke.position = position
+	lvl.add_child(smoke)
 	lvl.shake(clampf(30.0 * (1.0 - position.distance_to(lvl.player.position) / 700.0), 0.0, 30.0))
 	if not hostile:
 		lvl.director.boosted = true
@@ -98,8 +107,8 @@ func _explode() -> void:
 
 func _draw() -> void:
 	if _boom < 0.0:
-		draw_circle(Vector2.ZERO, 6.0, Color(0.6, 0.1, 0.1) if hostile else Color(0.1, 0.35, 0.1))
-		draw_arc(Vector2.ZERO, 6.0, 0.0, TAU, 16, Color(0.0, 0.0, 0.0), 1.5)
+		draw_set_transform(Vector2.ZERO, _spin)
+		draw_texture_rect(ICON, Rect2(-10, -10, 20, 20), false, Color(1.0, 0.6, 0.6) if hostile else Color.WHITE)
 		return
 	var k := _boom / BOOM_TIME
 	draw_circle(Vector2.ZERO, BLAST_RADIUS * minf(k * 2.0, 1.0), Color(1.0, 0.55, 0.1, 0.6 * (1.0 - k)))

@@ -495,7 +495,12 @@ func _can_see_player() -> bool:
 		return false
 	var to := player.position - position
 	var d := to.length()
-	if d > _sight() * player.visibility:
+	var lim: float = _sight() * player.visibility
+	for s in get_tree().get_nodes_in_group("smoke"):
+		if s.blocks(position, player.position):
+			lim *= s.SIGHT_FACTOR
+			break
+	if d > lim:
 		return false
 	if d > 30.0 and absf(angle_difference(facing, to.angle())) > _fov * 0.5:
 		return false

@@ -56,7 +56,7 @@ static func start_music() -> void:
 		_build()
 	var stream: AudioStream = null
 	for ext in ["ogg", "mp3", "wav"]:
-		var path := "res://audio/music." + ext
+		var path: String = "res://audio/music." + ext
 		if ResourceLoader.exists(path):
 			stream = load(path)
 			break

@@ -6,9 +6,14 @@ const GREEN := Color(0.2, 0.75, 0.3)
 const FONT := preload("res://fonts/kristen.ttf")
 const MENU_DB := -3.74  # głośność -35%
 const BLOOD := Color(0.6, 0.02, 0.04)
-const MAPS := ["Family Apartment"]  # lista dostępnych map (na razie jedna)
-const MAP_PLANS := ["res://maps/game_map_01.png"]  # plan do podglądu, w tej samej kolejności co MAPS
-const MAP_DESCS := ["Defend the family apartment against waves of intruders. They enter through the red entrances and search the rooms. A single hit kills, and without a medkit you bleed out after 90 s. Ammo is scarce, so use the knife from behind, smoke grenades and cover."]
+const MAPS := ["Family Apartment", "Luxury Villa"]  # lista dostępnych map
+const MAP_PLANS := ["res://maps/game_map_01.png", "res://maps/game_map_02.png"]  # plan do podglądu, w tej samej kolejności co MAPS
+const MAP_DESCS := [
+	"Defend the family apartment against waves of intruders. They enter through the red entrances and search the rooms. A single hit kills, and without a medkit you bleed out after 90 s. Ammo is scarce, so use the knife from behind, smoke grenades and cover.",
+	"A large villa with a pool terrace and a three-car garage. Intruders break in from the garden, the garage side and the pool terrace, and there are many doors and long sight lines. A single hit kills, and without a medkit you bleed out after 90 s. Hold the central hall and use the furniture as cover.",
+]
+var _map_best: Label
+var _map_sel := 0
 var _map_desc: Label
 var _play: Button
 var _count := 0.0
@@ -35,6 +40,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 50
 	Sfx.start_music()
+	_map_sel = level.map_index
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -171,7 +177,8 @@ func _build_preview(root: Control) -> void:
 	_map_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_map_img.custom_minimum_size = Vector2(660, 437)
 	col.add_child(_map_img)
-	col.add_child(_label("Best score: %d   (wave %d)" % [level.best_score(), level.best_wave()], 18, Color(0.2, 0.2, 0.2)))
+	_map_best = _label("", 18, Color(0.2, 0.2, 0.2))
+	col.add_child(_map_best)
 	var frame := Panel.new()
 	var fs := StyleBoxFlat.new()
 	fs.bg_color = Color(0, 0, 0, 0)
@@ -243,9 +250,12 @@ func _process(d: float) -> void:
 		_count_label.position = Vector2(_pointer.position.x - _count_label.size.x - 10.0, _pointer.position.y + 12.0 - _count_label.size.y * 0.5)
 	_preview.visible = _maps.visible
 	if _maps.visible and _sel < MAPS.size():
-		_map_title.text = MAPS[_sel]
-		_map_desc.text = MAP_DESCS[_sel]
-		_map_img.texture = load(MAP_PLANS[_sel])
+		_map_sel = _sel
+	if _maps.visible:
+		_map_title.text = MAPS[_map_sel]
+		_map_desc.text = MAP_DESCS[_map_sel]
+		_map_img.texture = load(MAP_PLANS[_map_sel])
+		_map_best.text = "Best score: %d   (wave %d)" % [level.best_score(_map_sel), level.best_wave(_map_sel)]
 
 
 func _tint(it: Control, col: Color) -> void:
@@ -368,6 +378,14 @@ func _start() -> void:
 
 
 func _begin() -> void:
+	if _map_sel != level.map_index:
+		Sfx.enter_game()
+		Engine.set_meta("map_index", _map_sel)
+		Engine.set_meta("skip_menu", true)
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		get_tree().paused = false
+		get_tree().reload_current_scene()
+		return
 	level.started = true
 	Sfx.enter_game()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN

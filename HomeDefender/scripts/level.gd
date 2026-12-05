@@ -14,6 +14,12 @@ var director: Node
 var _astar: AStarGrid2D
 const TILE := 12.0
 
+const MAP_DEFS := [
+	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best"},
+	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2"},
+]
+var map_index := 0
+
 @export_file("*.txt") var map_path := "res://maps/map_01.txt"
 @export var plan_path := "res://maps/game_map_01.png"
 @export var plan_roi := Rect2(250, 95, 1650, 1085)
@@ -52,6 +58,10 @@ const WAVE_HP_BONUS := 0.05
 func _ready() -> void:
 	# Bazowa rozdzielczość 1920x1080; układ gry i interfejsu zostaje jak w 1280x720 (skala 1,5), ale rysowany natywnie w Full HD.
 	get_window().content_scale_factor = 1.5
+	map_index = clampi(int(Engine.get_meta("map_index", 0)), 0, MAP_DEFS.size() - 1)
+	map_path = MAP_DEFS[map_index]["map"]
+	plan_path = MAP_DEFS[map_index]["plan"]
+	plan_roi = MAP_DEFS[map_index]["roi"]
 	_load_map()
 	_build_rooms()
 	player_start = player_spots.pick_random()
@@ -107,23 +117,25 @@ func on_enemy_killed(e: Node) -> void:
 		hitstop()
 
 
-func best_score() -> int:
+func best_score(idx := -1) -> int:
 	var cfg := ConfigFile.new()
 	cfg.load("user://best.cfg")
-	return int(cfg.get_value("best", "score", 0))
+	return int(cfg.get_value(MAP_DEFS[map_index if idx < 0 else idx]["key"], "score", 0))
 
 
-func best_wave() -> int:
+func best_wave(idx := -1) -> int:
 	var cfg := ConfigFile.new()
 	cfg.load("user://best.cfg")
-	return int(cfg.get_value("best", "wave", 0))
+	return int(cfg.get_value(MAP_DEFS[map_index if idx < 0 else idx]["key"], "wave", 0))
 
 
 func _on_player_died() -> void:
 	if score > best_score():
 		var cfg := ConfigFile.new()
-		cfg.set_value("best", "score", score)
-		cfg.set_value("best", "wave", wave)
+		cfg.load("user://best.cfg")
+		var key: String = MAP_DEFS[map_index]["key"]
+		cfg.set_value(key, "score", score)
+		cfg.set_value(key, "wave", wave)
 		cfg.save("user://best.cfg")
 	Sfx.play("hurt")
 

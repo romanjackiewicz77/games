@@ -555,13 +555,30 @@ func _spawn_pickup(type: String, pos: Vector2, toss := false) -> void:
 	p.player = player
 	p.position = pos
 	if toss:
-		for _i in 20:
+		for _i in 40:
 			var to := pos + Vector2.from_angle(randf() * TAU) * randf_range(25.0, 75.0)
-			if not is_blocked(int(floorf(to.x / TILE)), int(floorf(to.y / TILE))) and has_line_of_sight(pos, to):
+			if _clear_of_walls(to) and has_line_of_sight(pos, to):
 				p.fly_to = to
 				break
+		if p.fly_to == Vector2.INF and not _clear_of_walls(pos):
+			for _i in 40:
+				var to2 := pos + Vector2.from_angle(randf() * TAU) * randf_range(10.0, 60.0)
+				if _clear_of_walls(to2):
+					p.fly_to = to2
+					break
 	add_child(p)
 	move_child(p, 0)
+
+
+## Czy ikona przedmiotu (ok. 28 px) w tym punkcie nie zachodzi na ścianę.
+func _clear_of_walls(pos: Vector2) -> bool:
+	var c := int(floorf(pos.x / TILE))
+	var r := int(floorf(pos.y / TILE))
+	for dc in range(-1, 2):
+		for dr in range(-1, 2):
+			if is_blocked(c + dc, r + dr):
+				return false
+	return true
 
 
 ## Losowe wolne miejsce w pomieszczeniu, z dala od startu gracza.

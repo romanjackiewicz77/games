@@ -6,6 +6,7 @@ var level: Node
 var _cells: Array[Label] = []
 const CELL_WIDTHS := [110, 150, 190, 150, 170, 170, 130, 250, 190]
 var _center: Label
+var _bleed: Label
 
 
 func _ready() -> void:
@@ -38,9 +39,19 @@ func _ready() -> void:
 	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_center.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_center)
+	_bleed = Label.new()
+	_bleed.add_theme_font_size_override("font_size", 34)
+	_bleed.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))
+	_bleed.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_bleed.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_bleed.offset_right = -16.0
+	_bleed.offset_top = 10.0
+	add_child(_bleed)
 
 
 func _process(_delta: float) -> void:
+	var rest: float = player.BLEED_TIME - player.bleed_t
+	_bleed.text = "Bleeding out: %d s" % ceili(rest) if (player.bleed_t > 0.0 and rest <= 30.0 and not player.dead) else ""
 	var left := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion()).size()
 	var combo_text := ("x%d" % mini(level.combo, 5)) if level.combo > 1 else ""
 	var vals := ["Wave %d" % level.wave, "Wins: %d" % level.wins, player.weapon_name(), "Ammo: %d/%d" % [player.weapon_ammo(), player.weapon_reserve()], "Grenades: %d" % player.grenades, "HP: %d / %d" % [ceili(player.hp), ceili(player.max_hp)], "XP: %d" % player.xp, "Score: %d %s" % [level.score, combo_text], "Enemies: %d" % left]

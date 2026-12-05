@@ -79,6 +79,45 @@ var _heart_t := 0.0
 const BloodTrailScript := preload("res://scripts/blood_trail.gd")
 var _last_drop := Vector2.INF
 var _trail_n := 0
+const BLEED_TIME := 180.0  # bez apteczki gracz wykrwawia się po 3 minutach
+var bleed_t := 0.0
+var _drop_t := 0.0
+
+
+## Ranny gracz traci krew: krople spływają losowo, a po BLEED_TIME bez apteczki umiera.
+func _bleed(delta: float) -> void:
+	if hp >= max_hp:
+		bleed_t = 0.0
+		return
+	bleed_t += delta
+	if bleed_t >= BLEED_TIME:
+		hp = 0.0
+		_die()
+		return
+	var severity := (1.0 - hp / max_hp) * (0.5 + 0.5 * bleed_t / BLEED_TIME)
+	_drop_t -= delta
+	if _drop_t > 0.0:
+		return
+	_drop_t = lerpf(0.5, 0.12, clampf(severity, 0.0, 1.0))
+	_trail_n += 1
+	var drop := Node2D.new()
+	drop.set_script(BloodTrailScript)
+	drop.idx = _trail_n
+	drop.position = position + Vector2.from_angle(randf() * TAU) * randf_range(3.0, 10.0 + 20.0 * severity)
+	drop.scale = Vector2.ONE * (1.0 + severity)
+	get_parent().add_child(drop)
+	get_parent().move_child(drop, 0)
+
+
+func _die() -> void:
+	dead = true
+	velocity = Vector2.ZERO
+	var blood := Node2D.new()
+	blood.set_script(preload("res://scripts/blood.gd"))
+	blood.permanent = true
+	blood.position = position
+	get_parent().add_child(blood)
+	died.emit()
 var hit_dir := Vector2.ZERO
 var hit_time := 0.0
 var _knife_cd := 0.0
@@ -206,14 +245,7 @@ func take_hit(from_dir := Vector2.ZERO) -> void:
 	get_parent().shake(12.0)
 	hp = maxf(hp - max_hp * HIT_DAMAGE, 0.0)
 	if hp <= 0.0:
-		dead = true
-		velocity = Vector2.ZERO
-		var blood := Node2D.new()
-		blood.set_script(preload("res://scripts/blood.gd"))
-		blood.permanent = true
-		blood.position = position
-		get_parent().add_child(blood)
-		died.emit()
+		_die()
 const RING_INTERVAL := 0.4
 const RING_LIFETIME := 1.2
 var _rings: Array = []
@@ -324,16 +356,7 @@ func _physics_process(delta: float) -> void:
 	velocity = (new_pos - position) / delta if delta > 0.0 else velocity
 	position = new_pos
 
-	if hp < max_hp and position.distance_to(_last_drop) > 28.0:
-		_last_drop = position
-		_trail_n += 1
-		var drop := Node2D.new()
-		drop.set_script(BloodTrailScript)
-		drop.idx = _trail_n
-		drop.position = position
-		get_parent().add_child(drop)
-		get_parent().move_child(drop, 0)
-
+	_bleed(delta)
 	visibility = 0.5 if crouching else 1.0
 	var moving := velocity.length() > 10.0
 	noise_radius = 0.0

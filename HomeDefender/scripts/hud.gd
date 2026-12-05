@@ -6,29 +6,32 @@ var level: Node
 var _cells: Array[Label] = []
 const CELL_WIDTHS := [110, 150, 190, 150, 170, 170, 130, 250, 190]
 var _center: Label
+const BAR_HEIGHT := 76.0  # ok. 2 cm
 var _bleed: Label
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var bar := ColorRect.new()
-	bar.color = Color(0, 0, 0, 0.6)
+	bar.color = Color(1, 1, 1, 1)
 	bar.anchor_top = 1.0
 	bar.anchor_right = 1.0
 	bar.anchor_bottom = 1.0
-	bar.offset_top = -44.0
+	bar.offset_top = -BAR_HEIGHT
 	add_child(bar)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.anchor_top = 1.0
 	row.anchor_right = 1.0
 	row.anchor_bottom = 1.0
-	row.offset_top = -40.0
+	row.offset_top = -BAR_HEIGHT
 	row.add_theme_constant_override("separation", 0)
 	add_child(row)
 	for w in CELL_WIDTHS:
 		var c := Label.new()
 		c.add_theme_font_size_override("font_size", 22)
+		c.add_theme_color_override("font_color", Color.BLACK)
+		c.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		c.custom_minimum_size = Vector2(w, 0)
 		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.add_child(c)

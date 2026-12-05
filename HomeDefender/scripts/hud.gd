@@ -5,6 +5,33 @@ var player: Node
 var level: Node
 var _cells: Array[Label] = []
 const CELL_WIDTHS := [110, 150, 190, 150, 170, 170, 130, 250, 190]
+const ICONS := [2, 3, 4, 5]  # komórki z ikoną: broń, naboje, granaty, HP
+const SHOTGUN_ICON := preload("res://items/strzelba.png")
+const SHELLS_ICON := preload("res://items/naboje.png")
+const GRENADE_ICON := preload("res://items/granat.png")
+const MEDKIT_ICON := preload("res://items/apteczka.png")
+var _icons: Array[Control] = []
+
+
+func _draw_icon(ic: Control, cell: int) -> void:
+	var r := Rect2(Vector2.ZERO, Vector2(34, 34))
+	match cell:
+		2:
+			if player.weapon == 1:
+				ic.draw_texture_rect(SHOTGUN_ICON, r, false)
+			else:
+				var col := Color(0.2, 0.2, 0.25)
+				ic.draw_rect(Rect2(3, 8, 26, 9), col)
+				ic.draw_rect(Rect2(9, 16, 9, 14), col)
+				ic.draw_rect(Rect2(13, 17, 3, 6), Color(0.8, 0.8, 0.85))
+				if player.silencer:
+					ic.draw_rect(Rect2(28, 9, 6, 7), Color(0.45, 0.45, 0.5))
+		3:
+			ic.draw_texture_rect(SHELLS_ICON, r, false)
+		4:
+			ic.draw_texture_rect(GRENADE_ICON, r, false)
+		5:
+			ic.draw_texture_rect(MEDKIT_ICON, r, false)
 var _center: Label
 const BAR_HEIGHT := 76.0  # ok. 2 cm
 var _bleed: Label
@@ -35,14 +62,26 @@ func _ready() -> void:
 	row.offset_top = -BAR_HEIGHT
 	row.add_theme_constant_override("separation", 0)
 	add_child(row)
-	for w in CELL_WIDTHS:
+	for i in CELL_WIDTHS.size():
 		var c := Label.new()
 		c.add_theme_font_size_override("font_size", 22)
 		c.add_theme_color_override("font_color", Color.BLACK)
 		c.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		c.custom_minimum_size = Vector2(w, 0)
+		c.custom_minimum_size = Vector2(CELL_WIDTHS[i], 0)
 		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.add_child(c)
+		if i in ICONS:
+			var box := HBoxContainer.new()
+			box.add_theme_constant_override("separation", 6)
+			var ic := Control.new()
+			ic.custom_minimum_size = Vector2(34, 34)
+			ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			ic.draw.connect(_draw_icon.bind(ic, i))
+			_icons.append(ic)
+			box.add_child(ic)
+			box.add_child(c)
+			row.add_child(box)
+		else:
+			row.add_child(c)
 		_cells.append(c)
 	_center = Label.new()
 	_center.add_theme_font_size_override("font_size", 40)
@@ -68,6 +107,8 @@ func _process(_delta: float) -> void:
 	var vals := ["Wave %d" % level.wave, "Wins: %d" % level.wins, player.weapon_name(), "Ammo: %d/%d" % [player.weapon_ammo(), player.weapon_reserve()], "Grenades: %d" % player.grenades, "HP: %d / %d" % [ceili(player.hp), ceili(player.max_hp)], "XP: %d" % player.xp, "Score: %d %s" % [level.score, combo_text], "Enemies: %d" % left]
 	for k in _cells.size():
 		_cells[k].text = vals[k]
+	for ic in _icons:
+		ic.queue_redraw()
 	if player.dead:
 		_center.text = "GAME OVER\nWave %d   Kills: %d   Score: %d\nBest score: %d\nR - restart" % [level.wave, level.kills, level.score, maxi(level.best_score(), level.score)]
 		_center.add_theme_color_override("font_color", Color(0.9, 0.05, 0.05))

@@ -19,6 +19,14 @@ func _ready() -> void:
 	bar.anchor_bottom = 1.0
 	bar.offset_top = -BAR_HEIGHT
 	add_child(bar)
+	var line := ColorRect.new()
+	line.color = Color.BLACK
+	line.anchor_top = 1.0
+	line.anchor_right = 1.0
+	line.anchor_bottom = 1.0
+	line.offset_top = -BAR_HEIGHT
+	line.offset_bottom = -BAR_HEIGHT + 3.0
+	add_child(line)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.anchor_top = 1.0

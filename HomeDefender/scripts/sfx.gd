@@ -14,6 +14,7 @@ static var _host: Node
 
 
 static func _build() -> void:
+	load_settings()
 	_players.clear()
 	_host = Node.new()
 	_host.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -56,11 +57,47 @@ static func _build() -> void:
 				break
 
 
+static var music_volume := 0.8  # 0..1
+static var sfx_volume := 0.8
+static var _loaded := false
+const SETTINGS_PATH := "user://settings.cfg"
+const MUSIC_BASE_DB := -8.0
+
+
+static func load_settings() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) == OK:
+		music_volume = clampf(float(cfg.get_value("audio", "music", music_volume)), 0.0, 1.0)
+		sfx_volume = clampf(float(cfg.get_value("audio", "sfx", sfx_volume)), 0.0, 1.0)
+
+
+static func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("audio", "music", music_volume)
+	cfg.set_value("audio", "sfx", sfx_volume)
+	cfg.save(SETTINGS_PATH)
+
+
+static func _db(v: float) -> float:
+	return -80.0 if v <= 0.001 else linear_to_db(v)
+
+
+static func set_music_volume(v: float) -> void:
+	music_volume = v
+	if is_instance_valid(_music):
+		_music.volume_db = MUSIC_BASE_DB + _db(v)
+
+
 static var _music: AudioStreamPlayer
 
 
 ## Muzyka z pliku: wrzuć res://audio/music.ogg (lub .mp3 / .wav). Brak pliku = cisza.
 static func start_music() -> void:
+	load_settings()
 	if is_instance_valid(_music):
 		return
 	if not is_instance_valid(_host):
@@ -79,7 +116,7 @@ static func start_music() -> void:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	_music = AudioStreamPlayer.new()
 	_music.stream = stream
-	_music.volume_db = -8.0
+	_music.volume_db = MUSIC_BASE_DB + _db(music_volume)
 	_music.process_mode = Node.PROCESS_MODE_ALWAYS
 	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_music)
 	_music.play.call_deferred()
@@ -100,7 +137,7 @@ static func play(sound: String, volume_db := 0.0) -> void:
 	var p: AudioStreamPlayer = _players[_next]
 	_next = (_next + 1) % POOL
 	p.stream = _sounds[sound]
-	p.volume_db = volume_db
+	p.volume_db = volume_db + _db(sfx_volume)
 	p.pitch_scale = 1.0 if sound in ["reload", "shotgun_reload"] else randf_range(0.93, 1.07)
 	p.play(START_OFFSET.get(sound, 0.0))
 

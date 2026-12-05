@@ -8,6 +8,7 @@ const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click
 var level: Node
 var _main: VBoxContainer
 var _help: VBoxContainer
+var _settings: VBoxContainer
 
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func _ready() -> void:
 	_main.add_theme_constant_override("separation", 12)
 	box.add_child(_main)
 	_main.add_child(_button("START", _start))
+	_main.add_child(_button("SETTINGS", _toggle_settings))
 	_main.add_child(_button("CONTROLS", _toggle_help))
 	_main.add_child(_button("QUIT", func(): get_tree().quit()))
 	_main.add_child(_spacer(10))
@@ -49,6 +51,14 @@ func _ready() -> void:
 	box.add_child(_help)
 	_help.add_child(_label(CONTROLS, 22, Color(0.9, 0.9, 0.9)))
 	_help.add_child(_button("BACK", _toggle_help))
+	_settings = VBoxContainer.new()
+	_settings.visible = false
+	_settings.add_theme_constant_override("separation", 16)
+	box.add_child(_settings)
+	_settings.add_child(_label("SETTINGS", 34, Color(1, 1, 1)))
+	_settings.add_child(_slider("Music volume", Sfx.music_volume, func(v): Sfx.set_music_volume(v), false))
+	_settings.add_child(_slider("Effects volume", Sfx.sfx_volume, func(v): Sfx.sfx_volume = v, true))
+	_settings.add_child(_button("BACK", _toggle_settings))
 	box.add_child(_label("Press ENTER to start", 16, Color(0.6, 0.6, 0.6)))
 
 
@@ -83,6 +93,35 @@ func _button(text: String, action: Callable) -> Button:
 		b.add_theme_stylebox_override(state, sb)
 	b.pressed.connect(action)
 	return b
+
+
+func _slider(title: String, value: float, on_change: Callable, preview: bool) -> Control:
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var lab := _label("%s: %d%%" % [title, roundi(value * 100.0)], 22, Color(0.9, 0.9, 0.9))
+	row.add_child(lab)
+	var s := HSlider.new()
+	s.min_value = 0.0
+	s.max_value = 100.0
+	s.step = 1.0
+	s.value = value * 100.0
+	s.focus_mode = Control.FOCUS_NONE
+	s.custom_minimum_size = Vector2(320, 28)
+	s.value_changed.connect(func(v):
+		on_change.call(v / 100.0)
+		lab.text = "%s: %d%%" % [title, roundi(v)])
+	s.drag_ended.connect(func(_changed):
+		Sfx.save_settings()
+		if preview:
+			Sfx.play("pick%d" % randi_range(1, 3)))
+	row.add_child(s)
+	return row
+
+
+func _toggle_settings() -> void:
+	_settings.visible = not _settings.visible
+	_main.visible = not _settings.visible
+	Sfx.save_settings()
 
 
 func _toggle_help() -> void:

@@ -10,6 +10,11 @@ var level: Node
 var _main: VBoxContainer
 var _help: VBoxContainer
 var _settings: VBoxContainer
+var _back_s: Button
+var _gm: CheckButton
+var _gvol: Control
+var _pointer: TextureRect
+var _sel := 0
 
 
 func _ready() -> void:
@@ -93,7 +98,56 @@ func _ready() -> void:
 	_settings.add_child(gvol)
 	_settings.add_child(_slider("Effects volume", Sfx.sfx_volume, func(v): Sfx.sfx_volume = v, true))
 	_settings.add_child(_button("BACK", _toggle_settings))
-	box.add_child(_label("Press ENTER to start", 13, Color(0.45, 0.45, 0.45)))
+	_back_s = _settings.get_child(_settings.get_child_count() - 1)
+	_gm = gm
+	_gvol = gvol
+	_pointer = TextureRect.new()
+	_pointer.texture = load("res://items/pistol.png")
+	_pointer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pointer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_pointer.custom_minimum_size = Vector2(34, 24)
+	_pointer.size = Vector2(34, 24)
+	_pointer.modulate = Color.BLACK
+	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_pointer)
+	box.add_child(_label("W/S or arrows - move    Enter / Space - select    Esc - back", 13, Color(0.45, 0.45, 0.45)))
+
+
+func _items() -> Array:
+	if _help.visible:
+		return [_help.get_child(1)]
+	if _settings.visible:
+		var l: Array = [_settings.get_child(1), _gm]
+		if _gvol.visible:
+			l.append(_gvol)
+		l.append(_settings.get_child(4))
+		l.append(_back_s)
+		return l
+	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3)]
+
+
+func _process(_d: float) -> void:
+	var items := _items()
+	_sel = clampi(_sel, 0, items.size() - 1)
+	var r: Rect2 = (items[_sel] as Control).get_global_rect()
+	_pointer.position = Vector2(r.position.x - 42.0, r.position.y + minf(r.size.y, 34.0) * 0.5 - 12.0)
+
+
+func _activate() -> void:
+	var it: Control = _items()[_sel]
+	if it is CheckButton:
+		it.button_pressed = not it.button_pressed
+		Sfx.play("shot")
+	elif it is Button:
+		it.pressed.emit()
+
+
+func _adjust(step: float) -> void:
+	var it: Control = _items()[_sel]
+	if it is VBoxContainer:
+		var s := it.get_child(1) as HSlider
+		s.value = clampf(s.value + step, 0.0, 100.0)
+		Sfx.save_settings()
 
 
 func _label(text: String, size: int, color: Color) -> Label:
@@ -123,7 +177,13 @@ func _button(text: String, action: Callable) -> Button:
 	b.add_theme_color_override("font_pressed_color", Color(0.55, 0.0, 0.0))
 	for state in ["normal", "hover", "pressed"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	b.pressed.connect(action)
+	b.pressed.connect(func():
+		Sfx.play("shot")
+		action.call())
+	b.mouse_entered.connect(func():
+		var i := _items().find(b)
+		if i >= 0:
+			_sel = i)
 	return b
 
 func _slider(title: String, value: float, on_change: Callable, preview: bool) -> Control:
@@ -152,12 +212,14 @@ func _slider(title: String, value: float, on_change: Callable, preview: bool) ->
 func _toggle_settings() -> void:
 	_settings.visible = not _settings.visible
 	_main.visible = not _settings.visible
+	_sel = 0
 	Sfx.save_settings()
 
 
 func _toggle_help() -> void:
 	_help.visible = not _help.visible
 	_main.visible = not _help.visible
+	_sel = 0
 
 
 func _start() -> void:
@@ -176,6 +238,19 @@ func _input(event: InputEvent) -> void:
 			_toggle_help()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var n := _items().size()
+		match event.keycode:
+			KEY_W, KEY_UP:
+				_sel = (_sel - 1 + n) % n
+			KEY_S, KEY_DOWN:
+				_sel = (_sel + 1) % n
+			KEY_A, KEY_LEFT:
+				_adjust(-5.0)
+			KEY_D, KEY_RIGHT:
+				_adjust(5.0)
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				_activate()
+			_:
+				return
 		get_viewport().set_input_as_handled()
-		_start()

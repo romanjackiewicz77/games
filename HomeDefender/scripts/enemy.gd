@@ -120,6 +120,7 @@ func hit(dir: Vector2) -> void:
 	blood.set_script(BloodScript)
 	blood.position = position + dir * 10.0
 	get_parent().add_child(blood)
+	get_parent().move_child(blood, 0)
 	killed.emit(KINDS[kind]["xp"])
 	get_parent().director.add_body(position)
 	queue_free()

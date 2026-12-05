@@ -2,6 +2,7 @@ extends Node2D
 ## Plama krwi: znika po 5 sekundach (ostatnia sekunda to płynne zanikanie).
 
 const LIFETIME := 5.0
+const FAINT := 0.1  # ślad, który zostaje po wyblaknięciu
 
 var permanent := false  # plama gracza zostaje na stałe
 var dir := Vector2.ZERO  # kierunek chlapnięcia (zgodnie z lotem pocisku)
@@ -36,14 +37,15 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 	_age += delta
-	if _age >= LIFETIME:
-		queue_free()
-		return
+	if _age >= LIFETIME + 1.0 and _drops.all(func(d): return not d["fly"]):
+		set_process(false)
 	queue_redraw()
 
 
 func _draw() -> void:
-	var a := 0.85 if permanent else clampf(LIFETIME - _age, 0.0, 1.0) * 0.85
+	var a := 0.85
+	if not permanent:
+		a = lerpf(FAINT, 0.85, clampf(LIFETIME + 1.0 - _age, 0.0, 1.0))
 	var col := Color(0.55, 0.02, 0.02, a)
 	for b in _blobs:
 		draw_circle(b["p"], b["r"], col)

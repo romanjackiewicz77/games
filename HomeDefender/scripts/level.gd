@@ -50,6 +50,8 @@ const WAVE_HP_BONUS := 0.05
 
 
 func _ready() -> void:
+	# Bazowa rozdzielczość 1920x1080; układ gry i interfejsu zostaje jak w 1280x720 (skala 1,5), ale rysowany natywnie w Full HD.
+	get_window().content_scale_factor = 1.5
 	_load_map()
 	_build_rooms()
 	player_start = player_spots.pick_random()

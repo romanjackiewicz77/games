@@ -147,41 +147,39 @@ func _build_preview(root: Control) -> void:
 	_preview.offset_top = 80.0
 	_preview.offset_bottom = 640.0
 	root.add_child(_preview)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 5)
+	col.custom_minimum_size = Vector2(660, 0)
+	_preview.add_child(col)
 	_map_title = _label("", 24, Color.BLACK)
-	_map_title.position = Vector2(8, 0)
-	_preview.add_child(_map_title)
+	col.add_child(_map_title)
 	_map_desc = _label("", 15, Color(0.25, 0.25, 0.25))
-	_map_desc.position = Vector2(8, 34)
-	_map_desc.custom_minimum_size = Vector2(650, 0)
-	_map_desc.size = Vector2(650, 50)
+	_map_desc.custom_minimum_size = Vector2(660, 0)
 	_map_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_preview.add_child(_map_desc)
+	col.add_child(_map_desc)
 	_map_img = TextureRect.new()
 	_map_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_map_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_map_img.position = Vector2(0, 100)
-	_map_img.size = Vector2(660, 437)
-	_preview.add_child(_map_img)
+	_map_img.custom_minimum_size = Vector2(660, 437)
+	col.add_child(_map_img)
 	var frame := Panel.new()
 	var fs := StyleBoxFlat.new()
 	fs.bg_color = Color(0, 0, 0, 0)
 	fs.set_border_width_all(2)
 	fs.border_color = Color.BLACK
 	frame.add_theme_stylebox_override("panel", fs)
-	frame.position = _map_img.position
-	frame.size = _map_img.size
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_preview.add_child(frame)
+	_map_img.add_child(frame)
 	var play := Button.new()
 	play.text = "Play"
 	play.focus_mode = Control.FOCUS_NONE
+	play.size_flags_horizontal = Control.SIZE_SHRINK_END
 	play.add_theme_font_size_override("font_size", 22)
 	play.add_theme_color_override("font_color", Color.BLACK)
 	play.add_theme_color_override("font_hover_color", BLOOD)
 	for state in ["normal", "hover", "pressed"]:
 		play.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	play.size = Vector2(160, 44)
-	play.position = Vector2(500, 552)
 	play.pressed.connect(func():
 		Sfx.play("shot", MENU_DB)
 		_start())
@@ -190,7 +188,7 @@ func _build_preview(root: Control) -> void:
 		if i >= 0:
 			_sel = i)
 	_play = play
-	_preview.add_child(play)
+	col.add_child(play)
 
 
 func _items() -> Array:
@@ -222,7 +220,8 @@ func _process(d: float) -> void:
 	var r: Rect2 = (items[_sel] as Control).get_global_rect()
 	for i in items.size():
 		_tint(items[i], BLOOD if i == _sel else Color.BLACK)
-	_pointer.position = Vector2(r.position.x - 42.0, r.position.y + minf(r.size.y, 34.0) * 0.5 - 12.0)
+	var gap := 30.0 if items[_sel] == _play else 42.0
+	_pointer.position = Vector2(r.position.x - gap, r.position.y + minf(r.size.y, 34.0) * 0.5 - 12.0)
 	_preview.visible = _maps.visible
 	if _maps.visible and _sel < MAPS.size():
 		_map_title.text = MAPS[_sel]

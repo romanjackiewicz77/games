@@ -32,6 +32,9 @@ var _placed_center := true
 var _dim: ColorRect
 const BAR_HEIGHT := 49.4  # ok. 1,3 cm
 var _bleed: Label
+var _esc: Control
+var _esc_btns: Array[Button] = []
+var _esc_sel := 0
 
 
 func _ready() -> void:
@@ -119,6 +122,107 @@ func _ready() -> void:
 	_bleed.offset_right = -16.0
 	_bleed.offset_top = 10.0
 	add_child(_bleed)
+	_build_esc_menu()
+
+
+func _build_esc_menu() -> void:
+	_esc = Control.new()
+	_esc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_esc.visible = false
+	add_child(_esc)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_esc.add_child(dim)
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1, 0.96)
+	sb.border_color = Color.BLACK
+	sb.set_border_width_all(5)
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 56.0
+	sb.content_margin_right = 56.0
+	sb.content_margin_top = 28.0
+	sb.content_margin_bottom = 28.0
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_esc.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = "PAUSE"
+	title.add_theme_font_size_override("font_size", 40)
+	title.add_theme_color_override("font_color", Color(0.0, 0.4, 0.1))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	var defs := [["Continue", _esc_close], ["Back to menu", _esc_to_menu], ["Quit game", _esc_quit]]
+	for i in defs.size():
+		var b := Button.new()
+		b.text = defs[i][0]
+		b.custom_minimum_size = Vector2(0, 40)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 26)
+		b.add_theme_color_override("font_color", Color.BLACK)
+		b.add_theme_color_override("font_hover_color", Color(0.55, 0.0, 0.0))
+		b.add_theme_color_override("font_pressed_color", Color(0.55, 0.0, 0.0))
+		for st in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		b.pressed.connect(defs[i][1])
+		b.mouse_entered.connect(func(): _esc_select(i))
+		box.add_child(b)
+		_esc_btns.append(b)
+
+
+func _esc_select(i: int) -> void:
+	_esc_sel = i
+	for k in _esc_btns.size():
+		_esc_btns[k].add_theme_color_override("font_color", Color(0.55, 0.0, 0.0) if k == i else Color.BLACK)
+
+
+func _esc_open() -> void:
+	_esc.visible = true
+	_esc_select(0)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _esc_close() -> void:
+	_esc.visible = false
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
+
+func _esc_to_menu() -> void:
+	_esc.visible = false
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().reload_current_scene()
+
+
+func _esc_quit() -> void:
+	get_tree().quit()
+
+
+func _input(event: InputEvent) -> void:
+	if not _esc.visible or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var n := _esc_btns.size()
+	match event.keycode:
+		KEY_ESCAPE:
+			_esc_close()
+		KEY_W, KEY_UP:
+			_esc_select((_esc_sel - 1 + n) % n)
+		KEY_S, KEY_DOWN:
+			_esc_select((_esc_sel + 1) % n)
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_esc_btns[_esc_sel].pressed.emit()
+		_:
+			pass
+	get_viewport().set_input_as_handled()
 
 func _draw_line_ornament(l: Control) -> void:
 	# 9 px: czarna belka z rzędem białych rombów pośrodku i cienkimi białymi kreskami
@@ -157,7 +261,7 @@ func _process(_delta: float) -> void:
 		_center.add_theme_color_override("font_color", Color(0.0, 0.4, 0.1))
 	else:
 		_center.text = ""
-	_panel.visible = _center.text != ""
+	_panel.visible = _center.text != "" and not _esc.visible
 	if _panel.visible and player.dead != _placed_center:
 		_placed_center = player.dead
 		_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH if _placed_center else Control.GROW_DIRECTION_BEGIN
@@ -175,7 +279,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if not level.started:
 		return
-	if event.keycode == KEY_SPACE and not player.dead:
+	if event.keycode == KEY_ESCAPE:
+		_esc_open()
+	elif event.keycode == KEY_SPACE and not player.dead:
 		get_tree().paused = not get_tree().paused
 	elif event.keycode == KEY_R and player.dead:
 		get_tree().paused = false

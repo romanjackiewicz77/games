@@ -205,6 +205,9 @@ const TRAIL_STEP := 110.0
 var _trail_on := false
 var _trail_idx := 0
 var _trail_cd := 0.0
+var _fov_pts := PackedVector2Array()  # stożek widzenia liczony ok. 12 razy/s, nie co klatkę
+var _fov_ok := false
+var _fov_stamp := 0
 
 
 func _trail_drops() -> Array:
@@ -810,15 +813,21 @@ func _draw_bubble(text: String) -> void:
 
 
 func _draw_fov() -> void:
-	var lvl := get_parent()
-	var pts := PackedVector2Array([Vector2.ZERO])
-	var n := 24
-	for i in n + 1:
-		var a := facing - _fov * 0.5 + _fov * float(i) / n
-		var dir := Vector2.from_angle(a)
-		pts.append(dir * lvl.ray_dist(position, dir, _sight(), lvl.BED_SIGHT))
+	var now := Time.get_ticks_msec()
+	if now - _fov_stamp >= 80 or _fov_pts.is_empty():
+		_fov_stamp = now + randi() % 20
+		var lvl := get_parent()
+		var np := PackedVector2Array([Vector2.ZERO])
+		var n := 24
+		for i in n + 1:
+			var a := facing - _fov * 0.5 + _fov * float(i) / n
+			var dir := Vector2.from_angle(a)
+			np.append(dir * lvl.ray_dist(position, dir, _sight(), lvl.BED_SIGHT))
+		_fov_pts = np
+		_fov_ok = not Geometry2D.triangulate_polygon(np).is_empty()
+	var pts := _fov_pts
 	var base := Color(1, 0.1, 0.1) if state == State.ATTACK else Color(0.1, 0.85, 0.1)
-	if not Geometry2D.triangulate_polygon(pts).is_empty():
+	if _fov_ok:
 		draw_colored_polygon(pts, Color(base, 0.12))
 	var edge := Color(base, 0.6)
 	draw_line(Vector2.ZERO, pts[1], edge, 1.5)

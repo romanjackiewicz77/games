@@ -280,8 +280,6 @@ func _update_reload(delta: float) -> void:
 				var n := mini(MAG_SIZE - ammo, ammo_reserve)
 				ammo += n
 				ammo_reserve -= n
-			if weapon != 1:
-				Sfx.play("rack")
 	elif not dead and weapon_ammo() <= 0 and weapon_reserve() > 0:
 		_start_reload()
 

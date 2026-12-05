@@ -434,7 +434,11 @@ func _draw() -> void:
 	# zielona linia lufa -> kursor
 	var line_col := BODY_COLOR_CROUCH if crouching else BODY_COLOR
 	line_col.a = 0.5
-	draw_line(aim * MUZZLE_DIST, mouse, line_col, 1.5)
+	var muzzle := aim * MUZZLE_DIST
+	var seg := mouse - muzzle
+	if seg.length() > 1.0 and get_parent().ray_dist(position + muzzle, seg.normalized(), seg.length()) < seg.length():
+		line_col = Color(1.0, 0.1, 0.1, 0.6)
+	draw_line(muzzle, mouse, line_col, 1.5)
 	# postać i broń
 	draw_circle(Vector2.ZERO, RADIUS, BODY_COLOR_CROUCH if crouching else BODY_COLOR)
 	draw_line(aim * RADIUS * 0.6, aim * MUZZLE_DIST, Color(0.85, 0.85, 0.85), 6.0)

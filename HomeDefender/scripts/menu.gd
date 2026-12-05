@@ -43,10 +43,10 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	var gun := TextureRect.new()
-	gun.texture = load("res://items/pistol.png")
+	gun.texture = load("res://items/shotgun.png")
 	gun.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	gun.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	gun.custom_minimum_size = Vector2(30, 48)
+	gun.custom_minimum_size = Vector2(72, 48)
 	gun.modulate = Color.BLACK
 	head.add_child(gun)
 	head.add_child(_label("Home Defender", 48, Color.BLACK))
@@ -232,6 +232,7 @@ func _start() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		Sfx.play("reload")
 		if _settings.visible:
 			_toggle_settings()
 		elif _help.visible:

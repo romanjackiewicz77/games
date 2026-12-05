@@ -9,6 +9,9 @@ var _tex: GradientTexture2D
 var _p: Array = []
 var _t := 0.0
 var active := true  # false = nowy dym przestaje się wydobywać, stary dogasa
+var _flowing := true  # losowe przerwy w wydobywaniu
+var _phase_left := 0.0
+var _acc := 0.0
 
 
 func _ready() -> void:
@@ -24,30 +27,42 @@ func _ready() -> void:
 	_tex.height = 64
 	for i in COUNT:
 		_p.append({
-			"born": LIFE * i / COUNT,
+			"born": INF,
 			"ph": randf_range(-0.25, 0.25),
 			"amp": randf_range(0.93, 1.07),
 			"freq": 0.36,
 			"drift": 0.2,
 			"sz": randf_range(0.9, 1.1),
 		})
+	_phase_left = randf_range(10.0, 20.0)
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	_phase_left -= delta
+	if _phase_left <= 0.0:
+		_flowing = not _flowing
+		_phase_left = randf_range(10.0, 20.0) if _flowing else randf_range(2.0, 4.0)
+	if active and _flowing:
+		_acc += delta
+	var step := LIFE / COUNT
+	while _acc >= step:
+		_acc -= step
+		for pc in _p:
+			if float(pc["born"]) == INF:
+				pc["born"] = _t
+				break
 	queue_redraw()
 
 
 func _draw() -> void:
 	for pc in _p:
-		var age: float = _t - float(pc["born"])
-		if age < 0.0:
+		if float(pc["born"]) == INF:
 			continue
+		var age: float = _t - float(pc["born"])
 		if age >= LIFE:
-			if not active:
-				continue
-			pc["born"] = _t
-			age = 0.0
+			pc["born"] = INF
+			continue
 		var k := age / LIFE
 		var x: float = float(pc["drift"]) * age + sin(age * float(pc["freq"]) + float(pc["ph"])) * (2.0 + 12.0 * k) * float(pc["amp"])
 		var y := -age * RISE

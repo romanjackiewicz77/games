@@ -14,8 +14,8 @@ func _ready() -> void:
 	add_to_group("smoke")
 	var s := 1.0
 	var l := get_parent()
-	if "char_scale" in l:
-		s = l.char_scale
+	if "fx_scale" in l:
+		s = l.fx_scale
 	radius *= s
 	scale = Vector2.ONE * s
 	for i in 28:

@@ -769,9 +769,9 @@ func _draw() -> void:
 		for tg in _arrow_targets:
 			var to: Vector2 = tg - position
 			var dir := to.normalized()
-			draw_line(dir * RADIUS, to, arrow_col, 3.0)
-			draw_line(to, to - dir.rotated(0.5) * 24.0, arrow_col, 3.0)
-			draw_line(to, to - dir.rotated(-0.5) * 24.0, arrow_col, 3.0)
+			draw_line(dir * RADIUS, to, arrow_col, 2.0)
+			draw_line(to, to - dir.rotated(0.5) * 15.6, arrow_col, 2.0)
+			draw_line(to, to - dir.rotated(-0.5) * 15.6, arrow_col, 2.0)
 	if _t < SPAWN_SHIELD:
 		col = Color(0.3, 0.8, 1.0) if int(_t * 8.0) % 2 == 0 else Color(1, 1, 1)
 	if _flash > 0.0:
@@ -798,7 +798,8 @@ func _draw() -> void:
 func _draw_bubble(text: String) -> void:
 	var font := ThemeDB.fallback_font
 	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
-	var rect := Rect2(Vector2(-size.x * 0.5 - 12.0, -RADIUS - 46.0 - size.y), size + Vector2(24.0, 14.0))
+	var rect := Rect2(Vector2(-size.x * 0.5 - 12.0, -46.0 - size.y), size + Vector2(24.0, 14.0))
+	draw_set_transform(Vector2(0, -RADIUS), 0.0, Vector2.ONE * 0.65)
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(1, 1, 1, 0.95)
 	box.border_color = Color(0.1, 0.1, 0.1)
@@ -812,6 +813,7 @@ func _draw_bubble(text: String) -> void:
 	draw_line(Vector2(10, tail_y - 1.0), Vector2(0, tail_y + 14.0), Color(0.1, 0.1, 0.1), 2.0)
 	draw_string(font, rect.position + Vector2(12.0, size.y + 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
 		Color(0.05, 0.05, 0.05))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_fov() -> void:

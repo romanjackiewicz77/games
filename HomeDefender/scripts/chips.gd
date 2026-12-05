@@ -10,8 +10,8 @@ var _age := 0.0
 
 func _ready() -> void:
 	var _l := get_parent()
-	if "char_scale" in _l:
-		scale = Vector2.ONE * _l.char_scale
+	if "fx_scale" in _l:
+		scale = Vector2.ONE * _l.fx_scale
 	for i in 20:
 		var dir := normal.rotated(randf_range(-1.1, 1.1))
 		_chips.append({"dir": dir, "speed": randf_range(94.0, 229.0), "size": randf_range(2.5, 5.0)})

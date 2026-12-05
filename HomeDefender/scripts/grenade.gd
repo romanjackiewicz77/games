@@ -108,7 +108,7 @@ func _explode() -> void:
 func _draw() -> void:
 	if _boom < 0.0:
 		draw_set_transform(Vector2.ZERO, _spin)
-		var gs: float = get_parent().char_scale if "char_scale" in get_parent() else 1.0
+		var gs: float = get_parent().fx_scale if "fx_scale" in get_parent() else 1.0
 		draw_texture_rect(ICON, Rect2(Vector2(-10, -10) * gs, Vector2(20, 20) * gs), false, Color(1.0, 0.6, 0.6) if hostile else Color.WHITE)
 		return
 	var k := _boom / BOOM_TIME

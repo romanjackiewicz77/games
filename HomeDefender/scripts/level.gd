@@ -15,11 +15,12 @@ var _astar: AStarGrid2D
 const TILE := 12.0
 
 const MAP_DEFS := [
-	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 0.648, "zoom": 0.797},
-	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2", "scale": 0.5184, "zoom": 0.952},
+	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 0.5832, "fx": 0.648, "zoom": 0.797},
+	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2", "scale": 0.46656, "fx": 0.5184, "zoom": 0.952},
 ]
 var map_index := 0
 var char_scale := 1.0  # rozmiar gracza i przeciwników
+var fx_scale := 1.0  # rozmiar dropów, dymu, krwi, pocisków itd.
 var cam_zoom := 0.797
 
 @export_file("*.txt") var map_path := "res://maps/map_01.txt"
@@ -65,6 +66,7 @@ func _ready() -> void:
 	plan_path = MAP_DEFS[map_index]["plan"]
 	plan_roi = MAP_DEFS[map_index]["roi"]
 	char_scale = MAP_DEFS[map_index]["scale"]
+	fx_scale = MAP_DEFS[map_index]["fx"]
 	cam_zoom = MAP_DEFS[map_index]["zoom"]
 	_load_map()
 	_build_rooms()

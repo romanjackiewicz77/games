@@ -20,8 +20,8 @@ const FLY_TIME := 0.35
 
 func _ready() -> void:
 	var l := get_parent()
-	if "char_scale" in l:
-		scale = Vector2.ONE * l.char_scale
+	if "fx_scale" in l:
+		scale = Vector2.ONE * l.fx_scale
 
 
 func _process(delta: float) -> void:

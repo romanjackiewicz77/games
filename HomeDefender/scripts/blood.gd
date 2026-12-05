@@ -12,6 +12,7 @@ var _drops: Array = []
 
 
 func _ready() -> void:
+	add_to_group("blood")
 	for i in 26:
 		var off := Vector2.from_angle(randf() * TAU) * randf_range(0.0, 34.0)
 		_blobs.append({"p": off, "r": 2.0 + pow(randf(), 2.5) * 12.0})

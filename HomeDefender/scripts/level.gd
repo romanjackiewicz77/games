@@ -513,6 +513,7 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 	if not extra:
 		director.boosted = false
 		director.clear_bodies()
+		get_tree().call_group("blood", "queue_free")
 		_start_event()
 	var zones := _entry_zones()
 	if wave == 1 and not extra:

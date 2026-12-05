@@ -139,7 +139,8 @@ func _items() -> Array:
 		for i in range(1, _maps.get_child_count()):
 			ml.append(_maps.get_child(i))
 		return ml
-	if _settings.visible: = [_settings.get_child(1), _gm]
+	if _settings.visible:
+		var l: Array = [_settings.get_child(1), _gm]
 		if _gvol.visible:
 			l.append(_gvol)
 		l.append(_settings.get_child(4))

@@ -15,12 +15,12 @@ var _astar: AStarGrid2D
 const TILE := 12.0
 
 const MAP_DEFS := [
-	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 0.648, "zoom": 0.693},
-	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2", "scale": 0.5184, "zoom": 0.828},
+	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 0.648, "zoom": 0.797},
+	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2", "scale": 0.5184, "zoom": 0.952},
 ]
 var map_index := 0
 var char_scale := 1.0  # rozmiar gracza i przeciwników
-var cam_zoom := 0.693
+var cam_zoom := 0.797
 
 @export_file("*.txt") var map_path := "res://maps/map_01.txt"
 @export var plan_path := "res://maps/game_map_01.png"

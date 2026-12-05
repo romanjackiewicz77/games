@@ -529,6 +529,7 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 		e.killed.connect(func(xp):
 			player.xp += xp
 			_spawn_pickup(_drop_type(), e.position, true)
+			Sfx.play_at("coin_drop", e.position)
 			if randf() < 0.15:
 				_spawn_pickup("silencer", e.position, true))
 		add_child(e)

@@ -33,6 +33,7 @@ static func _build() -> void:
 	_sounds["bounce"] = _tone(900.0, 0.05, 40.0, 0.4)
 	_sounds["step"] = _noise(0.05, 40.0, 0.25, 80.0)
 	_sounds["knife"] = _noise(0.15, 12.0, 0.4, 0.0, true)
+	_sounds["coin_drop"] = _tone(1800.0, 0.15, 12.0, 0.4)
 	for k in 3:
 		_sounds["pick%d" % (k + 1)] = _cash()
 	_sounds["kill"] = _tone(180.0, 0.14, 14.0, 0.5, 90.0)

@@ -11,6 +11,8 @@ const MAP_PLANS := ["res://maps/game_map_01.png"]  # plan do podglądu, w tej sa
 const MAP_DESCS := ["Defend the family apartment against waves of intruders. They enter through the red entrances and search the rooms. A single hit kills, and without a medkit you bleed out after 90 s. Ammo is scarce, so use the knife from behind, smoke grenades and cover."]
 var _map_desc: Label
 var _play: Button
+var _count := 0.0
+var _count_label: Label
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
 var level: Node
@@ -142,6 +144,17 @@ func _build_preview(root: Control) -> void:
 	_preview.offset_top = 80.0
 	_preview.offset_bottom = 640.0
 	root.add_child(_preview)
+	_count_label = _label("", 22, BLOOD)
+	_count_label.visible = false
+	_count_label.size = Vector2(360, 34)
+	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cb := StyleBoxFlat.new()
+	cb.bg_color = Color(1, 1, 1, 0.92)
+	cb.content_margin_left = 8
+	cb.content_margin_right = 8
+	_count_label.add_theme_stylebox_override("normal", cb)
+	root.add_child(_count_label)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5)
 	col.custom_minimum_size = Vector2(660, 0)
@@ -207,6 +220,12 @@ func _items() -> Array:
 
 
 func _process(d: float) -> void:
+	if _count > 0.0:
+		_count -= d
+		if _count <= 0.0:
+			_begin()
+			return
+		_count_label.text = "Show them who's boss!   %d" % ceili(_count)
 	var items := _items()
 	_sel = clampi(_sel, 0, items.size() - 1)
 	var r: Rect2 = (items[_sel] as Control).get_global_rect()
@@ -214,6 +233,8 @@ func _process(d: float) -> void:
 		_tint(items[i], BLOOD if i == _sel else Color.BLACK)
 	var gap := 30.0 if items[_sel] == _play else 42.0
 	_pointer.position = Vector2(r.position.x - gap, r.position.y + minf(r.size.y, 34.0) * 0.5 - 12.0)
+	if _count > 0.0:
+		_count_label.position = Vector2(_pointer.position.x - _count_label.size.x - 10.0, _pointer.position.y + 12.0 - _count_label.size.y * 0.5)
 	_preview.visible = _maps.visible
 	if _maps.visible and _sel < MAPS.size():
 		_map_title.text = MAPS[_sel]
@@ -332,6 +353,14 @@ func _toggle_help() -> void:
 
 
 func _start() -> void:
+	if _count > 0.0:
+		return
+	_count = 3.0
+	_sel = MAPS.size()
+	_count_label.visible = true
+
+
+func _begin() -> void:
 	level.started = true
 	Sfx.enter_game()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -340,6 +369,9 @@ func _start() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _count > 0.0:
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		Sfx.play("reload", MENU_DB)
 		if _settings.visible:

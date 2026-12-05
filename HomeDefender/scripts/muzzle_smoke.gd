@@ -9,8 +9,6 @@ var _tex: GradientTexture2D
 var _p: Array = []
 var _t := 0.0
 var active := true  # false = nowy dym przestaje się wydobywać, stary dogasa
-var _flowing := true  # losowe przerwy w wydobywaniu
-var _phase_left := 0.0
 var _acc := 0.0
 
 
@@ -34,16 +32,11 @@ func _ready() -> void:
 			"drift": 0.2,
 			"sz": randf_range(0.9, 1.1),
 		})
-	_phase_left = randf_range(10.0, 20.0)
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	_phase_left -= delta
-	if _phase_left <= 0.0:
-		_flowing = not _flowing
-		_phase_left = randf_range(10.0, 20.0) if _flowing else randf_range(2.0, 4.0)
-	if active and _flowing:
+	if active:
 		_acc += delta
 	var step := LIFE / COUNT
 	while _acc >= step:
@@ -74,6 +67,6 @@ func _draw() -> void:
 		else:
 			a = lerpf(0.4, 0.0, (k - 0.85) / 0.15)
 		a *= 0.2
-		var sz := 64.0 * lerpf(0.1, 0.55, k) * float(pc["sz"])
+		var sz := 64.0 * lerpf(0.15, 0.825, k) * float(pc["sz"])
 		var c := Color(0.3, 0.3, 0.32).lerp(Color(0.7, 0.7, 0.72), k)
 		draw_texture_rect(_tex, Rect2(Vector2(x, y) - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false, Color(c, a))

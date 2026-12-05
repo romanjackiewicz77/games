@@ -40,6 +40,7 @@ static func _build() -> void:
 	_sounds["alarm"] = _siren()
 	_sounds["reload"] = _reload_sound(false)
 	_sounds["rack"] = _reload_sound(true)
+	_sounds["shotgun_reload"] = _reload_sound(false)
 	for k in 5:
 		_sounds["groan%d" % (k + 1)] = _groan(95.0 + 22.0 * k, 0.7 + 0.12 * k, 4.0 + k, 0.5 + 0.35 * (k % 3))
 	_sounds["click"] = _tone(600.0, 0.04, 40.0, 0.3)

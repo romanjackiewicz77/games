@@ -278,11 +278,12 @@ func _update_reload(delta: float) -> void:
 				var n := mini(MAG_SIZE, ammo_reserve)
 				ammo = n
 				ammo_reserve -= n
-			Sfx.play("rack")
+			if weapon != 1:
+				Sfx.play("rack")
 	elif not dead and weapon_ammo() <= 0 and weapon_reserve() > 0:
 		_reload_total = SHOTGUN_RELOAD if weapon == 1 else PISTOL_RELOAD
 		reload_left = _reload_total
-		Sfx.play("reload")
+		Sfx.play("shotgun_reload" if weapon == 1 else "reload")
 
 
 func _physics_process(delta: float) -> void:

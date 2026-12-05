@@ -203,6 +203,7 @@ func _muzzle_smoke(pos: Vector2) -> CPUParticles2D:
 	ramp.add_point(0.65, Color(0.5, 0.5, 0.52, 0.25))
 	ramp.set_color(ramp.get_point_count() - 1, Color(0.7, 0.7, 0.72, 0.0))
 	p.color_ramp = ramp
+	p.speed_scale = 0.5
 	p.emitting = true
 	return p
 

@@ -27,9 +27,9 @@ func _draw_icon(ic: Control, cell: int) -> void:
 				if player.silencer:
 					ic.draw_rect(Rect2(28, 9, 6, 7), Color(0.45, 0.45, 0.5))
 		3:
-			ic.draw_texture_rect(SHELLS_ICON, r, false)
+			ic.draw_texture_rect(SHELLS_ICON, r.grow(-3.4), false)
 		4:
-			ic.draw_texture_rect(GRENADE_ICON, r, false)
+			ic.draw_texture_rect(GRENADE_ICON, r.grow(-3.4), false)
 		5:
 			ic.draw_texture_rect(MEDKIT_ICON, r, false)
 var _center: Label

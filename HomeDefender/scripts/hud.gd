@@ -46,8 +46,25 @@ func _ready() -> void:
 	line.anchor_right = 1.0
 	line.anchor_bottom = 1.0
 	line.offset_top = -BAR_HEIGHT
-	line.offset_bottom = -BAR_HEIGHT + 3.0
+	line.offset_bottom = -BAR_HEIGHT + 9.0
 	add_child(line)
+	# cieniowanie: półprzezroczyste pasy nad linią (na polu gry) i pod nią (na pasku)
+	for i in 8:
+		var al := 0.45 * (1.0 - i / 8.0)
+		for side in [-1, 1]:
+			var sh := ColorRect.new()
+			sh.color = Color(0, 0, 0, al)
+			sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sh.anchor_top = 1.0
+			sh.anchor_right = 1.0
+			sh.anchor_bottom = 1.0
+			if side < 0:
+				sh.offset_bottom = -BAR_HEIGHT - i * 2.0
+				sh.offset_top = sh.offset_bottom - 2.0
+			else:
+				sh.offset_top = -BAR_HEIGHT + 9.0 + i * 2.0
+				sh.offset_bottom = sh.offset_top + 2.0
+			add_child(sh)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.anchor_top = 1.0

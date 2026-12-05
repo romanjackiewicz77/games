@@ -1,9 +1,9 @@
 extends Node2D
 ## Dym unoszący się z lufy: powoli w górę, wijący się slalomem, rosnący i zanikający.
 
-const COUNT := 32
-const LIFE := 14.0
-const RISE := 5.5
+const COUNT := 70
+const LIFE := 140.0
+const RISE := 4.5
 
 var _tex: GradientTexture2D
 var _p: Array = []
@@ -24,11 +24,11 @@ func _ready() -> void:
 	_tex.height = 64
 	for i in COUNT:
 		_p.append({
-			"born": -LIFE * i / COUNT,
+			"born": LIFE * i / COUNT,
 			"ph": randf() * TAU,
 			"amp": randf_range(0.8, 1.2),
-			"freq": randf_range(0.9, 1.3),
-			"drift": randf_range(0.2, 0.7),
+			"freq": 			randf_range(0.30, 0.42),
+						"drift": randf_range(0.1, 0.3),
 			"sz": randf_range(0.8, 1.2),
 		})
 
@@ -41,19 +41,21 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	for pc in _p:
 		var age: float = _t - float(pc["born"])
+		if age < 0.0:
+			continue
 		if age >= LIFE:
 			if not active:
 				continue
 			pc["born"] = _t
 			age = 0.0
 		var k := age / LIFE
-		var x: float = float(pc["drift"]) * age + sin(age * float(pc["freq"]) + float(pc["ph"])) * (3.0 + 11.0 * k) * float(pc["amp"])
+		var x: float = float(pc["drift"]) * age + sin(age * float(pc["freq"]) + float(pc["ph"])) * (2.0 + 8.0 * k) * float(pc["amp"])
 		var y := -age * RISE
 		var a: float
-		if k < 0.1:
-			a = lerpf(0.6, 0.55, k / 0.1)
+		if k < 0.02:
+			a = lerpf(0.0, 0.6, k / 0.02)
 		elif k < 0.65:
-			a = lerpf(0.55, 0.25, (k - 0.1) / 0.55)
+			a = lerpf(0.6, 0.25, (k - 0.02) / 0.63)
 		else:
 			a = lerpf(0.25, 0.0, (k - 0.65) / 0.35)
 		var sz := 64.0 * lerpf(0.1, 0.32, k) * float(pc["sz"])

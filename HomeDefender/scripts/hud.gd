@@ -22,7 +22,7 @@ func _draw_icon(ic: Control, cell: int) -> void:
 		3:
 			ic.draw_texture_rect(SHELLS_ICON, r.grow(-3.4), false)
 		4:
-			ic.draw_texture_rect(GRENADE_ICON, r.grow(-3.4), false)
+			ic.draw_texture_rect(GRENADE_ICON, r.grow(-6.1), false)
 		5:
 			ic.draw_texture_rect(MEDKIT_ICON, r, false)
 var _center: Label

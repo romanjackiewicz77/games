@@ -6,11 +6,13 @@ const GREEN := Color(0.2, 0.75, 0.3)
 const FONT := preload("res://fonts/kristen.ttf")
 const MENU_DB := -3.74  # głośność -35%
 const BLOOD := Color(0.6, 0.02, 0.04)
+const MAPS := ["Map 1"]  # lista dostępnych map (na razie jedna)
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
 var level: Node
 var _main: VBoxContainer
 var _help: VBoxContainer
+var _maps: VBoxContainer
 var _settings: VBoxContainer
 var _back_s: Button
 var _gm: CheckButton
@@ -68,6 +70,7 @@ func _ready() -> void:
 	_main.add_theme_constant_override("separation", 12)
 	box.add_child(_main)
 	_main.add_child(_button("START", _start))
+	_main.add_child(_button("MAPS", _toggle_maps))
 	_main.add_child(_button("SETTINGS", _toggle_settings))
 	_main.add_child(_button("CONTROLS", _toggle_help))
 	_main.add_child(_button("QUIT", func(): get_tree().quit()))
@@ -79,6 +82,14 @@ func _ready() -> void:
 	box.add_child(_help)
 	_help.add_child(_label(CONTROLS, 18, Color(0.1, 0.1, 0.1)))
 	_help.add_child(_button("BACK", _toggle_help))
+	_maps = VBoxContainer.new()
+	_maps.visible = false
+	_maps.add_theme_constant_override("separation", 14)
+	box.add_child(_maps)
+	_maps.add_child(_label("MAPS", 27, Color.BLACK))
+	for m in MAPS:
+		_maps.add_child(_button(m, _toggle_maps))
+	_maps.add_child(_button("BACK", _toggle_maps))
 	_settings = VBoxContainer.new()
 	_settings.visible = false
 	_settings.add_theme_constant_override("separation", 16)
@@ -123,14 +134,18 @@ func _ready() -> void:
 func _items() -> Array:
 	if _help.visible:
 		return [_help.get_child(1)]
-	if _settings.visible:
-		var l: Array = [_settings.get_child(1), _gm]
+	if _maps.visible:
+		var ml: Array = []
+		for i in range(1, _maps.get_child_count()):
+			ml.append(_maps.get_child(i))
+		return ml
+	if _settings.visible: = [_settings.get_child(1), _gm]
 		if _gvol.visible:
 			l.append(_gvol)
 		l.append(_settings.get_child(4))
 		l.append(_back_s)
 		return l
-	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3)]
+	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3), _main.get_child(4)]
 
 
 func _process(d: float) -> void:
@@ -243,6 +258,12 @@ func _toggle_settings() -> void:
 	Sfx.save_settings()
 
 
+func _toggle_maps() -> void:
+	_maps.visible = not _maps.visible
+	_main.visible = not _maps.visible
+	_sel = 0
+
+
 func _toggle_help() -> void:
 	_help.visible = not _help.visible
 	_main.visible = not _help.visible
@@ -265,6 +286,8 @@ func _input(event: InputEvent) -> void:
 		Sfx.play("reload", MENU_DB)
 		if _settings.visible:
 			_toggle_settings()
+		elif _maps.visible:
+			_toggle_maps()
 		elif _help.visible:
 			_toggle_help()
 		get_viewport().set_input_as_handled()

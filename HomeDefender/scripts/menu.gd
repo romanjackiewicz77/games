@@ -372,7 +372,7 @@ func _toggle_help() -> void:
 func _start() -> void:
 	if _count > 0.0:
 		return
-	_count = 5.0
+	_count = 3.0
 	_sel = MAPS.size()
 	_count_label.visible = true
 

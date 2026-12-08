@@ -7,7 +7,7 @@ const FONT := preload("res://fonts/kristen.ttf")
 const MENU_DB := -3.74  # głośność -35%
 const BLOOD := Color(0.6, 0.02, 0.04)
 const MAPS := ["Family Apartment", "Luxury Villa"]  # lista dostępnych map
-const MAP_BUILDINGS := ["res://maps/images/family_apartment_01.png", ""]  # obraz budynku na podglądzie (pusty = brak)
+const MAP_BUILDINGS := ["res://maps/images/family_apartment_01.png", "res://maps/images/villa_apartment_01.png"]  # obraz budynku na podglądzie (pusty = brak)
 const MAP_PLANS := ["res://maps/game_map_01.png", "res://maps/game_map_02.png"]  # plan do podglądu, w tej samej kolejności co MAPS
 const MAP_DESCS := [
 	"Defend the family apartment against waves of intruders. They enter through the red entrances and search the rooms. A single hit kills, and without a medkit you bleed out after 90 s. Ammo is scarce, so use the knife from behind, smoke grenades and cover.",

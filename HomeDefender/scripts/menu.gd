@@ -7,6 +7,7 @@ const FONT := preload("res://fonts/kristen.ttf")
 const MENU_DB := -3.74  # głośność -35%
 const BLOOD := Color(0.6, 0.02, 0.04)
 const MAPS := ["Family Apartment", "Luxury Villa"]  # lista dostępnych map
+const MAP_BUILDINGS := ["res://maps/images/family_apartment_01.png", ""]  # obraz budynku na podglądzie (pusty = brak)
 const MAP_PLANS := ["res://maps/game_map_01.png", "res://maps/game_map_02.png"]  # plan do podglądu, w tej samej kolejności co MAPS
 const MAP_DESCS := [
 	"Defend the family apartment against waves of intruders. They enter through the red entrances and search the rooms. A single hit kills, and without a medkit you bleed out after 90 s. Ammo is scarce, so use the knife from behind, smoke grenades and cover.",
@@ -26,6 +27,7 @@ var _main: VBoxContainer
 var _help: VBoxContainer
 var _maps: VBoxContainer
 var _preview: Control
+var _bldg: TextureRect
 var _map_title: Label
 var _map_img: TextureRect
 var _settings: VBoxContainer
@@ -188,6 +190,20 @@ func _build_preview(root: Control) -> void:
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_map_img.add_child(frame)
+	_bldg = TextureRect.new()
+	_bldg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bldg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bldg.anchor_left = 0.69
+	_bldg.anchor_top = 0.018
+	_bldg.anchor_right = 0.988
+	_bldg.anchor_bottom = 0.422
+	_bldg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map_img.add_child(_bldg)
+	var bframe := Panel.new()
+	bframe.add_theme_stylebox_override("panel", fs)
+	bframe.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bframe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bldg.add_child(bframe)
 	var play := Button.new()
 	play.text = "Play"
 	play.focus_mode = Control.FOCUS_NONE
@@ -255,6 +271,8 @@ func _process(d: float) -> void:
 		_map_title.text = MAPS[_map_sel]
 		_map_desc.text = MAP_DESCS[_map_sel]
 		_map_img.texture = load(MAP_PLANS[_map_sel])
+		_bldg.texture = load(MAP_BUILDINGS[_map_sel]) if MAP_BUILDINGS[_map_sel] != "" else null
+		_bldg.visible = _bldg.texture != null
 		_map_best.text = "Best score: %d   (wave %d)" % [level.best_score(_map_sel), level.best_wave(_map_sel)]
 
 

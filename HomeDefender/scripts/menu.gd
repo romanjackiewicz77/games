@@ -412,8 +412,10 @@ func _input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_W, KEY_UP:
 				_sel = (_sel - 1 + n) % n
+				Sfx.play("step", -4.0)
 			KEY_S, KEY_DOWN:
 				_sel = (_sel + 1) % n
+				Sfx.play("step", -4.0)
 			KEY_A, KEY_LEFT:
 				_adjust(-5.0)
 			KEY_D, KEY_RIGHT:

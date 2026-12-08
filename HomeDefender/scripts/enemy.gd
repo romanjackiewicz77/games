@@ -207,7 +207,7 @@ const TRAIL_STEP := 110.0
 var _trail_on := false
 var _trail_idx := 0
 var _trail_cd := 0.0
-var _fov_pts := PackedVector2Array()  # stożek widzenia liczony ok. 12 razy/s, nie co klatkę
+var _fov_pts := PackedVector2Array()  # stożek widzenia liczony ok. 17 razy/s, nie co klatkę
 var _fov_ok := false
 var _fov_stamp := 0
 
@@ -819,7 +819,7 @@ func _draw_bubble(text: String) -> void:
 
 func _draw_fov() -> void:
 	var now := Time.get_ticks_msec()
-	if now - _fov_stamp >= 80 or _fov_pts.is_empty():
+	if now - _fov_stamp >= 59 or _fov_pts.is_empty():
 		_fov_stamp = now + randi() % 20
 		var lvl := get_parent()
 		var np := PackedVector2Array([Vector2.ZERO])

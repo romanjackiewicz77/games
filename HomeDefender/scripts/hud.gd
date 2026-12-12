@@ -113,7 +113,7 @@ func _ready() -> void:
 	_panel.visible = false
 	cc.add_child(_panel)
 	_center = Label.new()
-	_center.add_theme_font_size_override("font_size", 40)
+	_center.add_theme_font_size_override("font_size", 26)
 	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_center.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_panel.add_child(_center)
@@ -165,7 +165,7 @@ func _build_esc_menu() -> void:
 	panel.add_child(box)
 	var title := Label.new()
 	title.text = "PAUSE"
-	title.add_theme_font_size_override("font_size", 40)
+	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", Color(0.0, 0.4, 0.1))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
@@ -258,7 +258,7 @@ func _process(_delta: float) -> void:
 		_cells[k].text = vals[k]
 	for ic in _icons:
 		ic.queue_redraw()
-	_center.add_theme_font_size_override("font_size", 52 if player.dead else 38)
+	_center.add_theme_font_size_override("font_size", 26)
 	_dim.visible = player.dead
 	if player.dead:
 		_center.text = "GAME OVER\nWave %d   Kills: %d   Score: %d\nBest score: %d\nR - restart" % [level.wave, level.kills, level.score, maxi(level.best_score(), level.score)]

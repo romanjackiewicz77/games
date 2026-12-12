@@ -81,6 +81,9 @@ func _ready() -> void:
 	bg.color = Color.WHITE
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(bg)
+	var bg3d := Control.new()
+	bg3d.set_script(load("res://scripts/menu_bg3d.gd"))
+	root.add_child(bg3d)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)

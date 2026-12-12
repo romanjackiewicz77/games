@@ -449,6 +449,23 @@ func in_shadow(pos: Vector2) -> bool:
 	return _shadow_img.get_pixel(int(u * _shadow_img.get_width()), int(v * _shadow_img.get_height())).a > 0.5
 
 
+## Cień postaci: elipsa odchylona od źródła światła w środku mapy. Wołać na początku _draw() postaci.
+func draw_char_shadow(ci: CanvasItem, radius: float) -> void:
+	var away: Vector2 = ci.position - Vector2(cols, rows) * TILE * 0.5
+	var dist := away.length()
+	if dist < 1.0:
+		return
+	var slen := clampf(dist * 0.06, radius * 0.4, radius * 2.2)
+	var ang := away.angle()
+	ci.draw_set_transform(away / dist * slen * 0.5, ang, Vector2.ONE)
+	var pts := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		pts.append(Vector2(cos(a) * (radius + slen * 0.5), sin(a) * radius))
+	ci.draw_colored_polygon(pts, Color(0, 0, 0, 0.3))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 ## Odległość (px) od `from` wzdłuż `dir` (jednostkowy) do pierwszej ściany/mebla, max `max_dist`.
 func ray_dist(from: Vector2, dir: Vector2, max_dist: float, bed_range := -1.0) -> float:
 	var p := from / TILE

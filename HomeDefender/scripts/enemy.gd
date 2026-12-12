@@ -763,6 +763,7 @@ func _pick_patrol() -> void:
 
 func _draw() -> void:
 	_draw_fov()
+	get_parent().draw_char_shadow(self, RADIUS)
 	var col: Color = Color(0.9, 0.05, 0.05) if role == Role.LEADER else KINDS[kind]["color"]
 	if _arrow_time > 0.0:
 		var arrow_col := Color(0.0, 0.4, 0.1, 0.5)

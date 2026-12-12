@@ -425,6 +425,7 @@ func muzzle_position() -> Vector2:
 func _draw() -> void:
 	var aim := Vector2.from_angle(aim_angle)
 	var mouse := get_local_mouse_position()
+	get_parent().draw_char_shadow(self, RADIUS)
 	# fala hałasu: rozszerzające się kręgi (linia 50% przezroczysta), zanikają przy granicy
 	for r in _rings:
 		var t: float = r["age"] / RING_LIFETIME

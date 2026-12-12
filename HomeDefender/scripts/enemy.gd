@@ -90,6 +90,51 @@ var stealth_kill := false
 var _stuck_time := 0.0
 var _stuck_count := 0
 var _free_time := 0.0
+var _torch: PointLight2D
+static var _torch_tex: ImageTexture
+
+
+static func _make_torch_tex() -> ImageTexture:
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var dx := (x - n * 0.5) / (n * 0.5)
+			var dy := (y - n * 0.5) / (n * 0.5)
+			var r := sqrt(dx * dx + dy * dy)
+			var v := 0.0
+			if r < 0.1:
+				v = 0.45
+			elif dx > 0.0 and r < 1.0:
+				var k := clampf(1.0 - absf(atan2(dy, dx)) / 0.42, 0.0, 1.0)
+				v = (1.0 - r) * (k * k * (3.0 - 2.0 * k))
+			img.set_pixel(x, y, Color(v, v, v, 1.0))
+	return ImageTexture.create_from_image(img)
+
+
+func set_torch(on: bool) -> void:
+	if on and _torch == null:
+		if _torch_tex == null:
+			_torch_tex = _make_torch_tex()
+		_torch = PointLight2D.new()
+		_torch.texture = _torch_tex
+		_torch.texture_scale = 3.4
+		_torch.energy = 1.3
+		_torch.color = Color(1.0, 0.95, 0.75)
+		_torch.rotation = facing
+		add_child(_torch)
+	elif not on and _torch != null:
+		_torch.queue_free()
+		_torch = null
+
+
+func has_torch() -> bool:
+	return _torch != null
+
+
+func _process(_delta: float) -> void:
+	if _torch != null:
+		_torch.rotation = facing
 
 
 func _ready() -> void:

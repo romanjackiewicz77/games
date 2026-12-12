@@ -57,6 +57,7 @@ var kills := 0
 var combo := 0
 var combo_t := 0.0
 var light := 1.0  # mnożnik zasięgu widzenia przeciwników (ciemność = 0,55)
+var _torch_t := 0.0
 var event_text := ""
 var event_time := 0.0
 var _alarm_timer := 0.0
@@ -171,6 +172,28 @@ func save_best() -> void:
 		cfg.save("user://best.cfg")
 
 
+func _update_torches() -> void:
+	var live: Array = []
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not e.is_queued_for_deletion():
+			live.append(e)
+	var allowed := live.size() / 4 if light < 1.0 else 0
+	var have := 0
+	for e in live:
+		if e.has_torch():
+			have += 1
+			if have > allowed:
+				e.set_torch(false)
+				have -= 1
+	live.shuffle()
+	for e in live:
+		if have >= allowed:
+			break
+		if not e.has_torch():
+			e.set_torch(true)
+			have += 1
+
+
 func _start_event() -> void:
 	light = 1.0
 	_alarm_timer = 0.0
@@ -200,6 +223,10 @@ func _process(delta: float) -> void:
 	if cam != null:
 		cam.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake
 	_shake = move_toward(_shake, 0.0, 60.0 * delta)
+	_torch_t -= delta
+	if _torch_t <= 0.0:
+		_torch_t = 0.5
+		_update_torches()
 	if player.dead:
 		return
 	if _alarm_timer > 0.0:

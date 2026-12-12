@@ -140,26 +140,28 @@ static func start_music() -> void:
 	_music.play.call_deferred()
 
 
-## Soundtrack: lista utworów (res://audio/music.* oraz wszystkie pliki z res://audio/music/).
+## Soundtrack: wszystkie pliki z res://audio/soundtrack/ (gdy pusto: res://audio/music.*).
 static var _tracks: Array = []
 static var _track := -1
+const TRACK_DIR := "res://audio/soundtrack"
 
 
 static func tracks() -> Array:
 	if not _tracks.is_empty():
 		return _tracks
-	for ext in ["ogg", "mp3", "wav"]:
-		if ResourceLoader.exists("res://audio/music." + ext):
-			_tracks.append("res://audio/music." + ext)
-			break
-	var files := DirAccess.get_files_at("res://audio/music") if DirAccess.dir_exists_absolute("res://audio/music") else PackedStringArray()
-	files.sort()
-	for f in files:
-		var n := f.trim_suffix(".import").trim_suffix(".remap")
-		if n.get_extension().to_lower() in ["ogg", "mp3", "wav"] and not _tracks.has("res://audio/music/" + n):
-			_tracks.append("res://audio/music/" + n)
+	if DirAccess.dir_exists_absolute(TRACK_DIR):
+		var files := DirAccess.get_files_at(TRACK_DIR)
+		files.sort()
+		for f in files:
+			var n := f.trim_suffix(".import").trim_suffix(".remap")
+			if n.get_extension().to_lower() in ["ogg", "mp3", "wav"] and not _tracks.has(TRACK_DIR + "/" + n):
+				_tracks.append(TRACK_DIR + "/" + n)
+	if _tracks.is_empty():
+		for ext in ["ogg", "mp3", "wav"]:
+			if ResourceLoader.exists("res://audio/music." + ext):
+				_tracks.append("res://audio/music." + ext)
+				break
 	return _tracks
-
 
 static func track_name(path: String) -> String:
 	if path.get_file().get_basename() == "music" and path.get_base_dir() == "res://audio":

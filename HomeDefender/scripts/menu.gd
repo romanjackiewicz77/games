@@ -19,7 +19,8 @@ var _map_desc: Label
 var _play: Button
 var _count := 0.0
 var _intro := 0.0
-const INTRO_TIME := 6.0
+var _intro_t := 0.0
+var _press: Label
 const INTROS := [
 	"FAMILY APARTMENT\n\nIt's a quiet evening. Armed intruders are breaking into your home.\nProtect your family. Stay quiet, use cover and stay alive as long as you can.",
 	"LUXURY VILLA\n\nA big house, many rooms and plenty of places to hide.\nThe intruders are professionals. Use the shadows, listen carefully and defend your home.",
@@ -251,7 +252,8 @@ func _items() -> Array:
 
 
 func _show_intro() -> void:
-	_intro = INTRO_TIME
+	_intro = 1.0
+	_intro_t = 0.0
 	_count_label.visible = false
 	var bg := ColorRect.new()
 	bg.color = Color.WHITE
@@ -266,13 +268,20 @@ func _show_intro() -> void:
 	l.add_theme_font_size_override("font_size", 34)
 	l.add_theme_color_override("font_color", Color.BLACK)
 	bg.add_child(l)
+	_press = Label.new()
+	_press.text = "Press any key to start"
+	_press.size = Vector2(1280, 40)
+	_press.position = Vector2(0, 640)
+	_press.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_press.add_theme_font_size_override("font_size", 26)
+	_press.add_theme_color_override("font_color", Color(0.0, 0.65, 0.1))
+	bg.add_child(_press)
 
 
 func _process(d: float) -> void:
 	if _intro > 0.0:
-		_intro -= d
-		if _intro <= 0.0:
-			_begin()
+		_intro_t += d
+		_press.modulate.a = 0.45 + 0.55 * (0.5 + 0.5 * sin(_intro_t * 4.0))
 		return
 	if _count > 0.0:
 		_count -= d
@@ -441,7 +450,13 @@ func _begin() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _count > 0.0 or _intro > 0.0:
+	if _intro > 0.0:
+		get_viewport().set_input_as_handled()
+		if event.is_pressed() and not event.is_echo() and (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
+			_intro = 0.0
+			_begin()
+		return
+	if _count > 0.0:
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:

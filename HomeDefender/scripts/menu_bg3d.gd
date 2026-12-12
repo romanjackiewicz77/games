@@ -31,6 +31,11 @@ var _yaw := 0.0
 var _clock := 0.0
 var _regen_t := 0.0
 var _busy := false
+var _peek_pt := Vector2(-1.0e9, -1.0e9)
+var _peek_perp := Vector2.ZERO
+var _peek_t := 0.0
+const PEEK_DUR := 4.5
+const PEEK_LEAN := 38.0
 
 
 func _ready() -> void:
@@ -110,6 +115,8 @@ func _generate() -> void:
 	_prev = Vector2i(-1, -1)
 	_pos = _center(_room)
 	_wps.clear()
+	_peek_t = 0.0
+	_peek_pt = Vector2(-1.0e9, -1.0e9)
 	_extend()
 	_yaw = (_wps[0] - _pos).angle()
 	_regen_t = 0.0
@@ -155,7 +162,13 @@ func _extend() -> void:
 	if opts.is_empty():
 		opts.append(_prev)
 	var nx: Vector2i = opts[randi() % opts.size()]
-	_wps.append(_door_point(_room, nx))
+	var dp := _door_point(_room, nx)
+	if randf() < 0.4:
+		var dir := (dp - _center(_room)).normalized()
+		_peek_pt = dp - dir * 110.0
+		_peek_perp = Vector2(-dir.y, dir.x) * (1.0 if randf() < 0.5 else -1.0)
+		_wps.append(_peek_pt)
+	_wps.append(dp)
 	_wps.append(_center(nx))
 	_prev = _room
 	_room = nx
@@ -280,9 +293,18 @@ func _process(delta: float) -> void:
 	var target: Vector2 = _wps[0]
 	var dv := target - _pos
 	var step := SPEED * delta
+	var env := 0.0
+	if _peek_t > 0.0:
+		_peek_t -= delta
+		env = sin(PI * clampf(1.0 - _peek_t / PEEK_DUR, 0.0, 1.0))
+		env = env * env * (3.0 - 2.0 * env)
+		step = 0.0
 	if dv.length() <= step:
 		_pos = target
 		_wps.pop_front()
+		if target == _peek_pt:
+			_peek_pt = Vector2(-1.0e9, -1.0e9)
+			_peek_t = PEEK_DUR
 		if _wps.size() < 2:
 			_extend()
 	else:
@@ -290,5 +312,7 @@ func _process(delta: float) -> void:
 	var look: Vector2 = _wps[0] - _pos
 	if look.length() > 1.0:
 		_yaw = lerp_angle(_yaw, look.angle(), 1.0 - exp(-3.0 * delta))
-	_cam.position = Vector3(_pos.x, EYE_H + sin(_clock * 2.2) * 0.8, _pos.y)
-	_cam.look_at(_cam.position + Vector3(cos(_yaw), 0.0, sin(_yaw)), Vector3.UP)
+	var lean := _peek_perp * PEEK_LEAN * env
+	var yaw_off := -_peek_perp.dot(Vector2(-sin(_yaw), cos(_yaw))) * 0.55 * env
+	_cam.position = Vector3(_pos.x + lean.x, EYE_H + sin(_clock * 2.2) * 0.8, _pos.y + lean.y)
+	_cam.look_at(_cam.position + Vector3(cos(_yaw + yaw_off), 0.0, sin(_yaw + yaw_off)), Vector3.UP)

@@ -259,21 +259,22 @@ func _show_intro() -> void:
 	_intro = 1.0
 	_intro_t = 0.0
 	_count_label.visible = false
+	var vp := get_viewport().get_visible_rect().size
 	var bg := ColorRect.new()
 	bg.color = Color.WHITE
-	bg.size = Vector2(1280, 720)
+	bg.size = vp
 	_intro_bg = bg
 	add_child(bg)
 	var l := Label.new()
 	l.text = INTROS[_map_sel]
-	l.position = Vector2(0, 300)
-	l.size = Vector2(1280, 320)
+	l.position = Vector2(vp.x * 0.1, vp.y * 0.42)
+	l.size = Vector2(vp.x * 0.8, vp.y * 0.44)
 	var pic := TextureRect.new()
 	pic.texture = load(MAP_BUILDINGS[_map_sel])
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.position = Vector2(440, 30)
-	pic.size = Vector2(400, 260)
+	pic.size = Vector2(600, 390)
+	pic.position = Vector2((vp.x - pic.size.x) * 0.5, vp.y * 0.04)
 	bg.add_child(pic)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -284,8 +285,8 @@ func _show_intro() -> void:
 	bg.add_child(l)
 	_press = Label.new()
 	_press.text = "Press any key to start"
-	_press.size = Vector2(1280, 40)
-	_press.position = Vector2(0, 640)
+	_press.size = Vector2(vp.x, 40)
+	_press.position = Vector2(0, vp.y * 0.9)
 	_press.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_press.add_theme_font_override("font", FONT)
 	_press.add_theme_font_size_override("font_size", 26)
@@ -471,7 +472,8 @@ func _open_quit() -> void:
 	_quit_sel = 1
 	_quit_dlg = ColorRect.new()
 	_quit_dlg.color = Color(0, 0, 0, 0.6)
-	_quit_dlg.size = Vector2(1280, 720)
+	var vp := get_viewport().get_visible_rect().size
+	_quit_dlg.size = vp
 	var box := Panel.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.93, 0.9, 0.82)
@@ -479,7 +481,7 @@ func _open_quit() -> void:
 	sb.border_color = Color.BLACK
 	box.add_theme_stylebox_override("panel", sb)
 	box.size = Vector2(460, 190)
-	box.position = Vector2(410, 265)
+	box.position = (vp - box.size) * 0.5
 	_quit_dlg.add_child(box)
 	var t := _label("Quit the game?\nAre you sure?", 26, Color.BLACK)
 	t.size = Vector2(460, 90)
@@ -508,6 +510,8 @@ func _quit_answer(i: int) -> void:
 
 
 func _quit_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		return
 	get_viewport().set_input_as_handled()
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return

@@ -1,18 +1,13 @@
 extends Control
-## Tlo menu: czarno-biala animacja 3D przelotu przez losowo generowane mieszkania.
+## Tło menu: czarno-biała animacja 3D przelotu przez wnętrza map (ściany, meble, podłoga i sufit jako krawędzie).
 
+const MAP_FILES := ["res://maps/map_01.txt", "res://maps/map_02.txt", "res://maps/map_03.txt"]
 const WALL_H := 250.0
 const FURN_H := 75.0
-const EYE_H := 150.0
+const EYE_H := 330.0
 const SPEED := 85.0
-const CLEAR := 3
-const MAP_TIME := 50.0
-const GW := 110
-const GH := 72
-const MINR := 13
-const DOOR := 8
-const T_HALL := 11
-const EDGE := 1.2
+const CLEAR := 4
+const MAP_TIME := 45.0
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 
 var _vp: SubViewport
@@ -21,18 +16,17 @@ var _holder: Node3D
 var _fade: ColorRect
 var _mat_face: StandardMaterial3D
 var _mat_line: StandardMaterial3D
-var _cols := GW
-var _rows := GH
-var _tile := 20.0
-var _ty := PackedByteArray()  # 0 podloga, 1 sciana, 2 mebel
-var _door := PackedByteArray()
-var _leaves: Array = []
+var _cols := 0
+var _rows := 0
+var _tile := 12.0
+var _ty := PackedByteArray()  # 0 podłoga, 1 ściana, 2 mebel, 3 ściana głęboko we wnętrzu (nie rysowana)
 var _clear := PackedByteArray()
 var _route := PackedVector2Array()
 var _cum := PackedFloat32Array()
 var _s := 0.0
 var _pos := Vector2.ZERO
 var _yaw := 0.0
+var _map_i := 0
 var _map_t := 0.0
 var _clock := 0.0
 var _busy := false
@@ -59,12 +53,12 @@ func _ready() -> void:
 	env.background_color = Color.WHITE
 	env.fog_enabled = true
 	env.fog_light_color = Color.WHITE
-	env.fog_density = 0.00012
+	env.fog_density = 0.0004
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_vp.add_child(we)
 	_cam = Camera3D.new()
-	_cam.fov = 85.0
+	_cam.fov = 80.0
 	_cam.near = 5.0
 	_cam.far = 6000.0
 	_vp.add_child(_cam)
@@ -80,89 +74,74 @@ func _ready() -> void:
 	_mat_line.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var veil := ColorRect.new()
 	veil.color = Color(1, 1, 1, 0.12)
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(veil)
 	_fade = ColorRect.new()
 	_fade.color = Color(1, 1, 1, 0)
-	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade)
-	_generate()
+	_load_map(randi() % MAP_FILES.size())
 
 
-func _split(x0: int, y0: int, x1: int, y1: int) -> void:
-	var w := x1 - x0
-	var h := y1 - y0
-	var cv := w >= 2 * MINR
-	var ch := h >= 2 * MINR
-	if (not cv and not ch) or (w * h < 700 and randf() < 0.55):
-		_leaves.append([x0, y0, x1, y1, false])
-		return
-	var vert := cv
-	if cv and ch:
-		vert = randf() < float(w) / float(w + h)
-	if vert:
-		var k := randi_range(x0 + MINR, x1 - MINR)
-		_split(x0, y0, k, y1)
-		_split(k, y0, x1, y1)
-	else:
-		var k2 := randi_range(y0 + MINR, y1 - MINR)
-		_split(x0, y0, x1, k2)
-		_split(x0, k2, x1, y1)
-
-
-func _find(p: PackedInt32Array, a: int) -> int:
-	while p[a] != a:
-		a = p[a]
-	return a
-
-
-func _carve_door(vertical_line: bool, k: int, lo: int, hi: int) -> bool:
-	var len_ := hi - lo
-	if len_ < DOOR + 2:
-		return false
-	var st := randi_range(lo + 1, lo + len_ - DOOR - 1)
-	for i in DOOR:
-		var x := k if vertical_line else st + i
-		var y := st + i if vertical_line else k
-		_ty[y * _cols + x] = 0
-		_door[y * _cols + x] = 1
-	return true
-
-
-func _generate() -> void:
+func _load_map(i: int) -> void:
+	_map_i = i
 	_map_t = 0.0
 	for ch in _holder.get_children():
 		ch.queue_free()
-	_cols = GW
-	_rows = GH
-	_tile = 20.0
-	_ty = PackedByteArray()
-	_ty.resize(_cols * _rows)
-	_ty.fill(1)
-	_door = PackedByteArray()
-	_door.resize(_cols * _rows)
-	_leaves = []
-	var cy := randi_range(24, GH - 1 - T_HALL - 24)
-	var hx := randi_range(55, 80)
-	_split(0, 0, GW - 1, cy)
-	_leaves.append([0, cy, hx, cy + T_HALL, true])
-	_split(hx, cy, GW - 1, cy + T_HALL)
-	_split(0, cy + T_HALL, GW - 1, GH - 1)
-	for lf in _leaves:
-		for y in range(lf[1] + 1, lf[3]):
-			for x in range(lf[0] + 1, lf[2]):
-				_ty[y * _cols + x] = 0
-	_make_doors()
-	_make_furniture()
-	_make_clear()
+	_tile = 12.0
+	var lines: Array[String] = []
+	var f := FileAccess.open(MAP_FILES[i], FileAccess.READ)
+	if f == null:
+		return
+	for line in f.get_as_text().split("\n"):
+		var text := line.strip_edges(false, true)
+		if text.begins_with("; tile_cm="):
+			_tile = float(text.substr(10))
+		if text.is_empty() or text.begins_with(";"):
+			continue
+		lines.append(text)
+	_rows = lines.size()
+	_cols = lines[0].length()
+	_ty.resize(_rows * _cols)
+	for r in _rows:
+		for c in _cols:
+			var ch := lines[r][c]
+			_ty[r * _cols + c] = 1 if ch == "#" else (2 if ch == "F" or ch == "B" else 0)
+	var open := PackedByteArray()
+	open.resize(_rows * _cols)
+	for k in open.size():
+		open[k] = 1 if _ty[k] != 1 else 0
+	var near_open := _dilate(open, 3)
+	for k in _ty.size():
+		if _ty[k] == 1 and near_open[k] == 0:
+			_ty[k] = 3
+	var blocked := PackedByteArray()
+	blocked.resize(_rows * _cols)
+	for k in blocked.size():
+		blocked[k] = 1 if _ty[k] != 0 else 0
+	for rad in range(CLEAR, -1, -1):
+		var d := _dilate(blocked, rad)
+		_clear = PackedByteArray()
+		_clear.resize(d.size())
+		var any := false
+		for k in d.size():
+			_clear[k] = 1 if d[k] == 0 else 0
+			any = any or d[k] == 0
+		if any:
+			_clear = _largest(_clear)
+			var cnt := 0
+			for v in _clear:
+				cnt += v
+			if cnt >= 800 or rad == 0:
+				break
 	_build_mesh()
-	var ids: Array[int] = []
+	var starts: Array[int] = []
 	for k in _clear.size():
 		if _clear[k] == 1:
-			ids.append(k)
-	var s: int = ids[randi() % ids.size()]
+			starts.append(k)
+	var s: int = starts[randi() % starts.size()]
 	_pos = Vector2((s % _cols + 0.5) * _tile, (s / _cols + 0.5) * _tile)
 	_route = PackedVector2Array()
 	_cum = PackedFloat32Array()
@@ -170,80 +149,7 @@ func _generate() -> void:
 	_fresh = true
 
 
-func _make_doors() -> void:
-	var n := _leaves.size()
-	var par := PackedInt32Array()
-	par.resize(n)
-	for i in n:
-		par[i] = i
-	var pairs: Array = []
-	for i in n:
-		for j in range(i + 1, n):
-			var a: Array = _leaves[i]
-			var b: Array = _leaves[j]
-			var hall: bool = a[4] or b[4]
-			if a[2] == b[0] or b[2] == a[0]:
-				var k: int = a[2] if a[2] == b[0] else a[0]
-				var lo: int = maxi(a[1], b[1]) + 1
-				var hi: int = mini(a[3], b[3])
-				if hi - lo >= DOOR + 2:
-					pairs.append([i, j, true, k, lo, hi, hall])
-			elif a[3] == b[1] or b[3] == a[1]:
-				var k2: int = a[3] if a[3] == b[1] else a[1]
-				var lo2: int = maxi(a[0], b[0]) + 1
-				var hi2: int = mini(a[2], b[2])
-				if hi2 - lo2 >= DOOR + 2:
-					pairs.append([i, j, false, k2, lo2, hi2, hall])
-	pairs.shuffle()
-	pairs.sort_custom(func(p, q): return int(p[6]) > int(q[6]))
-	for p in pairs:
-		var ra := _find(par, p[0])
-		var rb := _find(par, p[1])
-		var want := ra != rb or randf() < (0.9 if p[6] else 0.25)
-		if want and _carve_door(p[2], p[3], p[4], p[5]):
-			par[ra] = rb
-
-
-func _make_furniture() -> void:
-	for lf in _leaves:
-		var x0: int = lf[0]
-		var y0: int = lf[1]
-		var x1: int = lf[2]
-		var y1: int = lf[3]
-		if lf[4] or x1 - x0 < 16 or y1 - y0 < 16 or randf() < 0.3:
-			continue
-		for _n in randi_range(1, 2):
-			var bw := randi_range(4, 9)
-			var bh := randi_range(3, 6)
-			var bx := x0 + 1 if randf() < 0.5 else x1 - bw
-			var by := y0 + 1 if randf() < 0.5 else y1 - bh
-			var bad := false
-			for y in range(by - 3, by + bh + 3):
-				for x in range(bx - 3, bx + bw + 3):
-					if x >= 0 and y >= 0 and x < _cols and y < _rows and _door[y * _cols + x] == 1:
-						bad = true
-			if bad:
-				continue
-			for y in range(by, by + bh):
-				for x in range(bx, bx + bw):
-					_ty[y * _cols + x] = 2
-
-
-func _make_clear() -> void:
-	var blocked := PackedByteArray()
-	blocked.resize(_rows * _cols)
-	for k in blocked.size():
-		blocked[k] = 1 if _ty[k] != 0 else 0
-	for rad in range(CLEAR, -1, -1):
-		_clear = _largest(_dilate_inv(blocked, rad))
-		var cnt := 0
-		for v in _clear:
-			cnt += v
-		if cnt >= 800 or rad == 0:
-			break
-
-
-func _dilate_inv(src: PackedByteArray, rad: int) -> PackedByteArray:
+func _dilate(src: PackedByteArray, rad: int) -> PackedByteArray:
 	var tmp := PackedByteArray()
 	tmp.resize(src.size())
 	for r in _rows:
@@ -265,40 +171,7 @@ func _dilate_inv(src: PackedByteArray, rad: int) -> PackedByteArray:
 				if rr >= 0 and rr < _rows and tmp[rr * _cols + c] != 0:
 					hit = 1
 					break
-			out[r * _cols + c] = 1 - hit
-	return out
-
-
-func _largest(src: PackedByteArray) -> PackedByteArray:
-	var seen := PackedByteArray()
-	seen.resize(src.size())
-	var best: Array[int] = []
-	for k in src.size():
-		if src[k] == 0 or seen[k] == 1:
-			continue
-		var comp: Array[int] = [k]
-		seen[k] = 1
-		var h := 0
-		while h < comp.size():
-			var cur: int = comp[h]
-			h += 1
-			var cx := cur % _cols
-			var cy := cur / _cols
-			for dd in DIRS.slice(0, 4):
-				var nx: int = cx + dd.x
-				var ny: int = cy + dd.y
-				if nx < 0 or ny < 0 or nx >= _cols or ny >= _rows:
-					continue
-				var ni := ny * _cols + nx
-				if src[ni] == 1 and seen[ni] == 0:
-					seen[ni] = 1
-					comp.append(ni)
-		if comp.size() > best.size():
-			best = comp
-	var out := PackedByteArray()
-	out.resize(src.size())
-	for i in best:
-		out[i] = 1
+			out[r * _cols + c] = hit
 	return out
 
 
@@ -311,6 +184,9 @@ func _exposed(c: int, r: int, dc: int, dr: int, k: int) -> bool:
 	if k == 1:
 		return nt == 0 or nt == 2
 	return nt == 0
+
+
+const EDGE := 1.2
 
 
 func _strip(tri: PackedVector3Array, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
@@ -339,14 +215,14 @@ func _quad(faces: PackedVector3Array, edges: PackedVector3Array, p0: Vector2, p1
 	_strip(edges, la + up, lb + up, lb + up + inward, la + up + inward)
 	var base := Vector3(0.0, 12.0, 0.0)
 	_strip(edges, la + base, lb + base, lb + base + w, la + base + w)
-	var span := la.distance_to(lb)
-	var n := int(span / 60.0)
+	var len2 := la.distance_to(lb)
+	var n := int(len2 / 60.0)
 	for k in range(1, n + 1):
 		var q := la + (lb - la) * (float(k) / float(n + 1))
 		_strip(edges, q, q + u, q + u + up, q + up)
 
 
-func _wall_faces(faces: PackedVector3Array, edges: PackedVector3Array, dc: int, dr: int) -> void:
+func _wall_faces(faces: PackedVector3Array, lines: PackedVector3Array, dc: int, dr: int) -> void:
 	var horizontal := dr != 0
 	var outer_n := _rows if horizontal else _cols
 	var inner_n := _cols if horizontal else _rows
@@ -367,10 +243,10 @@ func _wall_faces(faces: PackedVector3Array, edges: PackedVector3Array, dc: int, 
 				var h := WALL_H if k == 1 else FURN_H
 				if horizontal:
 					var z := float(r + (1 if dr > 0 else 0)) * _tile
-					_quad(faces, edges, Vector2(b0 * _tile, z), Vector2((b + 1) * _tile, z), h, Vector2(0.0, -dr * 0.5))
+					_quad(faces, lines, Vector2(b0 * _tile, z), Vector2((b + 1) * _tile, z), h, Vector2(0.0, -dr * 0.5))
 				else:
 					var x := float(c + (1 if dc > 0 else 0)) * _tile
-					_quad(faces, edges, Vector2(x, b0 * _tile), Vector2(x, (b + 1) * _tile), h, Vector2(-dc * 0.5, 0.0))
+					_quad(faces, lines, Vector2(x, b0 * _tile), Vector2(x, (b + 1) * _tile), h, Vector2(-dc * 0.5, 0.0))
 			b += 1
 
 
@@ -397,16 +273,12 @@ func _build_mesh() -> void:
 			c += 1
 	var w := _cols * _tile
 	var d := _rows * _tile
-	for yy in [-1.0, WALL_H + 1.0]:
+	for yy in [-0.5]:
 		faces.append_array(PackedVector3Array([Vector3(0, yy, 0), Vector3(w, yy, 0), Vector3(w, yy, d), Vector3(0, yy, 0), Vector3(w, yy, d), Vector3(0, yy, d)]))
 	for gx in range(0, int(w) + 1, 60):
-		_flat(edges, gx - 4.0, 0.0, gx + 4.0, d, 2.0)
+		_flat(edges, gx - 1.0, 0.0, gx + 1.0, d, 0.4)
 	for gz in range(0, int(d) + 1, 60):
-		_flat(edges, 0.0, gz - 4.0, w, gz + 4.0, 2.0)
-	for gx in range(0, int(w) + 1, 120):
-		_flat(edges, gx - 4.0, 0.0, gx + 4.0, d, WALL_H - 2.0)
-	for gz in range(0, int(d) + 1, 120):
-		_flat(edges, 0.0, gz - 4.0, w, gz + 4.0, WALL_H - 2.0)
+		_flat(edges, 0.0, gz - 1.0, w, gz + 1.0, 0.4)
 	var mesh := ArrayMesh.new()
 	var arr3: Array = []
 	arr3.resize(Mesh.ARRAY_MAX)
@@ -519,18 +391,9 @@ func _switch() -> void:
 	_busy = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.8)
-	tw.tween_callback(_generate)
+	tw.tween_callback(func(): _load_map((_map_i + 1) % MAP_FILES.size()))
 	tw.tween_property(_fade, "color:a", 0.0, 0.8)
 	tw.tween_callback(func(): _busy = false)
-
-
-func _teleport() -> void:
-	var ids: Array[int] = []
-	for k in _clear.size():
-		if _clear[k] == 1:
-			ids.append(k)
-	var s: int = ids[randi() % ids.size()]
-	_pos = Vector2((s % _cols + 0.5) * _tile, (s / _cols + 0.5) * _tile)
 
 
 func _process(delta: float) -> void:
@@ -555,6 +418,48 @@ func _process(delta: float) -> void:
 	var look := _at(_s + 140.0)
 	if _pos.distance_to(look) > 5.0:
 		_yaw = lerp_angle(_yaw, (look - _pos).angle(), 1.0 - exp(-2.2 * delta))
-	var yaw := _yaw + sin(_clock * 0.5) * 0.15
-	_cam.position = Vector3(_pos.x, EYE_H + sin(_clock * 3.0) * 1.2, _pos.y)
-	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.05, sin(yaw)), Vector3.UP)
+	var yaw := _yaw + sin(_clock * 0.5) * 0.18
+	_cam.position = Vector3(_pos.x, EYE_H + sin(_clock * 0.7) * 6.0, _pos.y)
+	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.8, sin(yaw)), Vector3.UP)
+
+
+func _teleport() -> void:
+	var ids: Array[int] = []
+	for k in _clear.size():
+		if _clear[k] == 1:
+			ids.append(k)
+	var s: int = ids[randi() % ids.size()]
+	_pos = Vector2((s % _cols + 0.5) * _tile, (s / _cols + 0.5) * _tile)
+
+
+func _largest(src: PackedByteArray) -> PackedByteArray:
+	var seen := PackedByteArray()
+	seen.resize(src.size())
+	var best: Array[int] = []
+	for k in src.size():
+		if src[k] == 0 or seen[k] == 1:
+			continue
+		var comp: Array[int] = [k]
+		seen[k] = 1
+		var h := 0
+		while h < comp.size():
+			var cur: int = comp[h]
+			h += 1
+			var cx := cur % _cols
+			var cy := cur / _cols
+			for dd in DIRS.slice(0, 4):
+				var nx: int = cx + dd.x
+				var ny: int = cy + dd.y
+				if nx < 0 or ny < 0 or nx >= _cols or ny >= _rows:
+					continue
+				var ni := ny * _cols + nx
+				if src[ni] == 1 and seen[ni] == 0:
+					seen[ni] = 1
+					comp.append(ni)
+		if comp.size() > best.size():
+			best = comp
+	var out := PackedByteArray()
+	out.resize(src.size())
+	for i in best:
+		out[i] = 1
+	return out

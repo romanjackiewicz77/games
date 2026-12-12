@@ -16,7 +16,7 @@ const TILE := 12.0
 
 const MAP_DEFS := [
 	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 1.0, "fx": 1.0, "zoom": 0.5775, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
-	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2", "scale": 0.443232, "fx": 0.5184, "zoom": 0.867375, "speed": 0.534, "cross": 0.5625, "ui": 0.65, "pick": 1.05},
+	{"map": "res://maps/map_02.txt", "plan": "res://maps/game_map_02.png", "roi": Rect2(0, 0, 1536, 1020), "key": "best2", "scale": 0.3989088, "fx": 0.5184, "zoom": 0.867375, "speed": 0.534, "cross": 0.5625, "ui": 0.65, "pick": 1.05},
 ]
 var map_index := 0
 var char_scale := 1.0  # rozmiar gracza i przeciwników

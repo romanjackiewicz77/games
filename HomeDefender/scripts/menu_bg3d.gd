@@ -4,9 +4,9 @@ extends Control
 const MAP_FILES := ["res://maps/map_01.txt", "res://maps/map_02.txt", "res://maps/map_03.txt"]
 const WALL_H := 250.0
 const FURN_H := 75.0
-const EYE_H := 150.0
-const SPEED := 170.0
-const CLEAR := 8
+const EYE_H := 330.0
+const SPEED := 85.0
+const CLEAR := 4
 const MAP_TIME := 45.0
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 
@@ -58,7 +58,7 @@ func _ready() -> void:
 	we.environment = env
 	_vp.add_child(we)
 	_cam = Camera3D.new()
-	_cam.fov = 90.0
+	_cam.fov = 80.0
 	_cam.near = 5.0
 	_cam.far = 6000.0
 	_vp.add_child(_cam)
@@ -134,7 +134,7 @@ func _load_map(i: int) -> void:
 			var cnt := 0
 			for v in _clear:
 				cnt += v
-			if cnt >= 400 or rad == 0:
+			if cnt >= 800 or rad == 0:
 				break
 	_build_mesh()
 	var starts: Array[int] = []
@@ -211,6 +211,8 @@ func _quad(faces: PackedVector3Array, edges: PackedVector3Array, p0: Vector2, p1
 	_strip(edges, la + up - w, lb + up - w, lb + up, la + up)
 	_strip(edges, la, la + u, la + u + up, la + up)
 	_strip(edges, lb - u, lb, lb + up, lb - u + up)
+	var inward := -o.normalized() * 5.0
+	_strip(edges, la + up, lb + up, lb + up + inward, la + up + inward)
 	var base := Vector3(0.0, 12.0, 0.0)
 	_strip(edges, la + base, lb + base, lb + base + w, la + base + w)
 	var len2 := la.distance_to(lb)
@@ -271,16 +273,12 @@ func _build_mesh() -> void:
 			c += 1
 	var w := _cols * _tile
 	var d := _rows * _tile
-	for yy in [-0.5, WALL_H + 0.5]:
+	for yy in [-0.5]:
 		faces.append_array(PackedVector3Array([Vector3(0, yy, 0), Vector3(w, yy, 0), Vector3(w, yy, d), Vector3(0, yy, 0), Vector3(w, yy, d), Vector3(0, yy, d)]))
 	for gx in range(0, int(w) + 1, 60):
 		_flat(edges, gx - 1.0, 0.0, gx + 1.0, d, 0.4)
 	for gz in range(0, int(d) + 1, 60):
 		_flat(edges, 0.0, gz - 1.0, w, gz + 1.0, 0.4)
-	for gx in range(0, int(w) + 1, 120):
-		_flat(edges, gx - 1.0, 0.0, gx + 1.0, d, WALL_H - 0.4)
-	for gz in range(0, int(d) + 1, 120):
-		_flat(edges, 0.0, gz - 1.0, w, gz + 1.0, WALL_H - 0.4)
 	var mesh := ArrayMesh.new()
 	var arr3: Array = []
 	arr3.resize(Mesh.ARRAY_MAX)
@@ -421,8 +419,8 @@ func _process(delta: float) -> void:
 	if _pos.distance_to(look) > 5.0:
 		_yaw = lerp_angle(_yaw, (look - _pos).angle(), 1.0 - exp(-2.2 * delta))
 	var yaw := _yaw + sin(_clock * 0.5) * 0.18
-	_cam.position = Vector3(_pos.x, EYE_H + sin(_clock * 5.0) * 1.5, _pos.y)
-	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.04, sin(yaw)), Vector3.UP)
+	_cam.position = Vector3(_pos.x, EYE_H + sin(_clock * 0.7) * 6.0, _pos.y)
+	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.8, sin(yaw)), Vector3.UP)
 
 
 func _teleport() -> void:

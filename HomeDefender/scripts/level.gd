@@ -41,6 +41,8 @@ var player: CharacterBody2D
 var show_grid := false
 var overview := false
 var _plan: Texture2D
+var _shadow_tex: Texture2D
+var _shadow_img: Image
 var wave := 1
 var wins := 0
 var countdown := 0.0  # >0: odliczanie do następnej fali
@@ -80,6 +82,10 @@ func _ready() -> void:
 	_build_rooms()
 	player_start = player_spots.pick_random()
 	_plan = load(plan_path) as Texture2D
+	var sp: String = map_path.replace(".txt", "_shadow.png")
+	if ResourceLoader.exists(sp):
+		_shadow_tex = load(sp) as Texture2D
+		_shadow_img = _shadow_tex.get_image()
 	_build_collision()
 	player = PlayerScript.new()
 	player.position = player_start
@@ -434,7 +440,13 @@ func tile_char(c: int, r: int) -> String:
 
 
 func in_shadow(pos: Vector2) -> bool:
-	return tile_char(int(floor(pos.x / TILE)), int(floor(pos.y / TILE))) == "S"
+	if _shadow_img == null:
+		return false
+	var u := pos.x / (cols * TILE)
+	var v := pos.y / (rows * TILE)
+	if u < 0.0 or v < 0.0 or u >= 1.0 or v >= 1.0:
+		return false
+	return _shadow_img.get_pixel(int(u * _shadow_img.get_width()), int(v * _shadow_img.get_height())).a > 0.5
 
 
 ## Odległość (px) od `from` wzdłuż `dir` (jednostkowy) do pierwszej ściany/mebla, max `max_dist`.
@@ -658,16 +670,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
 	if _plan:
 		draw_texture_rect_region(_plan, Rect2(Vector2.ZERO, size), plan_roi)
-	for r in rows:
-		var c := 0
-		while c < cols:
-			if grid[r][c] != "S":
-				c += 1
-				continue
-			var c0 := c
-			while c < cols and grid[r][c] == "S":
-				c += 1
-			draw_rect(Rect2(Vector2(c0, r) * TILE, Vector2(c - c0, 1) * TILE), Color(0, 0, 0, 0.4))
+	if _shadow_tex:
+		draw_texture_rect(_shadow_tex, Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, 0.4))
 	if not show_grid:
 		return
 	for r in rows:

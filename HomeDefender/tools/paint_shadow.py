@@ -37,7 +37,12 @@ def main() -> None:
                 count += 1
     header = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.startswith(";")]
     path.write_text("\n".join(header + ["".join(r) for r in grid]) + "\n", encoding="utf-8")
-    print("S tiles:", count, "cyan px:", int(mask.sum()))
+    exact = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    out = np.zeros((*exact.shape, 4), np.uint8)
+    out[exact > 0] = (0, 0, 0, 255)
+    shadow_path = path.with_name(path.stem + "_shadow.png")
+    cv2.imwrite(str(shadow_path), out)
+    print("S tiles:", count, "cyan px:", int(mask.sum()), "->", shadow_path.name)
 
 
 if __name__ == "__main__":

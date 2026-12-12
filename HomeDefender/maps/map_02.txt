@@ -50,8 +50,8 @@
 ########FF#...#FF#FFFFFF#.PPPPP##.......FFFFFFF..............................FFF....FFFFFFFFFFFFFFFFFF#.............##.#########
 #######FFFF....FFFFFFFFF#.PPPPP##.......FFFFFFFF.............................FFF....FFFFFFFFFFFFFFFFFF#...F........###.#########
 #######FFFF....FFFFFFFFF#.PPPPP##.#.....FFFFFFFF.............................FFF....FFFFFFFFFFFFF#....#...#.........##.#########
-#######FFFF....FF#....FF#.PPPPP#####......FFFFFF.................FFFF#########F#.......FFFFFFFFFF#....#...######################
-#######FFFF...FFF#....FF#.PPPPP####........FFFF..................FFFFFFFFFF##FFF.......FFFFFFFFFF.........#.....#FFFFFFF########
+#######FFFF....FF#....FF#.PPPPP#####......FFFFFF.................FFFF#########F#....#..FFFFFFFFFF#....#...######################
+#######FFFF...FFF#....FF#.PPPPP####........FFFF..................FFFFFFFFFF##FFF....#..FFFFFFFFFF.........#.....#FFFFFFF########
 #######FFFF...FFF#....FF#.PPPPP###############FFF.........FFFFF..FFFFFFFFFF##FFF....#..FFFFFFFFFF...............#FFFFFFF#...####
 #######FFFF...FFF#....FF#..PPPP.###...........FFF.........FFFFF..FFFF#.....F#FFF....#.................#................##...####
 #######FFFF...FFF#....FF#............................................###..FF####....#.................#...#.......EEEEE.....####

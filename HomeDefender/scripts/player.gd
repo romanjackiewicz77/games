@@ -278,6 +278,11 @@ func take_hit(from_dir := Vector2.ZERO) -> void:
 const RING_INTERVAL := 0.4
 const RING_LIFETIME := 1.2
 var _rings: Array = []
+## Ślady termalne butów (widoczne tylko dla przeciwnika z czujnikiem termalnym).
+const PRINT_LIFE := 12.0
+var prints: Array = []
+var _print_pos := Vector2.ZERO
+var _print_left := false
 var _ring_timer := 0.0
 var crouch_lock := false
 var run_lock := false
@@ -417,6 +422,14 @@ func _process(delta: float) -> void:
 	for r in _rings:
 		r["age"] += delta
 	_rings = _rings.filter(func(r): return r["age"] < RING_LIFETIME)
+	for p in prints:
+		p["age"] += delta
+	prints = prints.filter(func(p): return p["age"] < PRINT_LIFE)
+	if not dead and velocity.length() > 20.0 and global_position.distance_to(_print_pos) >= RADIUS * 2.6:
+		_print_pos = global_position
+		_print_left = not _print_left
+		var side := velocity.normalized().orthogonal() * RADIUS * 0.5 * (1.0 if _print_left else -1.0)
+		prints.append({"pos": global_position + side, "ang": velocity.angle(), "age": 0.0})
 	queue_redraw()
 
 

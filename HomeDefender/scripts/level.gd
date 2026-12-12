@@ -581,7 +581,7 @@ func _entry_zones() -> Array:
 
 func _pick_kind(w: int) -> int:
 	if w >= 8:
-		return [2, 2, 3, 4, 5].pick_random()
+		return [2, 2, 3, 4, 5, 6].pick_random()
 	var pool := [0, 1, 2]
 	if w >= 2:
 		pool.append(3)
@@ -589,6 +589,8 @@ func _pick_kind(w: int) -> int:
 		pool.append(4)
 	if w >= 4:
 		pool.append(5)
+	if w >= 5:
+		pool.append(6)
 	return pool.pick_random()
 
 

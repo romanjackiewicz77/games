@@ -25,7 +25,8 @@ const KINDS := [
 	{"name": "Zawodowiec", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "cover": 1.0, "spread": 3.0, "fov_search": 95.0, "fov_shoot": 95.0, "xp": 40},
 	{"name": "Pancerny", "color": Color(0.35, 0.4, 0.5), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.5, "spread": 8.0, "fov_search": 60.0, "fov_shoot": 40.0, "xp": 60, "hp": 2},
 	{"name": "Szturmowiec", "color": Color(0.85, 0.15, 0.15), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.0, "spread": 14.0, "fov_search": 70.0, "fov_shoot": 60.0, "xp": 50, "pellets": 6},
-	{"name": "Snajper", "color": Color(0.1, 0.45, 0.3), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.6, "spread": 0.4, "fov_search": 40.0, "fov_shoot": 30.0, "xp": 70, "sight": 1100.0}
+	{"name": "Snajper", "color": Color(0.1, 0.45, 0.3), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.6, "spread": 0.4, "fov_search": 40.0, "fov_shoot": 30.0, "xp": 70, "sight": 1100.0},
+	{"name": "Termik", "color": Color(0.2, 0.75, 0.95), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.7, "spread": 8.0, "fov_search": 70.0, "fov_shoot": 35.0, "xp": 55, "thermal": true}
 ]
 
 enum State { SEARCH, ALERT, ATTACK }
@@ -183,6 +184,51 @@ func _hear(pos: Vector2) -> void:
 	_last_known = pos
 	state = State.ALERT
 	_goto_safe(pos)
+
+
+## Czujnik termalny: ślady butów gracza w stożku. Znaleziony ślad zwołuje kolegów w promieniu 4 m.
+const THERMAL_CALL := 400.0
+var _print_cd := 0.0
+
+
+func _visible_prints() -> Array:
+	var out: Array = []
+	var lvl := get_parent()
+	var half := _fov * 0.5 + 0.1
+	for p in player.prints:
+		var d: float = position.distance_to(p["pos"])
+		if d > _sight() or absf(angle_difference(facing, (p["pos"] - position).angle())) > half:
+			continue
+		if lvl.has_line_of_sight(position, p["pos"]):
+			out.append(p)
+	return out
+
+
+func _watch_prints(delta: float) -> void:
+	_print_cd -= delta
+	if _print_cd > 0.0 or state != State.SEARCH or _flee_time > 0.0 or player.dead:
+		return
+	_print_cd = 0.3
+	var best: Dictionary = {}
+	for p in _visible_prints():
+		if best.is_empty() or p["age"] < best["age"]:
+			best = p
+	if best.is_empty():
+		return
+	_icon_time = ICON_TIME
+	say("Thermal tracks!", 2.5)
+	for o in get_parent().get_children():
+		if o != self and o.has_method("call_alert") and o.position.distance_to(position) < THERMAL_CALL:
+			o.call_alert(best["pos"])
+	call_alert(best["pos"])
+
+
+func _draw_prints() -> void:
+	for p in _visible_prints():
+		var a: float = 1.0 - p["age"] / player.PRINT_LIFE
+		draw_set_transform(p["pos"] - position, p["ang"], Vector2.ONE)
+		draw_rect(Rect2(Vector2(-RADIUS * 0.45, -RADIUS * 0.22), Vector2(RADIUS * 0.9, RADIUS * 0.44)), Color(1.0, 0.1, 0.05, 0.85 * a))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _sight() -> float:
@@ -349,7 +395,8 @@ func _physics_process(delta: float) -> void:
 	if _t >= SPAWN_SHIELD:
 		_watch_grenades(delta)
 		_watch_trail(delta)
-	if _flee_time > 0.0:
+		if KINDS[kind].has("thermal"):
+			_watch_prints(delta)
 		_flee_step(delta)
 		queue_redraw()
 		return
@@ -765,6 +812,8 @@ func _pick_patrol() -> void:
 
 func _draw() -> void:
 	_draw_fov()
+	if KINDS[kind].has("thermal"):
+		_draw_prints()
 	get_parent().draw_char_shadow(self, RADIUS)
 	var col: Color = Color(0.9, 0.05, 0.05) if role == Role.LEADER else KINDS[kind]["color"]
 	if _arrow_time > 0.0:
@@ -835,6 +884,8 @@ func _draw_fov() -> void:
 		_fov_ok = not Geometry2D.triangulate_polygon(np).is_empty()
 	var pts := _fov_pts
 	var base := Color(1, 0.1, 0.1) if state == State.ATTACK else Color(0.1, 0.85, 0.1)
+	if KINDS[kind].has("thermal") and state != State.ATTACK:
+		base = Color(1.0, 0.5, 0.0)
 	if _fov_ok:
 		draw_colored_polygon(pts, Color(base, 0.12))
 	var edge := Color(base, 0.6)

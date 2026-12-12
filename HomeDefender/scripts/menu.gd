@@ -31,6 +31,7 @@ const INTROS := [
 	"It's a quiet evening. Armed intruders are breaking into your home.\nProtect your family. Stay quiet, use cover and stay alive as long as you can.",
 	"A big house, many rooms and plenty of places to hide.\nThe intruders are professionals. Use the shadows, listen carefully and defend your home.",
 	"A modern house with wide hallways and a quiet garden.\nSomeone is coming in through the doors. Stay calm, watch the entrances and defend your home.",
+	"A symmetrical house with a quiet terrace.\nSomeone is sneaking in from the garden and the front door. Stay calm, hold the central hall and defend your home.",
 ]
 var _count_shown := 0
 var _count_label: Label

@@ -6,6 +6,9 @@ const ROWS := 3
 const WALL_H := 270.0
 const DOOR_H := 215.0
 const DOOR_W := 110.0
+const WIN_W := 130.0
+const WIN_B := 90.0
+const WIN_T := 200.0
 const T := 12.0
 const EYE_H := 160.0
 const SPEED := 70.0
@@ -172,7 +175,9 @@ func _build_mesh() -> void:
 			var a := _zs[r] - h
 			var b := _zs[r + 1] + h
 			var has := xi > 0 and xi < COLS and _door_h.has(Vector2i(xi - 1, r))
-			if not has:
+			if xi == 0 or xi == COLS:
+				_window_wall(fv, fc, lv, false, _xs[xi], a, b)
+			elif not has:
 				_box(fv, fc, lv, Vector3(_xs[xi] - h, 0, a), Vector3(_xs[xi] + h, WALL_H, b))
 			else:
 				var zc := (_zs[r] + _zs[r + 1]) * 0.5
@@ -184,7 +189,9 @@ func _build_mesh() -> void:
 			var a2 := _xs[c] - h
 			var b2 := _xs[c + 1] + h
 			var has2 := zi > 0 and zi < ROWS and _door_v.has(Vector2i(c, zi - 1))
-			if not has2:
+			if zi == 0 or zi == ROWS:
+				_window_wall(fv, fc, lv, true, _zs[zi], a2, b2)
+			elif not has2:
 				_box(fv, fc, lv, Vector3(a2, 0, _zs[zi] - h), Vector3(b2, WALL_H, _zs[zi] + h))
 			else:
 				var xc := (_xs[c] + _xs[c + 1]) * 0.5
@@ -211,6 +218,27 @@ func _build_mesh() -> void:
 	mesh.surface_set_material(0, mf)
 	mesh.surface_set_material(1, ml)
 	_holder.mesh = mesh
+
+
+func _window_wall(fv: PackedVector3Array, fc: PackedColorArray, lv: PackedVector3Array, along_x: bool, fixed: float, a: float, b: float) -> void:
+	var h := T * 0.5
+	var n := maxi(1, int((b - a) / 230.0))
+	var slot := (b - a) / n
+	_wbox(fv, fc, lv, along_x, fixed - h, fixed + h, a, b, 0.0, WIN_B)
+	_wbox(fv, fc, lv, along_x, fixed - h, fixed + h, a, b, WIN_T, WALL_H)
+	var prev := a
+	for i in n:
+		var c := a + slot * (i + 0.5)
+		_wbox(fv, fc, lv, along_x, fixed - h, fixed + h, prev, c - WIN_W * 0.5, WIN_B, WIN_T)
+		prev = c + WIN_W * 0.5
+	_wbox(fv, fc, lv, along_x, fixed - h, fixed + h, prev, b, WIN_B, WIN_T)
+
+
+func _wbox(fv: PackedVector3Array, fc: PackedColorArray, lv: PackedVector3Array, along_x: bool, f0: float, f1: float, a: float, b: float, y0: float, y1: float) -> void:
+	if along_x:
+		_box(fv, fc, lv, Vector3(a, y0, f0), Vector3(b, y1, f1))
+	else:
+		_box(fv, fc, lv, Vector3(f0, y0, a), Vector3(f1, y1, b))
 
 
 func _quad(fv: PackedVector3Array, fc: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
@@ -241,10 +269,6 @@ func _box(fv: PackedVector3Array, fc: PackedColorArray, lv: PackedVector3Array, 
 
 func _process(delta: float) -> void:
 	_clock += delta
-	for k in [2, 6, 10, 14]:
-		if _clock > k and not has_meta("s" + str(k)):
-			set_meta("s" + str(k), 1)
-			get_viewport().get_texture().get_image().save_png("C:/Users/roman/AppData/Local/Temp/q" + str(k) + ".png")
 	_regen_t += delta
 	if _regen_t > REGEN_TIME and not _busy:
 		_busy = true

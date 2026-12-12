@@ -200,8 +200,8 @@ func _ready() -> void:
 	_build_preview(root)
 	_eq = Control.new()
 	_eq.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_eq.offset_left = -600.0
-	_eq.offset_top = -280.0
+	_eq.offset_left = -325.0
+	_eq.offset_top = -160.0
 	_eq.offset_right = -50.0
 	_eq.offset_bottom = -40.0
 	_eq.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -561,7 +561,7 @@ func _fmt_time(s: float) -> String:
 
 func _draw_eq() -> void:
 	var w := _eq.size.x / EQ_BARS
-	var block := 9.0
+	var block := 5.0
 	var rows := int(_eq.size.y / block)
 	for i in EQ_BARS:
 		var lit := int(round(_eq_levels[i] * rows))
@@ -570,7 +570,7 @@ func _draw_eq() -> void:
 			var col := Color(0.88, 0.88, 0.88)
 			if r < lit:
 				col = BLOOD if r == lit - 1 else Color.BLACK
-			_eq.draw_rect(Rect2(i * w + 1.0, y + 1.0, w - 3.0, block - 2.0), col)
+			_eq.draw_rect(Rect2(i * w + 0.5, y + 0.5, w - 1.5, block - 1.0), col)
 
 
 func _update_eq(delta: float) -> void:

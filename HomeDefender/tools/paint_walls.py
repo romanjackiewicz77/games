@@ -4,7 +4,7 @@ Użycie (z folderu HomeDefender):
     python tools/paint_walls.py maps/map_02.txt maps/map_02_preview.png maps/map_02_edit.png
 
 Kolory: żółty #FFFF00 -> ściana '#', zielony #00FF00 -> wolne przejście '.'.
-Zielony zdejmuje ścianę/mebel/łóżko/cień; nie rusza startu 'P' ani wejść 'E'.
+Zielony zdejmuje ścianę/mebel/łóżko; nie rusza startu 'P', wejść 'E' ani cienia (maska _shadow.png).
 """
 import sys
 from pathlib import Path
@@ -40,7 +40,7 @@ def main() -> None:
             area = (y1 - y0) * (x1 - x0)
             w = wall[y0:y1, x0:x1].sum() / area
             f = free[y0:y1, x0:x1].sum() / area
-            if f >= MIN_COVER and f >= w and old != ".":
+            if f >= MIN_COVER and f >= w and old not in ".S":
                 grid[r][c] = "."
                 n_free += 1
             elif w >= MIN_COVER and old != "#":

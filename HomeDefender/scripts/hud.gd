@@ -13,6 +13,8 @@ const SHELLS_ICON := preload("res://items/naboje.png")
 const GRENADE_ICON := preload("res://items/granat.png")
 const MEDKIT_ICON := preload("res://items/apteczka.png")
 var _icons: Array[Control] = []
+const MENU_FONT := preload("res://fonts/kristen.ttf")
+var _font_theme: Theme
 
 
 func _draw_icon(ic: Control, cell: int) -> void:
@@ -123,6 +125,13 @@ func _ready() -> void:
 	_bleed.offset_top = 10.0
 	add_child(_bleed)
 	_build_esc_menu()
+
+
+func _get_font_theme() -> Theme:
+	if _font_theme == null:
+		_font_theme = Theme.new()
+		_font_theme.default_font = MENU_FONT
+	return _font_theme
 
 
 func _build_esc_menu() -> void:

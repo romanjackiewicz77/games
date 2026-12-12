@@ -97,6 +97,7 @@ func _explode() -> void:
 		if d < BLAST_RADIUS and lvl.has_line_of_sight(position, e.position):
 			e.hit((e.position - position).normalized())
 		elif d < NOISE_RADIUS:
+			e.scare(1.2)
 			e._hear(position)
 	var p: Node2D = lvl.player
 	if not p.dead and p.position.distance_to(position) < BLAST_RADIUS \

@@ -165,6 +165,10 @@ func hit(dir: Vector2) -> void:
 	Sfx.play_at("kill", position)
 	Sfx.play_at("groan%d" % randi_range(1, 5), position)
 	get_parent().on_enemy_killed(self)
+	for o in get_tree().get_nodes_in_group("enemies"):
+		if o != self and not o.is_queued_for_deletion() and o.position.distance_to(position) < 700.0 \
+				and get_parent().has_line_of_sight(position, o.position):
+			o.scare(0.8)
 	var blood := Node2D.new()
 	blood.set_script(BloodScript)
 	blood.position = position + dir * 10.0 if get_parent().ray_dist(position, dir.normalized(), 10.0) >= 10.0 else position
@@ -243,6 +247,29 @@ func _suppress_step(delta: float) -> void:
 		_fire()
 	if _suppress <= 0.0 and state != State.ATTACK:
 		_goto_safe(_suppress_pos)
+
+
+## Dbanie o własne życie zależne od typu (0 = lekkomyślny, 1 = bardzo ostrożny).
+## Wybuch granatu, zauważenie gracza i śmierć kolegi na oczach wzmagają ostrożność na kilka sekund.
+const CAUTION := [0.15, 0.5, 0.85, 0.4, 0.1, 0.9, 0.6]
+const FEAR_TIME := 8.0
+var _fear := 0.0
+var _wary_cd := 0.0
+
+
+func _care() -> float:
+	var c: float = CAUTION[kind]
+	return c if _fear > 0.0 else c * 0.35
+
+
+func scare(strength := 1.0) -> void:
+	_fear = maxf(_fear, FEAR_TIME * strength * (0.5 + CAUTION[kind]))
+	if _t < SPAWN_SHIELD or _dead:
+		return
+	if state == State.ATTACK and not _sees and _tac == Tac.OPEN and randf() < CAUTION[kind]:
+		_go_cover()
+	elif state == State.SEARCH:
+		_pause = maxf(_pause, CAUTION[kind] * 2.0)
 
 
 func _hear(pos: Vector2) -> void:
@@ -489,6 +516,7 @@ func _flee_step(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_flash = maxf(_flash - delta, 0.0)
+	_fear = maxf(_fear - delta, 0.0)
 	_hp_show = maxf(_hp_show - delta, 0.0)
 	if _charge > 0.0:
 		_charge -= delta
@@ -530,7 +558,7 @@ func _physics_process(delta: float) -> void:
 		State.SEARCH:
 			move_speed = _search_step(delta)
 		State.ALERT:
-			move_speed = 130.0
+			move_speed = 130.0 * (1.0 - 0.35 * _care())
 			if _path_i >= _path.size():
 				move_speed = 0.0
 				aim_target = (_last_known - position).angle()
@@ -572,7 +600,12 @@ func _physics_process(delta: float) -> void:
 						_goto(player.position)
 					move_speed = 170.0
 			else:
-				move_speed = 250.0
+				move_speed = 250.0 * (1.0 - 0.55 * _care())
+				_wary_cd -= delta
+				if _wary_cd <= 0.0 and _care() >= 0.3:
+					_wary_cd = 4.0
+					if randf() < _care():
+						_go_cover()
 				if _path_i >= _path.size():
 					_goto(_last_known)
 	_fov = deg_to_rad(KINDS[kind]["fov_shoot"] if (state == State.ATTACK and _sees) else KINDS[kind]["fov_search"])
@@ -661,6 +694,7 @@ func _update_state(delta: float) -> void:
 				facing = (player.position - position).angle()
 				_shoot_cd = randf_range(0.5, 1.0)
 				_fire()
+			_fear = maxf(_fear, FEAR_TIME * (0.5 + CAUTION[kind]))
 			_start_tactic()
 			get_parent().director.alert_group(self)
 	else:
@@ -695,7 +729,7 @@ func _can_see_player() -> bool:
 ## wychyl siÄ™ na krĂłtko, strzel i wrĂłÄ‡ do osĹ‚ony.
 func _start_tactic() -> void:
 	_tac = Tac.OPEN
-	if randf() < KINDS[kind]["cover"]:
+	if randf() < minf(KINDS[kind]["cover"] + _care(), 1.0):
 		_go_cover()
 
 
@@ -748,7 +782,7 @@ func _tactic_step(delta: float) -> Vector2:
 		Tac.TO_COVER:
 			if _path_i >= _path.size():
 				_tac = Tac.HIDE
-				_tac_timer = randf_range(1.0, 2.5)
+				_tac_timer = randf_range(1.0, 2.5) * (1.0 + _care() * 2.0)
 			return Vector2(150.0, NAN)
 		Tac.HIDE:
 			_tac_timer -= delta
@@ -757,7 +791,7 @@ func _tactic_step(delta: float) -> Vector2:
 			if _tac_timer <= 0.0:
 				if _find_peek():
 					_tac = Tac.PEEK
-					_tac_timer = 1.6
+					_tac_timer = 1.6 * (1.0 - _care() * 0.4)
 					_peek_shot = false
 				else:
 					_tac = Tac.OPEN
@@ -913,7 +947,7 @@ func _goto(target: Vector2) -> void:
 func _goto_safe(target: Vector2) -> void:
 	_goto(target)
 	_alert_hold = -1.0
-	var safe := randf_range(SAFE_DIST_MIN, SAFE_DIST_MAX)
+	var safe := randf_range(SAFE_DIST_MIN, SAFE_DIST_MAX) * (1.0 + _care())
 	for i in range(_path_i, _path.size()):
 		if _path[i].distance_to(target) <= safe:
 			_path.resize(maxi(i, _path_i))

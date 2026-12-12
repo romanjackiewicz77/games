@@ -478,7 +478,7 @@ func draw_char_shadow(ci: CanvasItem, body_radius: float) -> void:
 	if dist < 1.0:
 		return
 	var st: Vector3 = ci.get_meta("shadow_step", Vector3(ci.position.x, ci.position.y, 0.0))
-	var phase: float = st.z + Vector2(st.x, st.y).distance_to(ci.position) * 0.2275
+	var phase: float = st.z + Vector2(st.x, st.y).distance_to(ci.position) * 0.1479
 	ci.set_meta("shadow_step", Vector3(ci.position.x, ci.position.y, phase))
 	var slen := clampf(dist * 0.036, radius * 0.4, radius * 2.2) * (1.0 + 0.3 * sin(phase))
 	var ang := away.angle()

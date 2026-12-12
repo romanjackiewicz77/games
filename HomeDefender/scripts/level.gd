@@ -658,6 +658,16 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
 	if _plan:
 		draw_texture_rect_region(_plan, Rect2(Vector2.ZERO, size), plan_roi)
+	for r in rows:
+		var c := 0
+		while c < cols:
+			if grid[r][c] != "S":
+				c += 1
+				continue
+			var c0 := c
+			while c < cols and grid[r][c] == "S":
+				c += 1
+			draw_rect(Rect2(Vector2(c0, r) * TILE, Vector2(c - c0, 1) * TILE), Color(0, 0, 0, 0.4))
 	if not show_grid:
 		return
 	for r in rows:

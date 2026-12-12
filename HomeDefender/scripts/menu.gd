@@ -6,12 +6,13 @@ const GREEN := Color(0.2, 0.75, 0.3)
 const FONT := preload("res://fonts/kristen.ttf")
 const MENU_DB := -3.74  # głośność -35%
 const BLOOD := Color(0.6, 0.02, 0.04)
-const MAPS := ["Family Apartment", "Luxury Villa"]  # lista dostępnych map
-const MAP_BUILDINGS := ["res://maps/images/family_apartment_01.png", "res://maps/images/villa_apartment_01.png"]  # obraz budynku na podglądzie (pusty = brak)
-const MAP_PLANS := ["res://maps/game_map_01.png", "res://maps/game_map_02.png"]  # plan do podglądu, w tej samej kolejności co MAPS
+const MAPS := ["Family Apartment", "Luxury Villa", "Modern House"]  # lista dostępnych map
+const MAP_BUILDINGS := ["res://maps/images/family_apartment_01.png", "res://maps/images/villa_apartment_01.png", ""]  # obraz budynku na podglądzie (pusty = brak)
+const MAP_PLANS := ["res://maps/game_map_01.png", "res://maps/game_map_02.png", "res://maps/game_map_03.png"]  # plan do podglądu, w tej samej kolejności co MAPS
 const MAP_DESCS := [
 	"Defend the family apartment against waves of intruders. They enter through the red entrances and search the rooms. A single hit kills, and without a medkit you bleed out after 90 s. Ammo is scarce, so use the knife from behind, smoke grenades and cover.",
 	"A large villa with a pool terrace and a three-car garage. Intruders break in from the garden, the garage side and the pool terrace, and there are many doors and long sight lines. A single hit kills, and without a medkit you bleed out after 90 s. Hold the central hall and use the furniture as cover.",
+	"A modern single-storey house with a kitchen, a terrace, bedrooms and a central living room. Intruders enter from several sides, and the open hallways give long sight lines. A single hit kills, and without a medkit you bleed out after 90 s. Watch the doorways and use the walls and furniture as cover.",
 ]
 var _map_best: Label
 var _map_sel := 0
@@ -28,6 +29,7 @@ var _quit_btns: Array = []
 const INTROS := [
 	"It's a quiet evening. Armed intruders are breaking into your home.\nProtect your family. Stay quiet, use cover and stay alive as long as you can.",
 	"A big house, many rooms and plenty of places to hide.\nThe intruders are professionals. Use the shadows, listen carefully and defend your home.",
+	"A modern house with wide hallways and a quiet garden.\nSomeone is coming in through the doors. Stay calm, watch the entrances and defend your home.",
 ]
 var _count_shown := 0
 var _count_label: Label
@@ -270,7 +272,7 @@ func _show_intro() -> void:
 	l.position = Vector2(vp.x * 0.1, vp.y * 0.5)
 	l.size = Vector2(vp.x * 0.8, vp.y * 0.36)
 	var pic := TextureRect.new()
-	pic.texture = load(MAP_BUILDINGS[_map_sel])
+	pic.texture = load(MAP_BUILDINGS[_map_sel]) if MAP_BUILDINGS[_map_sel] != "" else null
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.size = Vector2(300, 195)

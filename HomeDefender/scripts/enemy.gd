@@ -837,7 +837,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(-26, -RADIUS - 10.0), "%d%% HP" % roundi(100.0 * _hp / _max_hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
 	if get_local_mouse_position().length() < RADIUS * 1.6:
 		var nm: String = KINDS[kind]["name"] + (" (Leader)" if role == Role.LEADER else "")
-		draw_string(ThemeDB.fallback_font, Vector2(-80, -RADIUS - 34.0), nm, HORIZONTAL_ALIGNMENT_CENTER, 160, 19, Color(0, 0, 0))
+		draw_string(ThemeDB.fallback_font, Vector2(-80, -RADIUS - 34.0), nm, HORIZONTAL_ALIGNMENT_CENTER, 160, 11 if get_parent().map_index == 1 else 19, Color(0, 0, 0))
 	if _charge > 0.0:
 		var ld := Vector2.from_angle(facing)
 		var ll: float = get_parent().ray_dist(position, ld, 1300.0)

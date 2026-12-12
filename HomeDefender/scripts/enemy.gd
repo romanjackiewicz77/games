@@ -218,9 +218,55 @@ func _watch_prints(delta: float) -> void:
 	_icon_time = ICON_TIME
 	say("Thermal tracks!", 2.5)
 	for o in get_parent().get_children():
-		if o != self and o.has_method("call_alert") and o.position.distance_to(position) < THERMAL_CALL:
-			o.call_alert(best["pos"])
-	call_alert(best["pos"])
+		if o != self and o.has_method("call_prints") and o.position.distance_to(position) < THERMAL_CALL:
+			o.call_prints(best["id"], best["pos"])
+	call_prints(best["id"], best["pos"])
+
+
+## Koledzy schodzą się do śladu, potem idą po kolejnych (nowszych) śladach w stronę gracza.
+const PRINT_NEXT := 150.0
+var _print_follow := false
+var _print_cur := 0
+var _follow_cd := 0.0
+
+
+func call_prints(id: int, pos: Vector2) -> void:
+	if state != State.SEARCH or _flee_time > 0.0:
+		return
+	_print_follow = true
+	_print_cur = id
+	_last_known = pos
+	state = State.ALERT
+	_goto(pos)
+	_alert_hold = -1.0
+
+
+func _follow_prints(delta: float) -> void:
+	if not _print_follow:
+		return
+	if state != State.ALERT or _flee_time > 0.0 or player.dead:
+		_print_follow = false
+		return
+	_follow_cd -= delta
+	if _follow_cd > 0.0 or _path_i < _path.size():
+		return
+	_follow_cd = 0.25
+	var lvl := get_parent()
+	var best: Dictionary = {}
+	for p in player.prints:
+		if p["id"] <= _print_cur or position.distance_to(p["pos"]) > PRINT_NEXT:
+			continue
+		if not lvl.has_line_of_sight(position, p["pos"]):
+			continue
+		if best.is_empty() or p["id"] > best["id"]:
+			best = p
+	if best.is_empty():
+		_print_follow = false
+		return
+	_print_cur = best["id"]
+	_last_known = best["pos"]
+	_goto(best["pos"])
+	_alert_hold = -1.0
 
 
 func _draw_prints() -> void:
@@ -395,6 +441,7 @@ func _physics_process(delta: float) -> void:
 	if _t >= SPAWN_SHIELD:
 		_watch_grenades(delta)
 		_watch_trail(delta)
+		_follow_prints(delta)
 		if KINDS[kind].has("thermal"):
 			_watch_prints(delta)
 	if _flee_time > 0.0:

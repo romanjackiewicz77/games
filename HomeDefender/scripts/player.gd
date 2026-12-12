@@ -283,6 +283,7 @@ const PRINT_LIFE := 24.0
 var prints: Array = []
 var _print_pos := Vector2.ZERO
 var _print_left := false
+var _print_id := 0
 var _ring_timer := 0.0
 var crouch_lock := false
 var run_lock := false
@@ -429,7 +430,8 @@ func _process(delta: float) -> void:
 		_print_pos = global_position
 		_print_left = not _print_left
 		var side := velocity.normalized().orthogonal() * RADIUS * 0.5 * (1.0 if _print_left else -1.0)
-		prints.append({"pos": global_position + side, "ang": velocity.angle(), "age": 0.0})
+		prints.append({"pos": global_position + side, "ang": velocity.angle(), "age": 0.0, "id": _print_id})
+		_print_id += 1
 	queue_redraw()
 
 

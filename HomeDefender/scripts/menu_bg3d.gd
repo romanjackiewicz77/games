@@ -36,6 +36,13 @@ var _peek_perp := Vector2.ZERO
 var _peek_t := 0.0
 var _glance_t := 0.0
 var _crouch_t := 0.0
+var _blood_node: MeshInstance3D
+var _blood_v := PackedVector3Array()
+var _blood_c := PackedColorArray()
+var _blood_count := 0
+var _blood_cd := 4.0
+const BLOOD_EVERY := 4.0
+const BLOOD_MAX := 160
 var _crouch_cd := 12.0
 const CROUCH_DUR := 3.5
 const CROUCH_DEPTH := 65.0
@@ -75,6 +82,8 @@ func _ready() -> void:
 	_vp.add_child(_cam)
 	_holder = MeshInstance3D.new()
 	_vp.add_child(_holder)
+	_blood_node = MeshInstance3D.new()
+	_vp.add_child(_blood_node)
 	var veil := ColorRect.new()
 	veil.color = Color(1, 1, 1, 0.2)
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -119,6 +128,11 @@ func _generate() -> void:
 				if not _has_door(a, n) and randf() < 0.3:
 					_set_door(a, n)
 	_build_mesh()
+	_blood_v.clear()
+	_blood_c.clear()
+	for i in _blood_count:
+		_add_blood()
+	_update_blood()
 	_room = Vector2i(randi() % COLS, randi() % ROWS)
 	_prev = Vector2i(-1, -1)
 	_pos = _center(_room)
@@ -288,8 +302,85 @@ func _box(fv: PackedVector3Array, fc: PackedColorArray, lv: PackedVector3Array, 
 		lv.append(c[e[1]])
 
 
+func _blob(ctr: Vector3, u: Vector3, v: Vector3, r: float, col: Color) -> void:
+	var n := 12
+	var pts: Array[Vector3] = []
+	for i in n:
+		var a := TAU * i / n
+		var rr := r * randf_range(0.55, 1.3)
+		pts.append(ctr + u * cos(a) * rr + v * sin(a) * rr)
+	for i in n:
+		_blood_v.append(ctr)
+		_blood_v.append(pts[i])
+		_blood_v.append(pts[(i + 1) % n])
+		for k in 3:
+			_blood_c.append(col)
+
+
+func _add_blood() -> void:
+	var c := randi() % COLS
+	var r := randi() % ROWS
+	var x0 := _xs[c]
+	var x1 := _xs[c + 1]
+	var z0 := _zs[r]
+	var z1 := _zs[r + 1]
+	var rad := randf_range(12.0, 38.0)
+	var col := Color(randf_range(0.3, 0.5), 0.0, 0.0)
+	var hh := T * 0.5 + 1.0
+	if randf() < 0.55:
+		var p := Vector3(randf_range(x0 + 40.0, x1 - 40.0), 0.6, randf_range(z0 + 40.0, z1 - 40.0))
+		_blob(p, Vector3.RIGHT, Vector3.BACK, rad, col)
+		for k in randi() % 3:
+			_blob(p + Vector3(randf_range(-60, 60), 0, randf_range(-60, 60)), Vector3.RIGHT, Vector3.BACK, rad * 0.25, col)
+		return
+	var side := randi() % 4
+	var outer := (side == 0 and c == 0) or (side == 1 and c == COLS - 1) or (side == 2 and r == 0) or (side == 3 and r == ROWS - 1)
+	var door := false
+	match side:
+		0: door = c > 0 and _door_h.has(Vector2i(c - 1, r))
+		1: door = c < COLS - 1 and _door_h.has(Vector2i(c, r))
+		2: door = r > 0 and _door_v.has(Vector2i(c, r - 1))
+		3: door = r < ROWS - 1 and _door_v.has(Vector2i(c, r))
+	var length := (z1 - z0) if side < 2 else (x1 - x0)
+	var t := randf_range(40.0, length - 40.0)
+	if door and absf(t - length * 0.5) < DOOR_W * 0.5 + rad + 15.0:
+		return
+	var y := randf_range(20.0, 80.0) if outer else randf_range(25.0, 200.0)
+	if outer:
+		rad = minf(rad, 25.0)
+	match side:
+		0: _blob(Vector3(x0 + hh, y, z0 + t), Vector3.UP, Vector3.BACK, rad, col)
+		1: _blob(Vector3(x1 - hh, y, z0 + t), Vector3.UP, Vector3.BACK, rad, col)
+		2: _blob(Vector3(x0 + t, y, z0 + hh), Vector3.UP, Vector3.RIGHT, rad, col)
+		3: _blob(Vector3(x0 + t, y, z1 - hh), Vector3.UP, Vector3.RIGHT, rad, col)
+
+
+func _update_blood() -> void:
+	if _blood_v.is_empty():
+		_blood_node.mesh = null
+		return
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = _blood_v
+	arr[Mesh.ARRAY_COLOR] = _blood_c
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.surface_set_material(0, mat)
+	_blood_node.mesh = m
+
+
 func _process(delta: float) -> void:
 	_clock += delta
+	_blood_cd -= delta
+	if _blood_cd <= 0.0 and _blood_count < BLOOD_MAX:
+		_blood_cd = BLOOD_EVERY
+		_blood_count += 1
+		_add_blood()
+		_update_blood()
 	_regen_t += delta
 	if _regen_t > REGEN_TIME and not _busy:
 		_busy = true

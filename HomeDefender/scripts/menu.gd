@@ -21,6 +21,7 @@ var _count := 0.0
 var _intro := 0.0
 var _intro_t := 0.0
 var _press: Label
+var _intro_bg: ColorRect
 const INTROS := [
 	"FAMILY APARTMENT\n\nIt's a quiet evening. Armed intruders are breaking into your home.\nProtect your family. Stay quiet, use cover and stay alive as long as you can.",
 	"LUXURY VILLA\n\nA big house, many rooms and plenty of places to hide.\nThe intruders are professionals. Use the shadows, listen carefully and defend your home.",
@@ -258,6 +259,7 @@ func _show_intro() -> void:
 	var bg := ColorRect.new()
 	bg.color = Color.WHITE
 	bg.size = Vector2(1280, 720)
+	_intro_bg = bg
 	add_child(bg)
 	var l := Label.new()
 	l.text = INTROS[_map_sel]
@@ -462,6 +464,12 @@ func _begin() -> void:
 func _input(event: InputEvent) -> void:
 	if _intro > 0.0:
 		get_viewport().set_input_as_handled()
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+			_intro = 0.0
+			_intro_bg.queue_free()
+			_sel = MAPS.size()
+			Sfx.play("reload", MENU_DB)
+			return
 		if event.is_pressed() and not event.is_echo() and (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
 			_intro = 0.0
 			_begin()

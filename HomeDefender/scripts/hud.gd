@@ -109,6 +109,7 @@ func _ready() -> void:
 	sb.shadow_color = Color(0, 0, 0, 0.5)
 	sb.shadow_size = 14
 	_panel.add_theme_stylebox_override("panel", sb)
+	_panel.theme = _get_font_theme()
 	_panel.visible = false
 	cc.add_child(_panel)
 	_center = Label.new()
@@ -136,6 +137,7 @@ func _get_font_theme() -> Theme:
 
 func _build_esc_menu() -> void:
 	_esc = Control.new()
+	_esc.theme = _get_font_theme()
 	_esc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_esc.visible = false
 	add_child(_esc)

@@ -51,6 +51,8 @@ def main() -> None:
                 cv2.rectangle(overlay, p1, p2, (255, 0, 255), -1)
             elif ch == "P":
                 cv2.rectangle(overlay, p1, p2, (0, 200, 0), -1)
+            elif ch == "S":
+                cv2.rectangle(overlay, p1, p2, (128, 0, 128), -1)
     view = cv2.addWeighted(overlay, 0.45, view, 0.55, 0)
 
     for i in range(0, len(rows[0]), LABEL_EVERY):

@@ -433,6 +433,10 @@ func tile_char(c: int, r: int) -> String:
 	return grid[r][c]
 
 
+func in_shadow(pos: Vector2) -> bool:
+	return tile_char(int(floor(pos.x / TILE)), int(floor(pos.y / TILE))) == "S"
+
+
 ## Odległość (px) od `from` wzdłuż `dir` (jednostkowy) do pierwszej ściany/mebla, max `max_dist`.
 func ray_dist(from: Vector2, dir: Vector2, max_dist: float, bed_range := -1.0) -> float:
 	var p := from / TILE
@@ -664,5 +668,6 @@ func _draw() -> void:
 				"F", "B": color = Color(0, 0.4, 1, 0.45)
 				"E": color = Color(1, 1, 0, 0.8)
 				"P": color = Color(0, 1, 0, 0.8)
+				"S": color = Color(0.5, 0, 0.5, 0.45)
 			if color.a > 0:
 				draw_rect(Rect2(Vector2(c, r) * TILE, Vector2(TILE, TILE)), color)

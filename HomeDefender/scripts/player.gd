@@ -27,6 +27,8 @@ const AIM_TURN_SPEED := 14.0  # rad/s, prędkość celowania (było natychmiast)
 var aim_angle := 0.0
 ## Mnożnik widoczności dla przeciwników (kucanie = 50% mniej).
 var visibility := 1.0
+var in_shadow := false
+const SHADOW_VISIBILITY := 0.35  # w cieniu wrogowie widzą gracza z 35% normalnego zasięgu
 var noise_radius := 0.0
 
 
@@ -382,7 +384,8 @@ func _physics_process(delta: float) -> void:
 	position = new_pos
 
 	_bleed(delta)
-	visibility = 0.5 if crouching else 1.0
+	in_shadow = (get_parent() as Node2D).call("in_shadow", position)
+	visibility = (0.5 if crouching else 1.0) * (SHADOW_VISIBILITY if in_shadow else 1.0)
 	var moving := velocity.length() > 10.0
 	noise_radius = 0.0
 	if moving:
@@ -442,7 +445,7 @@ func _draw() -> void:
 		line_col = Color(1.0, 0.1, 0.1, 0.6)
 	draw_line(muzzle, mouse, line_col, 1.5)
 	# postać i broń
-	draw_circle(Vector2.ZERO, RADIUS, BODY_COLOR_CROUCH if crouching else BODY_COLOR)
+	draw_circle(Vector2.ZERO, RADIUS, BODY_COLOR_CROUCH if (crouching or in_shadow) else BODY_COLOR)
 	draw_line(aim * RADIUS * 0.6, aim * MUZZLE_DIST, Color(0.85, 0.85, 0.85), 6.0)
 	if reload_left > 0.0:
 		draw_string(ThemeDB.fallback_font, Vector2(-20, -RADIUS - 12.0), "%.1f s" % reload_left, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.2, 0.5, 1.0))

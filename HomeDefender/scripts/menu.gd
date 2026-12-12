@@ -26,8 +26,8 @@ var _quit_dlg: ColorRect
 var _quit_sel := 1
 var _quit_btns: Array = []
 const INTROS := [
-	"FAMILY APARTMENT\n\nIt's a quiet evening. Armed intruders are breaking into your home.\nProtect your family. Stay quiet, use cover and stay alive as long as you can.",
-	"LUXURY VILLA\n\nA big house, many rooms and plenty of places to hide.\nThe intruders are professionals. Use the shadows, listen carefully and defend your home.",
+	"It's a quiet evening. Armed intruders are breaking into your home.\nProtect your family. Stay quiet, use cover and stay alive as long as you can.",
+	"A big house, many rooms and plenty of places to hide.\nThe intruders are professionals. Use the shadows, listen carefully and defend your home.",
 ]
 var _count_shown := 0
 var _count_label: Label
@@ -267,15 +267,24 @@ func _show_intro() -> void:
 	add_child(bg)
 	var l := Label.new()
 	l.text = INTROS[_map_sel]
-	l.position = Vector2(vp.x * 0.1, vp.y * 0.42)
-	l.size = Vector2(vp.x * 0.8, vp.y * 0.44)
+	l.position = Vector2(vp.x * 0.1, vp.y * 0.5)
+	l.size = Vector2(vp.x * 0.8, vp.y * 0.36)
 	var pic := TextureRect.new()
 	pic.texture = load(MAP_BUILDINGS[_map_sel])
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.size = Vector2(600, 390)
-	pic.position = Vector2((vp.x - pic.size.x) * 0.5, vp.y * 0.04)
+	pic.size = Vector2(300, 195)
+	pic.position = Vector2((vp.x - pic.size.x) * 0.5, vp.y * 0.1)
 	bg.add_child(pic)
+	var ttl := Label.new()
+	ttl.text = MAPS[_map_sel].to_upper()
+	ttl.position = Vector2(0, pic.position.y + pic.size.y + 8.0)
+	ttl.size = Vector2(vp.x, 60)
+	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ttl.add_theme_font_override("font", FONT)
+	ttl.add_theme_font_size_override("font_size", 44)
+	ttl.add_theme_color_override("font_color", Color.BLACK)
+	bg.add_child(ttl)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

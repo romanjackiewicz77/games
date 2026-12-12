@@ -77,7 +77,7 @@ func _ready() -> void:
 	plan_roi = MAP_DEFS[map_index]["roi"]
 	char_scale = MAP_DEFS[map_index]["scale"]
 	fx_scale = MAP_DEFS[map_index]["fx"]
-	speed_mult = MAP_DEFS[map_index]["speed"]
+	speed_mult = char_scale
 	ch_scale = MAP_DEFS[map_index]["cross"]
 	ui_scale = MAP_DEFS[map_index]["ui"]
 	pick_mult = MAP_DEFS[map_index]["pick"]

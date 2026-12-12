@@ -197,6 +197,7 @@ func _esc_close() -> void:
 
 
 func _esc_to_menu() -> void:
+	level.save_best()
 	_esc.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -204,6 +205,7 @@ func _esc_to_menu() -> void:
 
 
 func _esc_quit() -> void:
+	level.save_best()
 	get_tree().quit()
 
 

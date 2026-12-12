@@ -151,15 +151,24 @@ func best_wave(idx := -1) -> int:
 	return int(cfg.get_value(MAP_DEFS[map_index if idx < 0 else idx]["key"], "wave", 0))
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_best()
+
+
 func _on_player_died() -> void:
-	if score > best_score():
+	save_best()
+	Sfx.play("hurt")
+
+
+func save_best() -> void:
+	if score > best_score() or (score == best_score() and wave > best_wave()):
 		var cfg := ConfigFile.new()
 		cfg.load("user://best.cfg")
 		var key: String = MAP_DEFS[map_index]["key"]
 		cfg.set_value(key, "score", score)
 		cfg.set_value(key, "wave", wave)
 		cfg.save("user://best.cfg")
-	Sfx.play("hurt")
 
 
 func _start_event() -> void:

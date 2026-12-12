@@ -35,6 +35,10 @@ var _peek_pt := Vector2(-1.0e9, -1.0e9)
 var _peek_perp := Vector2.ZERO
 var _peek_t := 0.0
 var _glance_t := 0.0
+var _crouch_t := 0.0
+var _crouch_cd := 12.0
+const CROUCH_DUR := 3.5
+const CROUCH_DEPTH := 65.0
 var _glance_cd := 8.0
 var _glance_side := 1.0
 const GLANCE_DUR := 3.2
@@ -328,5 +332,16 @@ func _process(delta: float) -> void:
 		yaw_off += _glance_side * 2.7 * g * g * (3.0 - 2.0 * g)
 		if _glance_t <= 0.0:
 			_glance_cd = randf_range(10.0, 20.0)
-	_cam.position = Vector3(_pos.x + lean.x, EYE_H + sin(_clock * 2.2) * 0.8, _pos.y + lean.y)
+	_crouch_cd -= delta
+	if _crouch_t <= 0.0 and _crouch_cd <= 0.0:
+		_crouch_t = CROUCH_DUR
+	var dip := 0.0
+	if _crouch_t > 0.0:
+		_crouch_t -= delta
+		var cr := clampf(_crouch_t / CROUCH_DUR, 0.0, 1.0)
+		dip = minf(1.0, minf(cr, 1.0 - cr) * 6.0)
+		dip = dip * dip * (3.0 - 2.0 * dip) * CROUCH_DEPTH
+		if _crouch_t <= 0.0:
+			_crouch_cd = randf_range(12.0, 25.0)
+	_cam.position = Vector3(_pos.x + lean.x, EYE_H - dip + sin(_clock * 2.2) * 0.8, _pos.y + lean.y)
 	_cam.look_at(_cam.position + Vector3(cos(_yaw + yaw_off), 0.0, sin(_yaw + yaw_off)), Vector3.UP)

@@ -119,7 +119,6 @@ func _ready() -> void:
 	_main.add_child(_button("CONTROLS", _toggle_help))
 	_main.add_child(_button("QUIT", func(): get_tree().quit()))
 	_main.add_child(_spacer(10))
-	_main.add_child(_label("Best score: %d" % level.best_score(), 18, Color(0.2, 0.2, 0.2)))
 	_help = VBoxContainer.new()
 	_help.visible = false
 	_help.add_theme_constant_override("separation", 14)

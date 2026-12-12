@@ -8,7 +8,7 @@ const DOOR_H := 215.0
 const DOOR_W := 110.0
 const T := 12.0
 const EYE_H := 160.0
-const SPEED := 100.0
+const SPEED := 70.0
 const REGEN_TIME := 75.0
 const SHRINK := 0.4
 

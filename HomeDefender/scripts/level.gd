@@ -82,6 +82,7 @@ func _ready() -> void:
 	ui_scale = MAP_DEFS[map_index]["ui"]
 	pick_mult = MAP_DEFS[map_index]["pick"]
 	cam_zoom = MAP_DEFS[map_index]["zoom"]
+	RenderingServer.set_default_clear_color(Color.WHITE if map_index == 3 else Color(0.3, 0.3, 0.3))
 	_load_map()
 	_build_rooms()
 	player_start = player_spots.pick_random()

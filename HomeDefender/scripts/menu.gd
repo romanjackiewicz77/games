@@ -261,7 +261,15 @@ func _show_intro() -> void:
 	add_child(bg)
 	var l := Label.new()
 	l.text = INTROS[_map_sel]
-	l.size = bg.size
+	l.position = Vector2(0, 300)
+	l.size = Vector2(1280, 320)
+	var pic := TextureRect.new()
+	pic.texture = load(MAP_BUILDINGS[_map_sel])
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.position = Vector2(440, 30)
+	pic.size = Vector2(400, 260)
+	bg.add_child(pic)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

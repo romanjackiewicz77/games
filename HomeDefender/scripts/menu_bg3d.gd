@@ -41,6 +41,8 @@ var _blood_v := PackedVector3Array()
 var _blood_c := PackedColorArray()
 var _blood_count := 0
 var _blood_cd := 4.0
+var _blood_pending := 0
+var _blood_try := 0.0
 const BLOOD_EVERY := 4.0
 const BLOOD_MAX := 160
 var _crouch_cd := 12.0
@@ -130,8 +132,12 @@ func _generate() -> void:
 	_build_mesh()
 	_blood_v.clear()
 	_blood_c.clear()
-	for i in _blood_count:
-		_add_blood()
+	var placed := 0
+	for i in _blood_count + _blood_pending:
+		if _add_blood(randi() % COLS, randi() % ROWS, false):
+			placed += 1
+	_blood_pending = 0
+	_blood_count = placed
 	_update_blood()
 	_room = Vector2i(randi() % COLS, randi() % ROWS)
 	_prev = Vector2i(-1, -1)
@@ -317,9 +323,22 @@ func _blob(ctr: Vector3, u: Vector3, v: Vector3, r: float, col: Color) -> void:
 			_blood_c.append(col)
 
 
-func _add_blood() -> void:
-	var c := randi() % COLS
-	var r := randi() % ROWS
+func _add_blood(c: int, r: int, check: bool) -> bool:
+	var n0 := _blood_v.size()
+	_place_blood(c, r)
+	var n1 := _blood_v.size()
+	if n1 == n0:
+		return false
+	if check:
+		for i in range(n0, n1):
+			if _cam.is_position_in_frustum(_blood_v[i]):
+				_blood_v.resize(n0)
+				_blood_c.resize(n0)
+				return false
+	return true
+
+
+func _place_blood(c: int, r: int) -> void:
 	var x0 := _xs[c]
 	var x1 := _xs[c + 1]
 	var z0 := _zs[r]
@@ -376,11 +395,17 @@ func _update_blood() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_blood_cd -= delta
-	if _blood_cd <= 0.0 and _blood_count < BLOOD_MAX:
+	if _blood_cd <= 0.0:
 		_blood_cd = BLOOD_EVERY
-		_blood_count += 1
-		_add_blood()
-		_update_blood()
+		if _blood_count + _blood_pending < BLOOD_MAX:
+			_blood_pending += 1
+	_blood_try -= delta
+	if _blood_pending > 0 and _blood_try <= 0.0:
+		_blood_try = 0.25
+		if _add_blood(_room.x, _room.y, true):
+			_blood_pending -= 1
+			_blood_count += 1
+			_update_blood()
 	_regen_t += delta
 	if _regen_t > REGEN_TIME and not _busy:
 		_busy = true

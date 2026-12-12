@@ -450,15 +450,16 @@ func in_shadow(pos: Vector2) -> bool:
 
 
 ## Cień postaci: elipsa odchylona od źródła światła w środku mapy. Wołać na początku _draw() postaci.
-func draw_char_shadow(ci: CanvasItem, radius: float) -> void:
+func draw_char_shadow(ci: CanvasItem, body_radius: float) -> void:
+	var radius := body_radius * 0.9
 	var away: Vector2 = ci.position - Vector2(cols, rows) * TILE * 0.5
 	var dist := away.length()
 	if dist < 1.0:
 		return
 	var st: Vector3 = ci.get_meta("shadow_step", Vector3(ci.position.x, ci.position.y, 0.0))
-	var phase: float = st.z + Vector2(st.x, st.y).distance_to(ci.position) * 0.35
+	var phase: float = st.z + Vector2(st.x, st.y).distance_to(ci.position) * 0.2275
 	ci.set_meta("shadow_step", Vector3(ci.position.x, ci.position.y, phase))
-	var slen := clampf(dist * 0.06, radius * 0.4, radius * 2.2) * (1.0 + 0.3 * sin(phase))
+	var slen := clampf(dist * 0.036, radius * 0.4, radius * 2.2) * (1.0 + 0.3 * sin(phase))
 	var ang := away.angle()
 	ci.draw_set_transform(away / dist * slen * 0.5, ang, Vector2.ONE)
 	var pts := PackedVector2Array()

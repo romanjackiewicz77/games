@@ -35,8 +35,10 @@ var _busy := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	size = Vector2(1920, 1080)
 	var box := SubViewportContainer.new()
 	box.stretch = true
+	box.size = Vector2(1920, 1080)
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
@@ -69,12 +71,12 @@ func _ready() -> void:
 	_mat_line.albedo_color = Color.BLACK
 	var veil := ColorRect.new()
 	veil.color = Color(1, 1, 1, 0.3)
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(veil)
 	_fade = ColorRect.new()
 	_fade.color = Color(1, 1, 1, 0)
-	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade)
 	_load_map(randi() % MAP_FILES.size())

@@ -36,6 +36,10 @@ var _peek_perp := Vector2.ZERO
 var _peek_t := 0.0
 var _glance_t := 0.0
 var _crouch_t := 0.0
+var _crawl_t := 0.0
+var _crawl_cd := 20.0
+const CRAWL_DUR := 9.0
+const CRAWL_DEPTH := 128.0
 var _blood_node: MeshInstance3D
 var _blood_v := PackedVector3Array()
 var _blood_c := PackedColorArray()
@@ -43,8 +47,8 @@ var _blood_count := 0
 var _blood_cd := 4.0
 var _blood_pending := 0
 var _blood_try := 0.0
-const BLOOD_EVERY := 4.0
-const BLOOD_MAX := 160
+const BLOOD_EVERY := 3.0
+const BLOOD_MAX := 500
 var _crouch_cd := 12.0
 const CROUCH_DUR := 3.5
 const CROUCH_DEPTH := 65.0
@@ -396,7 +400,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_blood_cd -= delta
 	if _blood_cd <= 0.0:
-		_blood_cd = BLOOD_EVERY
+		_blood_cd = maxf(0.6, BLOOD_EVERY * exp(-_clock / 240.0))
 		if _blood_count + _blood_pending < BLOOD_MAX:
 			_blood_pending += 1
 	_blood_try -= delta
@@ -417,6 +421,18 @@ func _process(delta: float) -> void:
 	var target: Vector2 = _wps[0]
 	var dv := target - _pos
 	var step := SPEED * delta
+	_crawl_cd -= delta
+	if _crawl_t <= 0.0 and _crawl_cd <= 0.0 and _peek_t <= 0.0 and _crouch_t <= 0.0:
+		_crawl_t = CRAWL_DUR
+	var ce := 0.0
+	if _crawl_t > 0.0:
+		_crawl_t -= delta
+		var el := CRAWL_DUR - _crawl_t
+		ce = clampf(minf(el / 0.6, _crawl_t / 1.8), 0.0, 1.0)
+		ce = ce * ce * (3.0 - 2.0 * ce)
+		step *= lerpf(1.0, 0.35, ce)
+		if _crawl_t <= 0.0:
+			_crawl_cd = randf_range(30.0, 50.0)
 	var env := 0.0
 	if _peek_t > 0.0:
 		_peek_t -= delta
@@ -449,7 +465,7 @@ func _process(delta: float) -> void:
 		if _glance_t <= 0.0:
 			_glance_cd = randf_range(10.0, 20.0)
 	_crouch_cd -= delta
-	if _crouch_t <= 0.0 and _crouch_cd <= 0.0:
+	if _crouch_t <= 0.0 and _crouch_cd <= 0.0 and _crawl_t <= 0.0:
 		_crouch_t = CROUCH_DUR
 	var dip := 0.0
 	if _crouch_t > 0.0:
@@ -459,5 +475,9 @@ func _process(delta: float) -> void:
 		dip = dip * dip * (3.0 - 2.0 * dip) * CROUCH_DEPTH
 		if _crouch_t <= 0.0:
 			_crouch_cd = randf_range(12.0, 25.0)
-	_cam.position = Vector3(_pos.x + lean.x, EYE_H - dip + sin(_clock * 2.2) * 0.8, _pos.y + lean.y)
-	_cam.look_at(_cam.position + Vector3(cos(_yaw + yaw_off), 0.0, sin(_yaw + yaw_off)), Vector3.UP)
+	dip = maxf(dip, ce * CRAWL_DEPTH)
+	var bob := sin(_clock * 2.2) * 0.8 + sin(_clock * 3.5) * 5.0 * ce
+	_cam.position = Vector3(_pos.x + lean.x, EYE_H - dip + bob, _pos.y + lean.y)
+	var fwd := Vector3(cos(_yaw + yaw_off), 0.0, sin(_yaw + yaw_off))
+	var roll := ce * 0.3 + sin(_clock * 1.7) * 0.07 * ce
+	_cam.look_at(_cam.position + fwd, Vector3.UP.rotated(fwd, roll))

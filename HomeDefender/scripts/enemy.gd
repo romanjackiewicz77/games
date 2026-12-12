@@ -397,6 +397,7 @@ func _physics_process(delta: float) -> void:
 		_watch_trail(delta)
 		if KINDS[kind].has("thermal"):
 			_watch_prints(delta)
+	if _flee_time > 0.0:
 		_flee_step(delta)
 		queue_redraw()
 		return

@@ -3,15 +3,15 @@ extends Control
 
 const WALL_H := 250.0
 const FURN_H := 75.0
-const EYE_H := 150.0
-const SPEED := 85.0
-const CLEAR := 3
+const EYE_H := 225.0
+const SPEED := 42.0
+const CLEAR := 6
 const MAP_TIME := 50.0
-const GW := 110
-const GH := 72
-const MINR := 13
-const DOOR := 8
-const T_HALL := 11
+const GW := 140
+const GH := 90
+const MINR := 18
+const DOOR := 14
+const T_HALL := 16
 const EDGE := 1.2
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 
@@ -64,7 +64,7 @@ func _ready() -> void:
 	we.environment = env
 	_vp.add_child(we)
 	_cam = Camera3D.new()
-	_cam.fov = 85.0
+	_cam.fov = 90.0
 	_cam.near = 5.0
 	_cam.far = 6000.0
 	_vp.add_child(_cam)
@@ -557,4 +557,4 @@ func _process(delta: float) -> void:
 		_yaw = lerp_angle(_yaw, (look - _pos).angle(), 1.0 - exp(-2.2 * delta))
 	var yaw := _yaw + sin(_clock * 0.5) * 0.15
 	_cam.position = Vector3(_pos.x, EYE_H + sin(_clock * 3.0) * 1.2, _pos.y)
-	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.05, sin(yaw)), Vector3.UP)
+	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.6, sin(yaw)), Vector3.UP)

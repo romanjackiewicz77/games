@@ -835,6 +835,9 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, RADIUS + 3.0, 0.0, TAU, 24, Color(0.75, 0.8, 0.9), 4.0)
 	if _hp_show > 0.0:
 		draw_string(ThemeDB.fallback_font, Vector2(-26, -RADIUS - 10.0), "%d%% HP" % roundi(100.0 * _hp / _max_hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
+	if get_local_mouse_position().length() < RADIUS * 1.6:
+		var nm: String = KINDS[kind]["name"] + (" (Leader)" if role == Role.LEADER else "")
+		draw_string(ThemeDB.fallback_font, Vector2(-80, -RADIUS - 34.0), nm, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, Color(1, 1, 1))
 	if _charge > 0.0:
 		var ld := Vector2.from_angle(facing)
 		var ll: float = get_parent().ray_dist(position, ld, 1300.0)

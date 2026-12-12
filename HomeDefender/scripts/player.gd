@@ -279,7 +279,7 @@ const RING_INTERVAL := 0.4
 const RING_LIFETIME := 1.2
 var _rings: Array = []
 ## Ślady termalne butów (widoczne tylko dla przeciwnika z czujnikiem termalnym).
-const PRINT_LIFE := 12.0
+const PRINT_LIFE := 24.0
 var prints: Array = []
 var _print_pos := Vector2.ZERO
 var _print_left := false

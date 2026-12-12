@@ -842,6 +842,9 @@ func _draw() -> void:
 		var ld := Vector2.from_angle(facing)
 		var ll: float = get_parent().ray_dist(position, ld, 1300.0)
 		draw_line(ld * MUZZLE, ld * ll, Color(1.0, 0.05, 0.05, 0.35 + 0.5 * (1.0 - _charge / 1.2)), 2.0)
+	elif kind == 5 and state == State.SEARCH:
+		var sd := Vector2.from_angle(facing)
+		draw_line(sd * MUZZLE, sd * get_parent().ray_dist(position, sd, _sight()), Color(1.0, 0.05, 0.05, 0.3), 1.5)
 	if _say_time > 0.0:
 		_draw_bubble(_say_text)
 	draw_line(Vector2.from_angle(facing) * RADIUS * 0.6, Vector2.from_angle(facing) * MUZZLE,

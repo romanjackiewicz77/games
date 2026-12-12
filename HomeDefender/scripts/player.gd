@@ -244,6 +244,7 @@ func shoot() -> void:
 			p.pellet_size = randf_range(2.5, 5.0)
 			level.add_child(p)
 		Sfx.play("shotgun")
+		level.muzzle_flash(muzzle, Vector2.from_angle(aim_angle), 1.6)
 		level.shake(7.0)
 		shot_fired.emit(muzzle, Vector2.from_angle(aim_angle), false)
 		return
@@ -254,6 +255,7 @@ func shoot() -> void:
 	b.direction = Vector2.from_angle(aim_angle)
 	level.add_child(b)
 	Sfx.play("silenced" if silencer else "shot")
+	level.muzzle_flash(muzzle, b.direction, 0.45 if silencer else 1.0)
 	shot_fired.emit(muzzle, b.direction, silencer)
 	if silencer:
 		silencer_shots -= 1

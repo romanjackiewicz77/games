@@ -656,6 +656,7 @@ func _fire() -> void:
 			pb.speed = 1800.0
 			pb.life = 0.2
 			get_parent().add_child(pb)
+		get_parent().muzzle_flash(position + Vector2.from_angle(facing) * MUZZLE, Vector2.from_angle(facing), 1.4)
 		return
 	var b := Node2D.new()
 	b.set_script(BulletScript)
@@ -667,6 +668,7 @@ func _fire() -> void:
 	b.color = Color(1.0, 0.6, 0.1)
 	b.speed = SLOW_BULLET_SPEED if randf() < k["slow"] else BULLET_SPEED
 	get_parent().add_child(b)
+	get_parent().muzzle_flash(b.position, b.direction, 1.0)
 
 
 func say(text: String, time: float) -> void:

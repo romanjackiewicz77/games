@@ -8,6 +8,7 @@ const HudScript := preload("res://scripts/hud.gd")
 const EnemyScript := preload("res://scripts/enemy.gd")
 const START_ENEMIES := 2
 const PickupScript := preload("res://scripts/pickup.gd")
+const FlashScript := preload("res://scripts/flash.gd")
 const BED_SIGHT := 140.0  # widoczność przez łóżka: 20% zasięgu wzroku (700 px)
 const DirectorScript := preload("res://scripts/director.gd")
 var director: Node
@@ -447,6 +448,16 @@ func in_shadow(pos: Vector2) -> bool:
 	if u < 0.0 or v < 0.0 or u >= 1.0 or v >= 1.0:
 		return false
 	return _shadow_img.get_pixel(int(u * _shadow_img.get_width()), int(v * _shadow_img.get_height())).a > 0.5
+
+
+## Błysk z lufy; `size` 1.0 = zwykły strzał.
+func muzzle_flash(pos: Vector2, dir: Vector2, size: float) -> void:
+	var f := Node2D.new()
+	f.set_script(FlashScript)
+	f.position = pos
+	f.direction = dir
+	f.size = size * char_scale
+	add_child(f)
 
 
 ## Cień postaci: elipsa odchylona od źródła światła w środku mapy. Wołać na początku _draw() postaci.

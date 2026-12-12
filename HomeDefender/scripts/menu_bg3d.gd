@@ -1,0 +1,270 @@
+extends Control
+## Tło menu: biała animacja 3D przejścia z pokoju do pokoju (białe ściany, cienkie czarne krawędzie).
+
+const COLS := 4
+const ROWS := 3
+const WALL_H := 270.0
+const DOOR_H := 215.0
+const DOOR_W := 110.0
+const T := 12.0
+const EYE_H := 160.0
+const SPEED := 100.0
+const REGEN_TIME := 75.0
+const SHRINK := 0.4
+
+var _vp: SubViewport
+var _cam: Camera3D
+var _holder: MeshInstance3D
+var _fade: ColorRect
+var _xs: Array[float] = []
+var _zs: Array[float] = []
+var _door_h := {}  # Vector2i(c, r): drzwi między (c,r) i (c+1,r)
+var _door_v := {}  # Vector2i(c, r): drzwi między (c,r) i (c,r+1)
+var _room := Vector2i.ZERO
+var _prev := Vector2i(-1, -1)
+var _wps: Array[Vector2] = []
+var _pos := Vector2.ZERO
+var _yaw := 0.0
+var _clock := 0.0
+var _regen_t := 0.0
+var _busy := false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vp = SubViewport.new()
+	_vp.size = Vector2i(960, 540)
+	_vp.own_world_3d = true
+	_vp.msaa_3d = Viewport.MSAA_4X
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_vp)
+	var tr := TextureRect.new()
+	tr.texture = _vp.get_texture()
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tr)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.WHITE
+	var we := WorldEnvironment.new()
+	we.environment = env
+	_vp.add_child(we)
+	_cam = Camera3D.new()
+	_cam.fov = 75.0
+	_cam.near = 5.0
+	_cam.far = 5000.0
+	_vp.add_child(_cam)
+	_holder = MeshInstance3D.new()
+	_vp.add_child(_holder)
+	var veil := ColorRect.new()
+	veil.color = Color(1, 1, 1, 0.2)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(veil)
+	_fade = ColorRect.new()
+	_fade.color = Color(1, 1, 1, 0)
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fade)
+	_generate()
+
+
+func _generate() -> void:
+	_xs = [0.0]
+	for c in COLS:
+		_xs.append(_xs[c] + randf_range(380.0, 700.0))
+	_zs = [0.0]
+	for r in ROWS:
+		_zs.append(_zs[r] + randf_range(380.0, 650.0))
+	_door_h.clear()
+	_door_v.clear()
+	var seen := {Vector2i(randi() % COLS, randi() % ROWS): true}
+	var stack: Array[Vector2i] = [seen.keys()[0]]
+	while not stack.is_empty():
+		var cur: Vector2i = stack.back()
+		var opts: Array[Vector2i] = []
+		for n in _neighbors(cur):
+			if not seen.has(n):
+				opts.append(n)
+		if opts.is_empty():
+			stack.pop_back()
+			continue
+		var nx: Vector2i = opts[randi() % opts.size()]
+		_set_door(cur, nx)
+		seen[nx] = true
+		stack.append(nx)
+	for c in COLS:
+		for r in ROWS:
+			var a := Vector2i(c, r)
+			for n in _neighbors(a):
+				if not _has_door(a, n) and randf() < 0.3:
+					_set_door(a, n)
+	_build_mesh()
+	_room = Vector2i(randi() % COLS, randi() % ROWS)
+	_prev = Vector2i(-1, -1)
+	_pos = _center(_room)
+	_wps.clear()
+	_extend()
+	_yaw = (_wps[0] - _pos).angle()
+	_regen_t = 0.0
+
+
+func _neighbors(a: Vector2i) -> Array[Vector2i]:
+	var res: Array[Vector2i] = []
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var n: Vector2i = a + d
+		if n.x >= 0 and n.x < COLS and n.y >= 0 and n.y < ROWS:
+			res.append(n)
+	return res
+
+
+func _set_door(a: Vector2i, b: Vector2i) -> void:
+	if a.y == b.y:
+		_door_h[Vector2i(mini(a.x, b.x), a.y)] = true
+	else:
+		_door_v[Vector2i(a.x, mini(a.y, b.y))] = true
+
+
+func _has_door(a: Vector2i, b: Vector2i) -> bool:
+	if a.y == b.y:
+		return _door_h.has(Vector2i(mini(a.x, b.x), a.y))
+	return _door_v.has(Vector2i(a.x, mini(a.y, b.y)))
+
+
+func _center(rm: Vector2i) -> Vector2:
+	return Vector2((_xs[rm.x] + _xs[rm.x + 1]) * 0.5, (_zs[rm.y] + _zs[rm.y + 1]) * 0.5)
+
+
+func _door_point(a: Vector2i, b: Vector2i) -> Vector2:
+	if a.y == b.y:
+		return Vector2(_xs[maxi(a.x, b.x)], (_zs[a.y] + _zs[a.y + 1]) * 0.5)
+	return Vector2((_xs[a.x] + _xs[a.x + 1]) * 0.5, _zs[maxi(a.y, b.y)])
+
+
+func _extend() -> void:
+	var opts: Array[Vector2i] = []
+	for n in _neighbors(_room):
+		if _has_door(_room, n) and n != _prev:
+			opts.append(n)
+	if opts.is_empty():
+		opts.append(_prev)
+	var nx: Vector2i = opts[randi() % opts.size()]
+	_wps.append(_door_point(_room, nx))
+	_wps.append(_center(nx))
+	_prev = _room
+	_room = nx
+
+
+func _build_mesh() -> void:
+	var fv := PackedVector3Array()
+	var fc := PackedColorArray()
+	var lv := PackedVector3Array()
+	var w := _xs[COLS]
+	var d := _zs[ROWS]
+	_quad(fv, fc, Vector3(-T, -SHRINK, -T), Vector3(w + T, -SHRINK, -T), Vector3(w + T, -SHRINK, d + T), Vector3(-T, -SHRINK, d + T), Color(0.97, 0.97, 0.97))
+	_quad(fv, fc, Vector3(-T, WALL_H + SHRINK, -T), Vector3(w + T, WALL_H + SHRINK, -T), Vector3(w + T, WALL_H + SHRINK, d + T), Vector3(-T, WALL_H + SHRINK, d + T), Color(1, 1, 1))
+	var h := T * 0.5
+	for xi in COLS + 1:
+		for r in ROWS:
+			var a := _zs[r] - h
+			var b := _zs[r + 1] + h
+			var has := xi > 0 and xi < COLS and _door_h.has(Vector2i(xi - 1, r))
+			if not has:
+				_box(fv, fc, lv, Vector3(_xs[xi] - h, 0, a), Vector3(_xs[xi] + h, WALL_H, b))
+			else:
+				var zc := (_zs[r] + _zs[r + 1]) * 0.5
+				_box(fv, fc, lv, Vector3(_xs[xi] - h, 0, a), Vector3(_xs[xi] + h, WALL_H, zc - DOOR_W * 0.5))
+				_box(fv, fc, lv, Vector3(_xs[xi] - h, 0, zc + DOOR_W * 0.5), Vector3(_xs[xi] + h, WALL_H, b))
+				_box(fv, fc, lv, Vector3(_xs[xi] - h, DOOR_H, zc - DOOR_W * 0.5), Vector3(_xs[xi] + h, WALL_H, zc + DOOR_W * 0.5))
+	for zi in ROWS + 1:
+		for c in COLS:
+			var a2 := _xs[c] - h
+			var b2 := _xs[c + 1] + h
+			var has2 := zi > 0 and zi < ROWS and _door_v.has(Vector2i(c, zi - 1))
+			if not has2:
+				_box(fv, fc, lv, Vector3(a2, 0, _zs[zi] - h), Vector3(b2, WALL_H, _zs[zi] + h))
+			else:
+				var xc := (_xs[c] + _xs[c + 1]) * 0.5
+				_box(fv, fc, lv, Vector3(a2, 0, _zs[zi] - h), Vector3(xc - DOOR_W * 0.5, WALL_H, _zs[zi] + h))
+				_box(fv, fc, lv, Vector3(xc + DOOR_W * 0.5, 0, _zs[zi] - h), Vector3(b2, WALL_H, _zs[zi] + h))
+				_box(fv, fc, lv, Vector3(xc - DOOR_W * 0.5, DOOR_H, _zs[zi] - h), Vector3(xc + DOOR_W * 0.5, WALL_H, _zs[zi] + h))
+	var mesh := ArrayMesh.new()
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = fv
+	arr[Mesh.ARRAY_COLOR] = fc
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var la: Array = []
+	la.resize(Mesh.ARRAY_MAX)
+	la[Mesh.ARRAY_VERTEX] = lv
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, la)
+	var mf := StandardMaterial3D.new()
+	mf.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mf.vertex_color_use_as_albedo = true
+	mf.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var ml := StandardMaterial3D.new()
+	ml.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ml.albedo_color = Color.BLACK
+	mesh.surface_set_material(0, mf)
+	mesh.surface_set_material(1, ml)
+	_holder.mesh = mesh
+
+
+func _quad(fv: PackedVector3Array, fc: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
+	fv.append_array(PackedVector3Array([a, b, c, a, c, d]))
+	for i in 6:
+		fc.append(col)
+
+
+func _box(fv: PackedVector3Array, fc: PackedColorArray, lv: PackedVector3Array, p0: Vector3, p1: Vector3) -> void:
+	var q0 := p0 + Vector3.ONE * SHRINK
+	var q1 := p1 - Vector3.ONE * SHRINK
+	var cx := Color(0.92, 0.92, 0.92)
+	var cz := Color(0.97, 0.97, 0.97)
+	var ct := Color(1, 1, 1)
+	_quad(fv, fc, Vector3(q0.x, q0.y, q0.z), Vector3(q1.x, q0.y, q0.z), Vector3(q1.x, q1.y, q0.z), Vector3(q0.x, q1.y, q0.z), cz)
+	_quad(fv, fc, Vector3(q0.x, q0.y, q1.z), Vector3(q1.x, q0.y, q1.z), Vector3(q1.x, q1.y, q1.z), Vector3(q0.x, q1.y, q1.z), cz)
+	_quad(fv, fc, Vector3(q0.x, q0.y, q0.z), Vector3(q0.x, q0.y, q1.z), Vector3(q0.x, q1.y, q1.z), Vector3(q0.x, q1.y, q0.z), cx)
+	_quad(fv, fc, Vector3(q1.x, q0.y, q0.z), Vector3(q1.x, q0.y, q1.z), Vector3(q1.x, q1.y, q1.z), Vector3(q1.x, q1.y, q0.z), cx)
+	_quad(fv, fc, Vector3(q0.x, q1.y, q0.z), Vector3(q1.x, q1.y, q0.z), Vector3(q1.x, q1.y, q1.z), Vector3(q0.x, q1.y, q1.z), ct)
+	_quad(fv, fc, Vector3(q0.x, q0.y, q0.z), Vector3(q1.x, q0.y, q0.z), Vector3(q1.x, q0.y, q1.z), Vector3(q0.x, q0.y, q1.z), cx)
+	var c := [
+		Vector3(p0.x, p0.y, p0.z), Vector3(p1.x, p0.y, p0.z), Vector3(p1.x, p0.y, p1.z), Vector3(p0.x, p0.y, p1.z),
+		Vector3(p0.x, p1.y, p0.z), Vector3(p1.x, p1.y, p0.z), Vector3(p1.x, p1.y, p1.z), Vector3(p0.x, p1.y, p1.z)]
+	for e in [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]:
+		lv.append(c[e[0]])
+		lv.append(c[e[1]])
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	for k in [2, 6, 10, 14]:
+		if _clock > k and not has_meta("s" + str(k)):
+			set_meta("s" + str(k), 1)
+			get_viewport().get_texture().get_image().save_png("C:/Users/roman/AppData/Local/Temp/q" + str(k) + ".png")
+	_regen_t += delta
+	if _regen_t > REGEN_TIME and not _busy:
+		_busy = true
+		var tw := create_tween()
+		tw.tween_property(_fade, "color:a", 1.0, 0.7)
+		tw.tween_callback(_generate)
+		tw.tween_property(_fade, "color:a", 0.0, 0.7)
+		tw.tween_callback(func(): _busy = false)
+	var target: Vector2 = _wps[0]
+	var dv := target - _pos
+	var step := SPEED * delta
+	if dv.length() <= step:
+		_pos = target
+		_wps.pop_front()
+		if _wps.size() < 2:
+			_extend()
+	else:
+		_pos += dv.normalized() * step
+	var look: Vector2 = _wps[0] - _pos
+	if look.length() > 1.0:
+		_yaw = lerp_angle(_yaw, look.angle(), 1.0 - exp(-3.0 * delta))
+	_cam.position = Vector3(_pos.x, EYE_H + sin(_clock * 2.2) * 0.8, _pos.y)
+	_cam.look_at(_cam.position + Vector3(cos(_yaw), 0.0, sin(_yaw)), Vector3.UP)

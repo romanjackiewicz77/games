@@ -22,6 +22,9 @@ var _intro := 0.0
 var _intro_t := 0.0
 var _press: Label
 var _intro_bg: ColorRect
+var _quit_dlg: ColorRect
+var _quit_sel := 1
+var _quit_btns: Array = []
 const INTROS := [
 	"FAMILY APARTMENT\n\nIt's a quiet evening. Armed intruders are breaking into your home.\nProtect your family. Stay quiet, use cover and stay alive as long as you can.",
 	"LUXURY VILLA\n\nA big house, many rooms and plenty of places to hide.\nThe intruders are professionals. Use the shadows, listen carefully and defend your home.",
@@ -291,6 +294,9 @@ func _show_intro() -> void:
 
 
 func _process(d: float) -> void:
+	if _quit_dlg != null:
+		for i in _quit_btns.size():
+			_tint(_quit_btns[i], BLOOD if i == _quit_sel else Color.BLACK)
 	if _intro > 0.0:
 		_intro_t += d
 		_press.modulate.a = 0.45 + 0.55 * (0.5 + 0.5 * sin(_intro_t * 4.0))
@@ -461,7 +467,65 @@ func _begin() -> void:
 	queue_free()
 
 
+func _open_quit() -> void:
+	_quit_sel = 1
+	_quit_dlg = ColorRect.new()
+	_quit_dlg.color = Color(0, 0, 0, 0.6)
+	_quit_dlg.size = Vector2(1280, 720)
+	var box := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.93, 0.9, 0.82)
+	sb.set_border_width_all(3)
+	sb.border_color = Color.BLACK
+	box.add_theme_stylebox_override("panel", sb)
+	box.size = Vector2(460, 190)
+	box.position = Vector2(410, 265)
+	_quit_dlg.add_child(box)
+	var t := _label("Quit the game?\nAre you sure?", 26, Color.BLACK)
+	t.size = Vector2(460, 90)
+	t.position = Vector2(0, 22)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(t)
+	_quit_btns = []
+	var labels := ["YES", "NO"]
+	for i in 2:
+		var b := _button(labels[i], func(): _quit_answer(i))
+		b.size = Vector2(110, 40)
+		b.position = Vector2(95 + i * 160, 125)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.mouse_entered.connect(func(): _quit_sel = i)
+		box.add_child(b)
+		_quit_btns.append(b)
+	add_child(_quit_dlg)
+
+
+func _quit_answer(i: int) -> void:
+	if i == 0:
+		get_tree().quit()
+	else:
+		_quit_dlg.queue_free()
+		_quit_dlg = null
+
+
+func _quit_input(event: InputEvent) -> void:
+	get_viewport().set_input_as_handled()
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	match event.keycode:
+		KEY_ESCAPE:
+			_quit_answer(1)
+		KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT:
+			_quit_sel = 1 - _quit_sel
+			Sfx.play("step", -4.0)
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			Sfx.play("shot", MENU_DB)
+			_quit_answer(_quit_sel)
+
+
 func _input(event: InputEvent) -> void:
+	if _quit_dlg != null:
+		_quit_input(event)
+		return
 	if _intro > 0.0:
 		get_viewport().set_input_as_handled()
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
@@ -485,6 +549,8 @@ func _input(event: InputEvent) -> void:
 			_toggle_maps()
 		elif _help.visible:
 			_toggle_help()
+		else:
+			_open_quit()
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:

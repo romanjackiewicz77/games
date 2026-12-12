@@ -146,6 +146,12 @@ func react_shot(pos: Vector2, dir: Vector2, silenced: bool) -> void:
 	var d := position.distance_to(pos)
 	if d < SHOT_HEARING_RANGE and randf() < 0.3 + 0.7 * (1.0 - d / SHOT_HEARING_RANGE):
 		get_parent().director.boosted = true
+		if player.in_shadow and not _sees and kind != 5 and _flee_time <= 0.0 and get_parent().ray_dist(position, (pos - position).normalized(), d) >= d - 20.0:
+			_hear(pos)
+			_suppress = SUPPRESS_TIME
+			_suppress_pos = pos
+			_icon_time = ICON_TIME
+			return
 		_hear(pos)
 
 
@@ -174,6 +180,24 @@ func call_alert(pos: Vector2) -> void:
 	_last_known = pos
 	state = State.ALERT
 	_goto_safe(pos)
+
+
+## Strzały z cienia: wróg widzi tylko źródło dźwięku, więc ostrzeliwuje to miejsce.
+const SUPPRESS_TIME := 4.0
+var _suppress := 0.0
+var _suppress_pos := Vector2.ZERO
+
+
+func _suppress_step(delta: float) -> void:
+	_suppress -= delta
+	var aim := (_suppress_pos - position).angle()
+	facing = rotate_toward(facing, aim, 10.0 * delta)
+	_shoot_cd -= delta
+	if _shoot_cd <= 0.0 and absf(angle_difference(facing, aim)) < 0.2:
+		_shoot_cd = randf_range(0.2, 0.4)
+		_fire()
+	if _suppress <= 0.0 and state != State.ATTACK:
+		_goto_safe(_suppress_pos)
 
 
 func _hear(pos: Vector2) -> void:
@@ -448,6 +472,12 @@ func _physics_process(delta: float) -> void:
 		_flee_step(delta)
 		queue_redraw()
 		return
+
+	if _suppress > 0.0 and not _sees and _t >= SPAWN_SHIELD:
+		_suppress_step(delta)
+		queue_redraw()
+		return
+	_suppress = 0.0
 
 	var move_speed := 0.0
 	var aim_target := NAN

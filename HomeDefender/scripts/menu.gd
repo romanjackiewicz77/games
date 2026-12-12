@@ -273,6 +273,7 @@ func _show_intro() -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_override("font", FONT)
 	l.add_theme_font_size_override("font_size", 34)
 	l.add_theme_color_override("font_color", Color.BLACK)
 	bg.add_child(l)
@@ -281,6 +282,7 @@ func _show_intro() -> void:
 	_press.size = Vector2(1280, 40)
 	_press.position = Vector2(0, 640)
 	_press.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_press.add_theme_font_override("font", FONT)
 	_press.add_theme_font_size_override("font_size", 26)
 	_press.add_theme_color_override("font_color", Color(0.0, 0.65, 0.1))
 	bg.add_child(_press)

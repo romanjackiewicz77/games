@@ -62,6 +62,7 @@ static var music_volume := 0.8  # 0..1
 static var sfx_volume := 0.8
 static var game_music := false  # muzyka podczas gry
 static var game_music_volume := 0.2
+static var track_volume := 0.8  # SOUNDTRACK screen volume, independent of settings
 static var _in_game := false
 static var _loaded := false
 const SETTINGS_PATH := "user://settings.cfg"
@@ -78,6 +79,7 @@ static func load_settings() -> void:
 		sfx_volume = clampf(float(cfg.get_value("audio", "sfx", sfx_volume)), 0.0, 1.0)
 		game_music = bool(cfg.get_value("audio", "game_music", game_music))
 		game_music_volume = clampf(float(cfg.get_value("audio", "game_music_volume", game_music_volume)), 0.0, 1.0)
+		track_volume = clampf(float(cfg.get_value("audio", "track_volume", track_volume)), 0.0, 1.0)
 
 
 static func save_settings() -> void:
@@ -87,6 +89,7 @@ static func save_settings() -> void:
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("audio", "game_music", game_music)
 	cfg.set_value("audio", "game_music_volume", game_music_volume)
+	cfg.set_value("audio", "track_volume", track_volume)
 	cfg.save(SETTINGS_PATH)
 
 
@@ -96,7 +99,8 @@ static func _db(v: float) -> float:
 
 static func apply_music_volume() -> void:
 	if is_instance_valid(_music):
-		_music.volume_db = MUSIC_BASE_DB + _db(game_music_volume if _in_game else music_volume)
+		var v := track_volume if _track >= 0 else (game_music_volume if _in_game else music_volume)
+		_music.volume_db = MUSIC_BASE_DB + _db(v)
 
 
 ## Start gry: muzyka gra dalej tylko gdy włączona w ustawieniach.
@@ -185,7 +189,7 @@ static func play_track(i: int) -> void:
 		stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
 	_music = AudioStreamPlayer.new()
 	_music.stream = stream
-	_music.volume_db = MUSIC_BASE_DB + _db(music_volume)
+	_music.volume_db = MUSIC_BASE_DB + _db(track_volume)
 	_music.process_mode = Node.PROCESS_MODE_ALWAYS
 	_music.finished.connect(func(): next_track(1))
 	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_music)

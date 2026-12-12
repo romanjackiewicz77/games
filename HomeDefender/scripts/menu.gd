@@ -175,8 +175,8 @@ func _ready() -> void:
 	_tr_stop = _button("STOP", func(): Sfx.stop_track())
 	for tbtn in [_tr_prev, _tr_play, _tr_next, _tr_stop]:
 		_tracks.add_child(tbtn)
-	_tr_vol = _slider("Music volume", Sfx.music_volume, func(v):
-		Sfx.music_volume = v
+	_tr_vol = _slider("Soundtrack volume", Sfx.track_volume, func(v):
+		Sfx.track_volume = v
 		Sfx.apply_music_volume(), false)
 	_tracks.add_child(_tr_vol)
 	_tr_back = _button("BACK", _toggle_tracks)

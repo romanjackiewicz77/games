@@ -47,6 +47,15 @@ var _settings: VBoxContainer
 var _back_s: Button
 var _gm: CheckButton
 var _gvol: Control
+var _tracks: VBoxContainer
+var _track_btns: Array = []
+var _tr_prev: Button
+var _tr_play: Button
+var _tr_next: Button
+var _tr_stop: Button
+var _tr_vol: Control
+var _tr_back: Button
+var _tr_now: Label
 var _pointer: TextureRect
 var _sel := 0
 
@@ -97,6 +106,7 @@ func _ready() -> void:
 	box.add_child(_main)
 	_main.add_child(_button("MAPS", _toggle_maps))
 	_main.add_child(_button("SETTINGS", _toggle_settings))
+	_main.add_child(_button("SOUNDTRACK", _toggle_tracks))
 	_main.add_child(_button("CONTROLS", _toggle_help))
 	_main.add_child(_button("QUIT", func(): get_tree().quit()))
 	_main.add_child(_spacer(10))
@@ -144,6 +154,33 @@ func _ready() -> void:
 	_back_s = _settings.get_child(_settings.get_child_count() - 1)
 	_gm = gm
 	_gvol = gvol
+	_tracks = VBoxContainer.new()
+	_tracks.visible = false
+	_tracks.add_theme_constant_override("separation", 12)
+	box.add_child(_tracks)
+	_tracks.add_child(_label("SOUNDTRACK", 27, Color.BLACK))
+	var tlist := Sfx.tracks()
+	for i in tlist.size():
+		var idx := i
+		var tb := _button("", func(): Sfx.play_track(idx))
+		_track_btns.append(tb)
+		_tracks.add_child(tb)
+	if tlist.is_empty():
+		_tracks.add_child(_label("No tracks found (put files in audio/music/)", 18, Color(0.3, 0.3, 0.3)))
+	_tr_now = _label("", 18, Color(0.1, 0.1, 0.1))
+	_tracks.add_child(_tr_now)
+	_tr_prev = _button("PREVIOUS", func(): Sfx.next_track(-1))
+	_tr_play = _button("PLAY", _tr_toggle)
+	_tr_next = _button("NEXT", func(): Sfx.next_track(1))
+	_tr_stop = _button("STOP", func(): Sfx.stop_track())
+	for tbtn in [_tr_prev, _tr_play, _tr_next, _tr_stop]:
+		_tracks.add_child(tbtn)
+	_tr_vol = _slider("Music volume", Sfx.music_volume, func(v):
+		Sfx.music_volume = v
+		Sfx.apply_music_volume(), false)
+	_tracks.add_child(_tr_vol)
+	_tr_back = _button("BACK", _toggle_tracks)
+	_tracks.add_child(_tr_back)
 	_pointer = TextureRect.new()
 	_pointer.texture = load("res://items/pistol.png")
 	_pointer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -254,7 +291,11 @@ func _items() -> Array:
 		l.append(_settings.get_child(4))
 		l.append(_back_s)
 		return l
-	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3)]
+	if _tracks.visible:
+		var tl: Array = _track_btns.duplicate()
+		tl.append_array([_tr_prev, _tr_play, _tr_next, _tr_stop, _tr_vol, _tr_back])
+		return tl
+	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3), _main.get_child(4)]
 
 
 func _show_intro() -> void:
@@ -332,6 +373,8 @@ func _process(d: float) -> void:
 	_pointer.position = Vector2(r.position.x - gap, r.position.y + minf(r.size.y, 34.0) * 0.5 - 12.0)
 	if _count > 0.0:
 		_count_label.position = Vector2(_pointer.position.x - _count_label.size.x - 10.0, _pointer.position.y + 12.0 - _count_label.size.y * 0.5)
+	if _tracks.visible:
+		_update_tracks()
 	_preview.visible = _maps.visible
 	if _maps.visible and _sel < MAPS.size():
 		_map_sel = _sel
@@ -441,6 +484,40 @@ func _toggle_settings() -> void:
 	_main.visible = not _settings.visible
 	_sel = 0
 	Sfx.save_settings()
+
+
+func _toggle_tracks() -> void:
+	_tracks.visible = not _tracks.visible
+	_main.visible = not _tracks.visible
+	_sel = 0
+	if not _tracks.visible:
+		Sfx.restore_menu_music()
+
+
+func _tr_toggle() -> void:
+	if Sfx.track_info()["index"] < 0:
+		Sfx.next_track(1)
+	else:
+		Sfx.toggle_pause()
+
+
+func _fmt_time(s: float) -> String:
+	return "%d:%02d" % [int(s) / 60, int(s) % 60]
+
+
+func _update_tracks() -> void:
+	var info := Sfx.track_info()
+	var list := Sfx.tracks()
+	for i in _track_btns.size():
+		var mark := "> " if i == info["index"] else "   "
+		_track_btns[i].text = "%s%d. %s" % [mark, i + 1, Sfx.track_name(list[i])]
+	if info["index"] < 0:
+		_tr_now.text = "Stopped"
+		_tr_play.text = "PLAY"
+	else:
+		var state := "Paused" if info["paused"] else "Playing"
+		_tr_now.text = "%s: %s   %s / %s" % [state, Sfx.track_name(list[info["index"]]), _fmt_time(info["pos"]), _fmt_time(info["len"])]
+		_tr_play.text = "PLAY" if info["paused"] else "PAUSE"
 
 
 func _toggle_maps() -> void:
@@ -562,6 +639,8 @@ func _input(event: InputEvent) -> void:
 			_toggle_settings()
 		elif _maps.visible:
 			_toggle_maps()
+		elif _tracks.visible:
+			_toggle_tracks()
 		elif _help.visible:
 			_toggle_help()
 		else:

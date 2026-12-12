@@ -140,6 +140,91 @@ static func start_music() -> void:
 	_music.play.call_deferred()
 
 
+## Soundtrack: lista utworów (res://audio/music.* oraz wszystkie pliki z res://audio/music/).
+static var _tracks: Array = []
+static var _track := -1
+
+
+static func tracks() -> Array:
+	if not _tracks.is_empty():
+		return _tracks
+	for ext in ["ogg", "mp3", "wav"]:
+		if ResourceLoader.exists("res://audio/music." + ext):
+			_tracks.append("res://audio/music." + ext)
+			break
+	var files := DirAccess.get_files_at("res://audio/music") if DirAccess.dir_exists_absolute("res://audio/music") else PackedStringArray()
+	files.sort()
+	for f in files:
+		var n := f.trim_suffix(".import").trim_suffix(".remap")
+		if n.get_extension().to_lower() in ["ogg", "mp3", "wav"] and not _tracks.has("res://audio/music/" + n):
+			_tracks.append("res://audio/music/" + n)
+	return _tracks
+
+
+static func track_name(path: String) -> String:
+	if path.get_file().get_basename() == "music" and path.get_base_dir() == "res://audio":
+		return "Main theme"
+	return path.get_file().get_basename().replace("_", " ").capitalize()
+
+
+static func play_track(i: int) -> void:
+	var list := tracks()
+	if i < 0 or i >= list.size():
+		return
+	load_settings()
+	_in_game = false
+	if not is_instance_valid(_host):
+		_build()
+	stop_music()
+	var stream: AudioStream = load(list[i])
+	if stream is AudioStreamOggVorbis or stream is AudioStreamMP3:
+		stream.loop = false
+	elif stream is AudioStreamWAV:
+		stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+	_music = AudioStreamPlayer.new()
+	_music.stream = stream
+	_music.volume_db = MUSIC_BASE_DB + _db(music_volume)
+	_music.process_mode = Node.PROCESS_MODE_ALWAYS
+	_music.finished.connect(func(): next_track(1))
+	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_music)
+	_music.play.call_deferred()
+	_track = i
+
+
+static func next_track(step: int) -> void:
+	var n := tracks().size()
+	if n == 0:
+		return
+	var i := (0 if step > 0 else n - 1) if _track < 0 else (_track + step + n) % n
+	play_track(i)
+
+
+static func toggle_pause() -> void:
+	if _track >= 0 and is_instance_valid(_music):
+		_music.stream_paused = not _music.stream_paused
+
+
+static func stop_track() -> void:
+	stop_music()
+	_track = -1
+
+
+## Informacje o odtwarzanym utworze: index (-1 = nic), paused, pos, len (sekundy).
+static func track_info() -> Dictionary:
+	var info := {"index": _track, "paused": false, "pos": 0.0, "len": 0.0}
+	if _track >= 0 and is_instance_valid(_music):
+		info["paused"] = _music.stream_paused
+		info["pos"] = _music.get_playback_position()
+		info["len"] = _music.stream.get_length()
+	return info
+
+
+## Wyjście z ekranu soundtracku: wraca zwykła zapętlona muzyka menu.
+static func restore_menu_music() -> void:
+	if _track >= 0 or not is_instance_valid(_music):
+		stop_track()
+		start_music()
+
 static func stop_music() -> void:
 	if is_instance_valid(_music):
 		_music.queue_free()

@@ -3,7 +3,7 @@ extends Control
 
 const WALL_H := 250.0
 const FURN_H := 75.0
-const EYE_H := 170.0
+const EYE_H := 120.0
 const SPEED := 42.0
 const CLEAR := 12
 const MAP_TIME := 50.0
@@ -624,4 +624,4 @@ func _process(delta: float) -> void:
 		_yaw = lerp_angle(_yaw, (look - _pos).angle(), 1.0 - exp(-2.2 * delta))
 	var yaw := _yaw + sin(_clock * 0.5) * 0.15
 	_cam.position = Vector3(_pos.x, EYE_H + sin(_clock * 3.0) * 1.2, _pos.y)
-	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.3, sin(yaw)), Vector3.UP)
+	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.6, sin(yaw)), Vector3.UP)

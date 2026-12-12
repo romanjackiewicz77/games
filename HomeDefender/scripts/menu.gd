@@ -56,6 +56,7 @@ var _tr_stop: Button
 var _tr_vol: Control
 var _tr_back: Button
 var _tr_now: Label
+var _tr_row: HBoxContainer
 var _pointer: TextureRect
 var _sel := 0
 
@@ -169,12 +170,15 @@ func _ready() -> void:
 		_tracks.add_child(_label("No tracks found (put files in audio/music/)", 18, Color(0.3, 0.3, 0.3)))
 	_tr_now = _label("", 18, Color(0.1, 0.1, 0.1))
 	_tracks.add_child(_tr_now)
-	_tr_prev = _button("PREVIOUS", func(): Sfx.next_track(-1))
-	_tr_play = _button("PLAY", _tr_toggle)
-	_tr_next = _button("NEXT", func(): Sfx.next_track(1))
-	_tr_stop = _button("STOP", func(): Sfx.stop_track())
-	for tbtn in [_tr_prev, _tr_play, _tr_next, _tr_stop]:
-		_tracks.add_child(tbtn)
+	_tr_prev = _icon_button("prev", func(): Sfx.next_track(-1))
+	_tr_play = _icon_button("play", _tr_toggle)
+	_tr_stop = _icon_button("stop", func(): Sfx.stop_track())
+	_tr_next = _icon_button("next", func(): Sfx.next_track(1))
+	_tr_row = HBoxContainer.new()
+	_tr_row.add_theme_constant_override("separation", 10)
+	for tbtn in [_tr_prev, _tr_play, _tr_stop, _tr_next]:
+		_tr_row.add_child(tbtn)
+	_tracks.add_child(_tr_row)
 	_tr_vol = _slider("Soundtrack volume", Sfx.track_volume, func(v):
 		Sfx.track_volume = v
 		Sfx.apply_music_volume(), false)
@@ -293,7 +297,7 @@ func _items() -> Array:
 		return l
 	if _tracks.visible:
 		var tl: Array = _track_btns.duplicate()
-		tl.append_array([_tr_prev, _tr_play, _tr_next, _tr_stop, _tr_vol, _tr_back])
+		tl.append_array([_tr_prev, _tr_play, _tr_stop, _tr_next, _tr_vol, _tr_back])
 		return tl
 	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3), _main.get_child(4)]
 
@@ -371,6 +375,8 @@ func _process(d: float) -> void:
 		_tint(items[i], BLOOD if i == _sel else Color.BLACK)
 	var gap := 30.0 if items[_sel] == _play else 42.0
 	_pointer.position = Vector2(r.position.x - gap, r.position.y + minf(r.size.y, 34.0) * 0.5 - 12.0)
+	if _tracks.visible and (items[_sel] as Control).get_parent() == _tr_row:
+		_pointer.position = Vector2(r.position.x + (r.size.x - 34.0) * 0.5, r.position.y - 28.0)
 	if _count > 0.0:
 		_count_label.position = Vector2(_pointer.position.x - _count_label.size.x - 10.0, _pointer.position.y + 12.0 - _count_label.size.y * 0.5)
 	if _tracks.visible:
@@ -405,6 +411,11 @@ func _activate() -> void:
 
 
 func _adjust(step: float) -> void:
+	if _tracks.visible:
+		var cur: Control = _items()[_sel]
+		if cur.get_parent() == _tr_row:
+			_sel = clampi(_sel + (1 if step > 0.0 else -1), _track_btns.size(), _track_btns.size() + 3)
+			return
 	if _maps.visible:
 		var n := MAPS.size()
 		if step > 0.0 and _sel < n:
@@ -494,6 +505,33 @@ func _toggle_tracks() -> void:
 		Sfx.restore_menu_music()
 
 
+func _icon_button(kind: String, action: Callable) -> Button:
+	var b := _button("", action)
+	b.custom_minimum_size = Vector2(56, 40)
+	b.draw.connect(func(): _draw_icon(b, kind))
+	return b
+
+
+func _draw_icon(b: Button, kind: String) -> void:
+	var c := b.get_theme_color("font_color")
+	var m := b.size * 0.5
+	match kind:
+		"play":
+			var info := Sfx.track_info()
+			if info["index"] >= 0 and not info["paused"]:
+				b.draw_rect(Rect2(m.x - 8.0, m.y - 10.0, 5.0, 20.0), c)
+				b.draw_rect(Rect2(m.x + 3.0, m.y - 10.0, 5.0, 20.0), c)
+			else:
+				b.draw_colored_polygon(PackedVector2Array([m + Vector2(-7, -11), m + Vector2(-7, 11), m + Vector2(11, 0)]), c)
+		"stop":
+			b.draw_rect(Rect2(m.x - 9.0, m.y - 9.0, 18.0, 18.0), c)
+		"prev":
+			b.draw_rect(Rect2(m.x - 11.0, m.y - 10.0, 4.0, 20.0), c)
+			b.draw_colored_polygon(PackedVector2Array([m + Vector2(11, -10), m + Vector2(11, 10), m + Vector2(-5, 0)]), c)
+		"next":
+			b.draw_rect(Rect2(m.x + 7.0, m.y - 10.0, 4.0, 20.0), c)
+			b.draw_colored_polygon(PackedVector2Array([m + Vector2(-11, -10), m + Vector2(-11, 10), m + Vector2(5, 0)]), c)
+
 func _tr_toggle() -> void:
 	if Sfx.track_info()["index"] < 0:
 		Sfx.next_track(1)
@@ -506,6 +544,7 @@ func _fmt_time(s: float) -> String:
 
 
 func _update_tracks() -> void:
+	_tr_play.queue_redraw()
 	var info := Sfx.track_info()
 	var list := Sfx.tracks()
 	for i in _track_btns.size():
@@ -513,11 +552,9 @@ func _update_tracks() -> void:
 		_track_btns[i].text = "%s%d. %s" % [mark, i + 1, Sfx.track_name(list[i])]
 	if info["index"] < 0:
 		_tr_now.text = "Stopped"
-		_tr_play.text = "PLAY"
 	else:
 		var state := "Paused" if info["paused"] else "Playing"
 		_tr_now.text = "%s: %s   %s / %s" % [state, Sfx.track_name(list[info["index"]]), _fmt_time(info["pos"]), _fmt_time(info["len"])]
-		_tr_play.text = "PLAY" if info["paused"] else "PAUSE"
 
 
 func _toggle_maps() -> void:

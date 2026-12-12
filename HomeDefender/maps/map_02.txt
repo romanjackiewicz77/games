@@ -24,7 +24,7 @@
 ####BBBBBBBB..FF......FFFFF...FFFF#.....FFFF.........FFFFFFFFFFFFFFF#############FFFF#######.....FFFFFF..............FF#########
 ####BBBBBBBB..FF......FFFFF...FFFF####...............FFFFFFFFFFFFFFF########################.....FFFFFF......####...#FFFFF######
 ####BBBBBBBB..FF.FF...FFFFF...FFFF####...............FFFFFFFFFFFFFFF########################.......FFFF......#......FFFFFFF#####
-####BBBBBBBB..FF.FF...FFFFF...FFFF####...............FFFFFFFFFFFFFFF########################...FFFFFFF.......###....FFFFFFF#####
+####BBBBBBBB..FF.FF...FFFFF...FFFF####...............FFFFFFFFFFFFFFF########################...FFFFF.........###....FFFFFFF#####
 ####BBB.......FF#FF...FFFFF...FFFF##########.........FFFFFFFFFFFFFFF########################..FFFFFFF.......####.........#######
 #####B........#############...################.......###FFFFFFFFFFFF########################..FSSFFFFFFF#...####.........#######
 #####...............................................................................PPPPPPPPPP.SSFFFFFFFF....###.........#######
@@ -68,8 +68,8 @@
 ########FF...FFFF..FFF...FF###....FFFFFF....####...........######################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########
 ########FF...FFFF........FF###..............####...........######################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########
 ########FF...FFFF........FF###..............####...........######################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########
-########FF...FFFF....FFF.FF###..FFF..FFF....###FFF......FFFF#####################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########
-########FF...FFFF...FFFFSFF###..FFFF.FFFFS..###FFF......FFFF#####################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########
+########FF...FFFF....FFF.FF###..FFF...FF....###FFF......FFFF#####################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########
+########FF...FFFF...FFFFSFF###..FFF...FFFS..###FFF......FFFF#####################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########
 ###########..FFFF...FFFFSFF###..FFF...FFFSS.####FF.......FFF#####################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########
 ###########...........SSSFF###..SSSS..SSSSS.######.......########################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########
 ###########..........SSSSFF###..SSS....SSS..#####.........#######################.......FFFFFFF...FFFFFFFF...FFFFFFFEEE#########

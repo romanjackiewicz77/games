@@ -3,16 +3,16 @@ extends Control
 
 const WALL_H := 250.0
 const FURN_H := 75.0
-const EYE_H := 225.0
+const EYE_H := 170.0
 const SPEED := 42.0
-const CLEAR := 6
+const CLEAR := 12
 const MAP_TIME := 50.0
-const GW := 140
-const GH := 90
-const MINR := 18
-const DOOR := 14
-const T_HALL := 16
-const EDGE := 1.2
+const GW := 280
+const GH := 140
+const MINR := 36
+const DOOR := 26
+const T_HALL := 32
+const EDGE := 2.0
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 
 var _vp: SubViewport
@@ -57,14 +57,14 @@ func _ready() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color.WHITE
-	env.fog_enabled = true
+	env.fog_enabled = false
 	env.fog_light_color = Color.WHITE
 	env.fog_density = 0.00012
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_vp.add_child(we)
 	_cam = Camera3D.new()
-	_cam.fov = 90.0
+	_cam.fov = 100.0
 	_cam.near = 5.0
 	_cam.far = 6000.0
 	_vp.add_child(_cam)
@@ -96,7 +96,7 @@ func _split(x0: int, y0: int, x1: int, y1: int) -> void:
 	var h := y1 - y0
 	var cv := w >= 2 * MINR
 	var ch := h >= 2 * MINR
-	if (not cv and not ch) or (w * h < 700 and randf() < 0.55):
+	if (not cv and not ch) or (w * h < 2800 and randf() < 0.55):
 		_leaves.append([x0, y0, x1, y1, false])
 		return
 	var vert := cv
@@ -144,8 +144,8 @@ func _generate() -> void:
 	_door = PackedByteArray()
 	_door.resize(_cols * _rows)
 	_leaves = []
-	var cy := randi_range(24, GH - 1 - T_HALL - 24)
-	var hx := randi_range(55, 80)
+	var cy := randi_range(40, GH - 1 - T_HALL - 40)
+	var hx := randi_range(110, 160)
 	_split(0, 0, GW - 1, cy)
 	_leaves.append([0, cy, hx, cy + T_HALL, true])
 	_split(hx, cy, GW - 1, cy + T_HALL)
@@ -204,29 +204,50 @@ func _make_doors() -> void:
 			par[ra] = rb
 
 
+func _place(x: int, y: int, w: int, h: int, k: int, lf: Array) -> bool:
+	if x < lf[0] + 1 or y < lf[1] + 1 or x + w > lf[2] or y + h > lf[3]:
+		return false
+	for yy in range(y - 4, y + h + 4):
+		for xx in range(x - 4, x + w + 4):
+			if xx >= 0 and yy >= 0 and xx < _cols and yy < _rows and _door[yy * _cols + xx] == 1:
+				return false
+	for yy in range(y, y + h):
+		for xx in range(x, x + w):
+			if _ty[yy * _cols + xx] != 0:
+				return false
+	for yy in range(y, y + h):
+		for xx in range(x, x + w):
+			_ty[yy * _cols + xx] = k
+	return true
+
+
 func _make_furniture() -> void:
 	for lf in _leaves:
 		var x0: int = lf[0]
 		var y0: int = lf[1]
 		var x1: int = lf[2]
 		var y1: int = lf[3]
-		if lf[4] or x1 - x0 < 16 or y1 - y0 < 16 or randf() < 0.3:
+		if lf[4] or x1 - x0 < 24 or y1 - y0 < 24:
 			continue
-		for _n in randi_range(1, 2):
-			var bw := randi_range(4, 9)
-			var bh := randi_range(3, 6)
-			var bx := x0 + 1 if randf() < 0.5 else x1 - bw
-			var by := y0 + 1 if randf() < 0.5 else y1 - bh
-			var bad := false
-			for y in range(by - 3, by + bh + 3):
-				for x in range(bx - 3, bx + bw + 3):
-					if x >= 0 and y >= 0 and x < _cols and y < _rows and _door[y * _cols + x] == 1:
-						bad = true
-			if bad:
-				continue
-			for y in range(by, by + bh):
-				for x in range(bx, bx + bw):
-					_ty[y * _cols + x] = 2
+		if randf() < 0.75:
+			var ww := randi_range(5, 9)
+			var wx := x0 + 1 if randf() < 0.5 else x1 - ww
+			var wy := y0 + 1 if randf() < 0.5 else y1 - 3
+			_place(wx, wy, ww, 3, 3, lf)
+		if randf() < 0.6:
+			var tw := randi_range(8, 12)
+			var th := randi_range(5, 7)
+			var tx := (x0 + x1) / 2 - tw / 2
+			var ty := (y0 + y1) / 2 - th / 2
+			if _place(tx, ty, tw, th, 2, lf):
+				_place(tx + 1, ty - 3, 2, 2, 4, lf)
+				_place(tx + tw - 3, ty - 3, 2, 2, 4, lf)
+				_place(tx + 1, ty + th + 1, 2, 2, 4, lf)
+				_place(tx + tw - 3, ty + th + 1, 2, 2, 4, lf)
+		if randf() < 0.6:
+			var ax := x0 + 1 if randf() < 0.5 else x1 - 4
+			var ay := y0 + randi_range(8, maxi(9, y1 - y0 - 12))
+			_place(ax, ay, 4, 4, 4, lf)
 
 
 func _make_clear() -> void:
@@ -302,6 +323,14 @@ func _largest(src: PackedByteArray) -> PackedByteArray:
 	return out
 
 
+func _fh(k: int) -> float:
+	if k == 3:
+		return 200.0
+	if k == 4:
+		return 50.0
+	return FURN_H
+
+
 func _exposed(c: int, r: int, dc: int, dr: int, k: int) -> bool:
 	var nc := c + dc
 	var nr := r + dr
@@ -309,7 +338,7 @@ func _exposed(c: int, r: int, dc: int, dr: int, k: int) -> bool:
 		return false
 	var nt := _ty[nr * _cols + nc]
 	if k == 1:
-		return nt == 0 or nt == 2
+		return nt == 0 or nt >= 2
 	return nt == 0
 
 
@@ -321,7 +350,7 @@ func _flat(tri: PackedVector3Array, x0: float, z0: float, x1: float, z1: float, 
 	_strip(tri, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1))
 
 
-func _quad(faces: PackedVector3Array, edges: PackedVector3Array, p0: Vector2, p1: Vector2, h: float, inset: Vector2) -> void:
+func _quad(faces: PackedVector3Array, edges: PackedVector3Array, p0: Vector2, p1: Vector2, h: float, inset: Vector2, wall: bool) -> void:
 	var a := Vector3(p0.x + inset.x, 0.0, p0.y + inset.y)
 	var b := Vector3(p1.x + inset.x, 0.0, p1.y + inset.y)
 	var up := Vector3(0.0, h, 0.0)
@@ -340,10 +369,31 @@ func _quad(faces: PackedVector3Array, edges: PackedVector3Array, p0: Vector2, p1
 	var base := Vector3(0.0, 12.0, 0.0)
 	_strip(edges, la + base, lb + base, lb + base + w, la + base + w)
 	var span := la.distance_to(lb)
-	var n := int(span / 60.0)
-	for k in range(1, n + 1):
-		var q := la + (lb - la) * (float(k) / float(n + 1))
-		_strip(edges, q, q + u, q + u + up, q + up)
+	if wall and span >= 150.0:
+		var dir := (lb - la).normalized()
+		var nrm := o.normalized()
+		var cnt := int(span / 300.0) + 1
+		for i in cnt:
+			if randf() > 0.7:
+				continue
+			var cw := minf(110.0, span / float(cnt) * 0.6) * 0.5
+			var cen := span * (float(i) + 0.5) / float(cnt)
+			var w0 := la + dir * (cen - cw)
+			var w1 := la + dir * (cen + cw)
+			var pm := la + dir * cen
+			var ya := Vector3(0.0, 95.0, 0.0)
+			var yb := Vector3(0.0, 200.0, 0.0)
+			var t := Vector3(0.0, 3.0, 0.0)
+			var td := dir * 3.0
+			_strip(edges, w0 + ya, w1 + ya, w1 + ya + t, w0 + ya + t)
+			_strip(edges, w0 + yb - t, w1 + yb - t, w1 + yb, w0 + yb)
+			_strip(edges, w0 + ya, w0 + ya + td, w0 + yb + td, w0 + yb)
+			_strip(edges, w1 + ya - td, w1 + ya, w1 + yb, w1 + yb - td)
+			_strip(edges, pm + ya - td * 0.5, pm + ya + td * 0.5, pm + yb + td * 0.5, pm + yb - td * 0.5)
+			var sl := dir * 8.0
+			var sy := Vector3(0.0, 95.0, 0.0)
+			var dep := nrm * 9.0
+			_strip(edges, w0 - sl + sy, w1 + sl + sy, w1 + sl + sy + dep, w0 - sl + sy + dep)
 
 
 func _wall_faces(faces: PackedVector3Array, edges: PackedVector3Array, dc: int, dr: int) -> void:
@@ -356,7 +406,7 @@ func _wall_faces(faces: PackedVector3Array, edges: PackedVector3Array, dc: int, 
 			var c := b if horizontal else a
 			var r := a if horizontal else b
 			var k := _ty[r * _cols + c]
-			if (k == 1 or k == 2) and _exposed(c, r, dc, dr, k):
+			if k >= 1 and _exposed(c, r, dc, dr, k):
 				var b0 := b
 				while b + 1 < inner_n:
 					var c2 := b + 1 if horizontal else a
@@ -364,13 +414,13 @@ func _wall_faces(faces: PackedVector3Array, edges: PackedVector3Array, dc: int, 
 					if _ty[r2 * _cols + c2] != k or not _exposed(c2, r2, dc, dr, k):
 						break
 					b += 1
-				var h := WALL_H if k == 1 else FURN_H
+				var h := WALL_H if k == 1 else _fh(k)
 				if horizontal:
 					var z := float(r + (1 if dr > 0 else 0)) * _tile
-					_quad(faces, edges, Vector2(b0 * _tile, z), Vector2((b + 1) * _tile, z), h, Vector2(0.0, -dr * 0.5))
+					_quad(faces, edges, Vector2(b0 * _tile, z), Vector2((b + 1) * _tile, z), h, Vector2(0.0, -dr * 0.5), k == 1)
 				else:
 					var x := float(c + (1 if dc > 0 else 0)) * _tile
-					_quad(faces, edges, Vector2(x, b0 * _tile), Vector2(x, (b + 1) * _tile), h, Vector2(-dc * 0.5, 0.0))
+					_quad(faces, edges, Vector2(x, b0 * _tile), Vector2(x, (b + 1) * _tile), h, Vector2(-dc * 0.5, 0.0), k == 1)
 			b += 1
 
 
@@ -384,11 +434,12 @@ func _build_mesh() -> void:
 	for r in _rows:
 		var c := 0
 		while c < _cols:
-			if _ty[r * _cols + c] == 2:
+			if _ty[r * _cols + c] >= 2:
+				var kk := _ty[r * _cols + c]
 				var c0 := c
-				while c + 1 < _cols and _ty[r * _cols + c + 1] == 2:
+				while c + 1 < _cols and _ty[r * _cols + c + 1] == kk:
 					c += 1
-				var y := FURN_H - 0.3
+				var y := _fh(kk) - 0.3
 				var x0 := c0 * _tile
 				var x1 := (c + 1) * _tile
 				var z0 := r * _tile
@@ -397,16 +448,22 @@ func _build_mesh() -> void:
 			c += 1
 	var w := _cols * _tile
 	var d := _rows * _tile
+	var flo := PackedVector3Array()
+	var cei := PackedVector3Array()
 	for yy in [-1.0, WALL_H + 1.0]:
-		faces.append_array(PackedVector3Array([Vector3(0, yy, 0), Vector3(w, yy, 0), Vector3(w, yy, d), Vector3(0, yy, 0), Vector3(w, yy, d), Vector3(0, yy, d)]))
-	for gx in range(0, int(w) + 1, 60):
+		var quad := PackedVector3Array([Vector3(0, yy, 0), Vector3(w, yy, 0), Vector3(w, yy, d), Vector3(0, yy, 0), Vector3(w, yy, d), Vector3(0, yy, d)])
+		if yy < 0.0:
+			flo.append_array(quad)
+		else:
+			cei.append_array(quad)
+	for gx in range(0, int(w) + 1, 240):
 		_flat(edges, gx - 4.0, 0.0, gx + 4.0, d, 2.0)
-	for gz in range(0, int(d) + 1, 60):
+	for gz in range(0, int(d) + 1, 240):
 		_flat(edges, 0.0, gz - 4.0, w, gz + 4.0, 2.0)
-	for gx in range(0, int(w) + 1, 120):
-		_flat(edges, gx - 4.0, 0.0, gx + 4.0, d, WALL_H - 2.0)
-	for gz in range(0, int(d) + 1, 120):
-		_flat(edges, 0.0, gz - 4.0, w, gz + 4.0, WALL_H - 2.0)
+	for gx in range(0, int(w) + 1, 480):
+		pass
+	for gz in range(0, int(d) + 1, 480):
+		pass
 	var mesh := ArrayMesh.new()
 	var arr3: Array = []
 	arr3.resize(Mesh.ARRAY_MAX)
@@ -418,6 +475,16 @@ func _build_mesh() -> void:
 	arr[Mesh.ARRAY_VERTEX] = faces
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	mesh.surface_set_material(1, _mat_face)
+	var si := 2
+	for pair in [[flo, 0.72], [cei, 0.96]]:
+		var ar: Array = []
+		ar.resize(Mesh.ARRAY_MAX)
+		ar[Mesh.ARRAY_VERTEX] = pair[0]
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar)
+		var m := _mat_face.duplicate() as StandardMaterial3D
+		m.albedo_color = Color(pair[1], pair[1], pair[1])
+		mesh.surface_set_material(si, m)
+		si += 1
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	_holder.add_child(mi)
@@ -557,4 +624,4 @@ func _process(delta: float) -> void:
 		_yaw = lerp_angle(_yaw, (look - _pos).angle(), 1.0 - exp(-2.2 * delta))
 	var yaw := _yaw + sin(_clock * 0.5) * 0.15
 	_cam.position = Vector3(_pos.x, EYE_H + sin(_clock * 3.0) * 1.2, _pos.y)
-	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.6, sin(yaw)), Vector3.UP)
+	_cam.look_at(_cam.position + Vector3(cos(yaw), -0.3, sin(yaw)), Vector3.UP)

@@ -45,7 +45,7 @@ def main() -> None:
                         grid[r][c] = "S"
                 else:
                     grid[r][c] = best if best != "F" or old != "P" else old
-    for c0, r0, c1, r1 in BEDS:
+    for c0, r0, c1, r1 in ([] if path.stem == "map_04" else BEDS):
         for r in range(r0, r1 + 1):
             for c in range(c0, c1 + 1):
                 if grid[r][c] == "F":

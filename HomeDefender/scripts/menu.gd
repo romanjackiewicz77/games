@@ -6,13 +6,14 @@ const GREEN := Color(0.2, 0.75, 0.3)
 const FONT := preload("res://fonts/kristen.ttf")
 const MENU_DB := -3.74  # głośność -35%
 const BLOOD := Color(0.6, 0.02, 0.04)
-const MAPS := ["Family Apartment", "Luxury Villa", "Modern House"]  # lista dostępnych map
-const MAP_BUILDINGS := ["res://maps/images/family_apartment_01.png", "res://maps/images/villa_apartment_01.png", ""]  # obraz budynku na podglądzie (pusty = brak)
-const MAP_PLANS := ["res://maps/game_map_01.png", "res://maps/game_map_02.png", "res://maps/game_map_03.png"]  # plan do podglądu, w tej samej kolejności co MAPS
+const MAPS := ["Family Apartment", "Luxury Villa", "Modern House", "Terrace House"]  # lista dostępnych map
+const MAP_BUILDINGS := ["res://maps/images/family_apartment_01.png", "res://maps/images/villa_apartment_01.png", "", ""]  # obraz budynku na podglądzie (pusty = brak)
+const MAP_PLANS := ["res://maps/game_map_01.png", "res://maps/game_map_02.png", "res://maps/game_map_03.png", "res://maps/game_map_04.png"]  # plan do podglądu, w tej samej kolejności co MAPS
 const MAP_DESCS := [
 	"Defend the family apartment against waves of intruders. They enter through the red entrances and search the rooms. A single hit kills, and without a medkit you bleed out after 90 s. Ammo is scarce, so use the knife from behind, smoke grenades and cover.",
 	"A large villa with a pool terrace and a three-car garage. Intruders break in from the garden, the garage side and the pool terrace, and there are many doors and long sight lines. A single hit kills, and without a medkit you bleed out after 90 s. Hold the central hall and use the furniture as cover.",
 	"A modern single-storey house with a kitchen, a terrace, bedrooms and a central living room. Intruders enter from several sides, and the open hallways give long sight lines. A single hit kills, and without a medkit you bleed out after 90 s. Watch the doorways and use the walls and furniture as cover.",
+	"A symmetrical house with a terrace, a large central living room and bedrooms on every side. Intruders sneak in through the garden and the front entrance, and the open centre offers little cover. A single hit kills, and without a medkit you bleed out after 90 s. Control the hall and use the doorways to your advantage.",
 ]
 var _map_best: Label
 var _map_sel := 0

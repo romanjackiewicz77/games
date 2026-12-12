@@ -27,6 +27,9 @@ const VIGIL_NEW_AFTER := 90.0  # pomieszczenie uznane za â€žnowe", jeĹ›li
 
 var visited := {}
 const FLANK_STILL := 20.0      # tyle sekund bezruchu gracza uruchamia okrążanie
+const REVEAL_STILL := 120.0    # po tylu sekundach bezruchu gracz jest widoczny dla szukających wrogów
+var revealed := false
+var _reveal_cd := 0.0
 const MAX_SHOOTERS := 3
 const BODY_SEE := 350.0
 var _heat := {}
@@ -286,8 +289,19 @@ func _try_flank(all: Array, lvl: Node, delta: float) -> void:
 	if pp.distance_to(_still_pos) > 60.0:
 		_still_pos = pp
 		_still_time = 0.0
+		if revealed:
+			revealed = false
+			for e in all:
+				e.unreveal()
 	else:
 		_still_time += delta
+	if _still_time >= REVEAL_STILL:
+		revealed = true
+		_reveal_cd -= delta
+		if _reveal_cd <= 0.0:
+			_reveal_cd = 3.0
+			for e in all:
+				e.reveal(pp)
 	_flank_cd -= delta
 	if _still_time < FLANK_STILL or _flank_cd > 0.0:
 		return

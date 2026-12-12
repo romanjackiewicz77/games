@@ -272,6 +272,38 @@ func scare(strength := 1.0) -> void:
 		_pause = maxf(_pause, CAUTION[kind] * 2.0)
 
 
+## Gracz długo stoi w miejscu: wróg zna jego położenie i idzie go wyeliminować (ostrożni zatrzymują się dalej).
+var _revealed := false
+
+
+func reveal(pos: Vector2) -> void:
+	if _sees or state == State.ATTACK or _t < SPAWN_SHIELD or _dead or _flee_time > 0.0:
+		return
+	_revealed = true
+	_trail_on = false
+	_last_known = pos
+	state = State.ALERT
+	_alert_hold = -1.0
+	_icon_time = ICON_TIME
+	_goto(pos)
+	var stop: float = 130.0 + 150.0 * CAUTION[kind]
+	for i in range(_path_i, _path.size()):
+		if _path[i].distance_to(pos) <= stop:
+			_path.resize(maxi(i, _path_i))
+			break
+
+
+func unreveal() -> void:
+	if not _revealed:
+		return
+	_revealed = false
+	if not _sees and state == State.ALERT:
+		state = State.SEARCH
+		_path = PackedVector2Array()
+		_path_i = 0
+		_icon_time = 0.0
+
+
 func _hear(pos: Vector2) -> void:
 	if _sees or state == State.ATTACK:
 		return

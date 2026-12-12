@@ -660,6 +660,8 @@ func _open_quit() -> void:
 		b.mouse_entered.connect(func(): _quit_sel = i)
 		box.add_child(b)
 		_quit_btns.append(b)
+	_quit_dlg.theme = Theme.new()
+	_quit_dlg.theme.default_font = FONT
 	add_child(_quit_dlg)
 
 

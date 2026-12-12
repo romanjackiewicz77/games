@@ -37,6 +37,14 @@ var _peek_t := 0.0
 var _glance_t := 0.0
 var _crouch_t := 0.0
 var _crawl_t := 0.0
+var _run_t := 0.0
+var _run_cd := 25.0
+var _jump_t := 0.0
+var _jump_cd := 18.0
+var _glance_dur := 3.2
+const RUN_DUR := 10.0
+const JUMP_DUR := 0.9
+const JUMP_H := 45.0
 var _crawl_cd := 20.0
 const CRAWL_DUR := 9.0
 const CRAWL_DEPTH := 128.0
@@ -422,7 +430,7 @@ func _process(delta: float) -> void:
 	var dv := target - _pos
 	var step := SPEED * delta
 	_crawl_cd -= delta
-	if _crawl_t <= 0.0 and _crawl_cd <= 0.0 and _peek_t <= 0.0 and _crouch_t <= 0.0:
+	if _crawl_t <= 0.0 and _crawl_cd <= 0.0 and _peek_t <= 0.0 and _crouch_t <= 0.0 and _run_t <= 0.0:
 		_crawl_t = CRAWL_DUR
 	var ce := 0.0
 	if _crawl_t > 0.0:
@@ -433,6 +441,27 @@ func _process(delta: float) -> void:
 		step *= lerpf(1.0, 0.35, ce)
 		if _crawl_t <= 0.0:
 			_crawl_cd = randf_range(30.0, 50.0)
+	_run_cd -= delta
+	if _run_t <= 0.0 and _run_cd <= 0.0 and _crawl_t <= 0.0 and _peek_t <= 0.0 and _crouch_t <= 0.0:
+		_run_t = RUN_DUR
+		_glance_cd = 0.5
+	var re := 0.0
+	if _run_t > 0.0:
+		_run_t -= delta
+		re = clampf(minf((RUN_DUR - _run_t) / 0.8, _run_t / 1.2), 0.0, 1.0)
+		step *= lerpf(1.0, 2.8, re)
+		if _run_t <= 0.0:
+			_run_cd = randf_range(40.0, 70.0)
+	_jump_cd -= delta
+	if _jump_t <= 0.0 and _jump_cd <= 0.0 and _crawl_t <= 0.0 and _peek_t <= 0.0:
+		_jump_t = JUMP_DUR
+	var jh := 0.0
+	if _jump_t > 0.0:
+		_jump_t -= delta
+		var ju := clampf(1.0 - _jump_t / JUMP_DUR, 0.0, 1.0)
+		jh = 4.0 * ju * (1.0 - ju) * JUMP_H
+		if _jump_t <= 0.0:
+			_jump_cd = randf_range(15.0, 35.0)
 	var env := 0.0
 	if _peek_t > 0.0:
 		_peek_t -= delta
@@ -456,16 +485,17 @@ func _process(delta: float) -> void:
 	var yaw_off := -_peek_perp.dot(Vector2(-sin(_yaw), cos(_yaw))) * 0.55 * env
 	_glance_cd -= delta
 	if _glance_t <= 0.0 and _glance_cd <= 0.0 and _peek_t <= 0.0:
-		_glance_t = GLANCE_DUR
+		_glance_dur = 1.1 if re > 0.5 else GLANCE_DUR
+		_glance_t = _glance_dur
 		_glance_side = 1.0 if randf() < 0.5 else -1.0
 	if _glance_t > 0.0:
 		_glance_t -= delta
-		var g := sin(PI * clampf(1.0 - _glance_t / GLANCE_DUR, 0.0, 1.0))
+		var g := sin(PI * clampf(1.0 - _glance_t / _glance_dur, 0.0, 1.0))
 		yaw_off += _glance_side * 2.7 * g * g * (3.0 - 2.0 * g)
 		if _glance_t <= 0.0:
-			_glance_cd = randf_range(10.0, 20.0)
+			_glance_cd = randf_range(1.0, 2.2) if re > 0.5 else randf_range(10.0, 20.0)
 	_crouch_cd -= delta
-	if _crouch_t <= 0.0 and _crouch_cd <= 0.0 and _crawl_t <= 0.0:
+	if _crouch_t <= 0.0 and _crouch_cd <= 0.0 and _crawl_t <= 0.0 and _run_t <= 0.0:
 		_crouch_t = CROUCH_DUR
 	var dip := 0.0
 	if _crouch_t > 0.0:
@@ -476,8 +506,8 @@ func _process(delta: float) -> void:
 		if _crouch_t <= 0.0:
 			_crouch_cd = randf_range(12.0, 25.0)
 	dip = maxf(dip, ce * CRAWL_DEPTH)
-	var bob := sin(_clock * 2.2) * 0.8 + sin(_clock * 3.5) * 5.0 * ce
+	var bob := sin(_clock * 2.2) * 0.8 + sin(_clock * 3.5) * 5.0 * ce + sin(_clock * 11.0) * 5.0 * re + jh
 	_cam.position = Vector3(_pos.x + lean.x, EYE_H - dip + bob, _pos.y + lean.y)
 	var fwd := Vector3(cos(_yaw + yaw_off), 0.0, sin(_yaw + yaw_off))
-	var roll := ce * 0.3 + sin(_clock * 1.7) * 0.07 * ce
+	var roll := ce * 0.3 + sin(_clock * 1.7) * 0.07 * ce + sin(_clock * 5.5) * 0.04 * re
 	_cam.look_at(_cam.position + fwd, Vector3.UP.rotated(fwd, roll))

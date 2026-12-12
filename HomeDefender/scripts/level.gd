@@ -589,7 +589,7 @@ func _pick_kind(w: int) -> int:
 		pool.append(4)
 	if w >= 4:
 		pool.append(5)
-	if w >= 5:
+	if w >= 2:  # TEST: docelowo fala 5
 		pool.append(6)
 	return pool.pick_random()
 

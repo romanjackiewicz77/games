@@ -57,6 +57,9 @@ var _tr_vol: Control
 var _tr_back: Button
 var _tr_now: Label
 var _tr_row: HBoxContainer
+var _eq: Control
+var _eq_levels := PackedFloat32Array()
+const EQ_BARS := 32
 var _pointer: TextureRect
 var _sel := 0
 
@@ -195,6 +198,17 @@ func _ready() -> void:
 	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_pointer)
 	_build_preview(root)
+	_eq = Control.new()
+	_eq.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_eq.offset_left = -600.0
+	_eq.offset_top = -280.0
+	_eq.offset_right = -50.0
+	_eq.offset_bottom = -40.0
+	_eq.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_eq.visible = false
+	_eq.draw.connect(_draw_eq)
+	root.add_child(_eq)
+	_eq_levels.resize(EQ_BARS)
 	box.add_child(_label("W/S or arrows - move    Enter / Space - select    Esc - back", 13, Color(0.45, 0.45, 0.45)))
 
 
@@ -379,8 +393,10 @@ func _process(d: float) -> void:
 		_pointer.position = Vector2(r.position.x + (r.size.x - 34.0) * 0.5, r.position.y - 28.0)
 	if _count > 0.0:
 		_count_label.position = Vector2(_pointer.position.x - _count_label.size.x - 10.0, _pointer.position.y + 12.0 - _count_label.size.y * 0.5)
+	_eq.visible = _tracks.visible
 	if _tracks.visible:
 		_update_tracks()
+		_update_eq(d)
 	_preview.visible = _maps.visible
 	if _maps.visible and _sel < MAPS.size():
 		_map_sel = _sel
@@ -541,6 +557,27 @@ func _tr_toggle() -> void:
 
 func _fmt_time(s: float) -> String:
 	return "%d:%02d" % [int(s) / 60, int(s) % 60]
+
+
+func _draw_eq() -> void:
+	var w := _eq.size.x / EQ_BARS
+	var block := 9.0
+	var rows := int(_eq.size.y / block)
+	for i in EQ_BARS:
+		var lit := int(round(_eq_levels[i] * rows))
+		for r in rows:
+			var y := _eq.size.y - (r + 1) * block
+			var col := Color(0.88, 0.88, 0.88)
+			if r < lit:
+				col = BLOOD if r == lit - 1 else Color.BLACK
+			_eq.draw_rect(Rect2(i * w + 1.0, y + 1.0, w - 3.0, block - 2.0), col)
+
+
+func _update_eq(delta: float) -> void:
+	var lv := Sfx.bands(EQ_BARS)
+	for i in EQ_BARS:
+		_eq_levels[i] = maxf(lv[i], _eq_levels[i] - delta * 1.6)
+	_eq.queue_redraw()
 
 
 func _update_tracks() -> void:

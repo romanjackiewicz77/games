@@ -139,6 +139,7 @@ static func start_music() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.stream = stream
 	_music.volume_db = MUSIC_BASE_DB + _db(music_volume)
+	_music.bus = _viz_bus()
 	_music.process_mode = Node.PROCESS_MODE_ALWAYS
 	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_music)
 	_music.play.call_deferred()
@@ -146,6 +147,7 @@ static func start_music() -> void:
 
 ## Soundtrack: wszystkie pliki z res://audio/soundtrack/ (gdy pusto: res://audio/music.*).
 static var _tracks: Array = []
+const VIZ_BUS := "Viz"
 static var _track := -1
 const TRACK_DIR := "res://audio/soundtrack"
 
@@ -190,6 +192,7 @@ static func play_track(i: int) -> void:
 	_music = AudioStreamPlayer.new()
 	_music.stream = stream
 	_music.volume_db = MUSIC_BASE_DB + _db(track_volume)
+	_music.bus = _viz_bus()
 	_music.process_mode = Node.PROCESS_MODE_ALWAYS
 	_music.finished.connect(func(): next_track(1))
 	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_music)
@@ -230,6 +233,35 @@ static func restore_menu_music() -> void:
 	if _track >= 0 or not is_instance_valid(_music):
 		stop_track()
 		start_music()
+
+## Szyna z analizatorem widma dla equalizera (muzyka idzie przez nią do Master).
+static func _viz_bus() -> String:
+	if AudioServer.get_bus_index(VIZ_BUS) < 0:
+		AudioServer.add_bus()
+		var i := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, VIZ_BUS)
+		AudioServer.set_bus_send(i, "Master")
+		AudioServer.add_bus_effect(i, AudioEffectSpectrumAnalyzer.new())
+	return VIZ_BUS
+
+
+## Poziomy 0..1 dla n pasm (skala logarytmiczna 40 Hz - 12 kHz).
+static func bands(n: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var bi := AudioServer.get_bus_index(VIZ_BUS)
+	if bi < 0:
+		return out
+	var inst := AudioServer.get_bus_effect_instance(bi, 0) as AudioEffectSpectrumAnalyzerInstance
+	if inst == null:
+		return out
+	for i in n:
+		var f0 := 40.0 * pow(300.0, float(i) / n)
+		var f1 := 40.0 * pow(300.0, float(i + 1) / n)
+		var m := inst.get_magnitude_for_frequency_range(f0, f1).length()
+		out[i] = clampf((linear_to_db(m + 0.00001) + 62.0) / 52.0, 0.0, 1.0)
+	return out
+
 
 static func stop_music() -> void:
 	if is_instance_valid(_music):

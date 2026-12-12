@@ -645,7 +645,7 @@ func _open_quit() -> void:
 	box.size = Vector2(460, 190)
 	box.position = (vp - box.size) * 0.5
 	_quit_dlg.add_child(box)
-	var t := _label("Quit the game?\nAre you sure?", 26, Color.BLACK)
+	var t := _label("Quit the game?\nAre you sure?", 13, Color.BLACK)
 	t.size = Vector2(460, 90)
 	t.position = Vector2(0, 22)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -657,6 +657,7 @@ func _open_quit() -> void:
 		b.size = Vector2(110, 40)
 		b.position = Vector2(95 + i * 160, 125)
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_theme_font_size_override("font_size", 11)
 		b.mouse_entered.connect(func(): _quit_sel = i)
 		box.add_child(b)
 		_quit_btns.append(b)

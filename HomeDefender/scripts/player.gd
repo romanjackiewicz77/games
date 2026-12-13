@@ -293,7 +293,7 @@ func shoot() -> void:
 		ub.position = muzzle
 		ub.direction = Vector2.from_angle(aim_angle + deg_to_rad(randf_range(-2.5, 2.5)))
 		level.add_child(ub)
-		Sfx.play("uzi")
+		_uzi_sound()
 		level.muzzle_flash(muzzle, ub.direction, 0.8)
 		shot_fired.emit(muzzle, ub.direction, false)
 		return
@@ -449,6 +449,32 @@ func manual_reload() -> void:
 	_start_reload()
 
 
+var _uzi_player: AudioStreamPlayer
+var _uzi_last := -1.0
+
+
+func _uzi_sound() -> void:
+	_uzi_last = Time.get_ticks_msec() / 1000.0
+	if _uzi_player == null:
+		if not Sfx._sounds.has("uzi"):
+			Sfx.play("uzi")
+			return
+		_uzi_player = AudioStreamPlayer.new()
+		var s: AudioStream = Sfx._sounds["uzi"].duplicate()
+		if "loop" in s:
+			s.loop = true
+		_uzi_player.stream = s
+		add_child(_uzi_player)
+	if not _uzi_player.playing:
+		_uzi_player.volume_db = Sfx._db(Sfx.sfx_volume)
+		_uzi_player.play()
+
+
+func _uzi_sound_stop() -> void:
+	if _uzi_player != null and _uzi_player.playing:
+		_uzi_player.stop()
+
+
 func _next_weapon(step: int) -> int:
 	var w := weapon
 	for i in 3:
@@ -462,6 +488,8 @@ func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	if weapon == 2 and not dead and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		shoot()
+	if _uzi_player != null and _uzi_player.playing and (dead or weapon != 2 or Time.get_ticks_msec() / 1000.0 - _uzi_last > 0.12):
+		_uzi_sound_stop()
 	_update_reload(delta)
 	if dead:
 		return

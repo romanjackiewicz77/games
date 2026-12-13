@@ -302,6 +302,7 @@ func shoot() -> void:
 	if weapon == 1:
 		shells -= 1
 		_cooldown = SHOTGUN_DELAY
+		_recoil = (_recoil - Vector2.from_angle(aim_angle) * SHOTGUN_KICK).limit_length(SHOTGUN_KICK)
 		for i in PELLETS:
 			var p := Node2D.new()
 			p.set_script(BulletScript)
@@ -454,6 +455,7 @@ func manual_reload() -> void:
 var _recoil := Vector2.ZERO
 const UZI_KICK := 22.0
 const RECOIL_MAX := 85.0
+const SHOTGUN_KICK := 130.0
 var _uzi_player: AudioStreamPlayer
 var _uzi_last := -1.0
 

@@ -318,6 +318,8 @@ func shoot() -> void:
 		shot_fired.emit(muzzle, Vector2.from_angle(aim_angle), false)
 		return
 	ammo -= 1
+	_recoil = (_recoil - Vector2.from_angle(aim_angle) * PISTOL_KICK).limit_length(PISTOL_KICK)
+	level.shake(3.0 if silencer else 4.5)
 	var b := Node2D.new()
 	b.set_script(BulletScript)
 	b.position = muzzle
@@ -453,8 +455,9 @@ func manual_reload() -> void:
 
 
 var _recoil := Vector2.ZERO
-const UZI_KICK := 33.0
-const RECOIL_MAX := 128.0
+const UZI_KICK := 43.0
+const PISTOL_KICK := 45.0
+const RECOIL_MAX := 166.0
 const SHOTGUN_KICK := 130.0
 var _uzi_player: AudioStreamPlayer
 var _uzi_last := -1.0
@@ -608,6 +611,7 @@ func _draw() -> void:
 
 func _draw_crosshair() -> void:
 	var mouse := get_local_mouse_position()
+	mouse += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _recoil.length() * 0.07
 	var ch := Color(0.65, 0.05, 0.05)
 	var k: float = get_parent().ch_scale
 	_crosshair.draw_arc(mouse, 8.0 * k, 0.0, TAU, 24, ch, 3.0 * k)

@@ -85,7 +85,7 @@ func _explode() -> void:
 	smoke.set_script(SmokeScript)
 	smoke.position = position
 	lvl.add_child(smoke)
-	lvl.shake(clampf(30.0 * (1.0 - position.distance_to(lvl.player.position) / 700.0), 0.0, 30.0))
+	lvl.shake(clampf(34.0 * (1.0 - position.distance_to(lvl.player.position) / 1100.0), 8.0, 34.0))
 	if not hostile:
 		lvl.director.boosted = true
 	for m in get_tree().get_nodes_in_group("mines"):

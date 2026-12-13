@@ -760,7 +760,14 @@ func _on_player_shot(pos: Vector2, dir: Vector2, silenced: bool) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo:
 		return
-	if event.keycode == KEY_F1:
+	if event.keycode == KEY_F3:
+		player.boots_t += player.BOOTS_TIME
+	elif event.keycode == KEY_F4:
+		player.mines += 2
+	elif event.keycode == KEY_F5:
+		player.shield_hits += 2 if player.shield_taken else 3
+		player.shield_taken = true
+	elif event.keycode == KEY_F1:
 		show_grid = not show_grid
 		queue_redraw()
 	elif event.keycode == KEY_F2:

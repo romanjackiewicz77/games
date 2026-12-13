@@ -11,6 +11,7 @@ const AMMO_ICON := preload("res://items/ammo.png")
 const BOOTS_ICON := preload("res://items/boots.png")
 const MINE_ICON := preload("res://items/mine.png")
 const SHIELD_ICON := preload("res://items/shield.png")
+const UZI_MAG_ICON := preload("res://items/uzi-magazine.png")
 
 var type := "ammo"
 var player: Node2D
@@ -72,6 +73,9 @@ func _draw() -> void:
 		"mine":
 			draw_texture_rect(MINE_ICON, Rect2(-14, -14, 28, 28), false)
 			label = "+1"
+		"uzi_mag":
+			draw_texture_rect(UZI_MAG_ICON, Rect2(-14, -14, 28, 28), false)
+			label = "+30"
 		"shield":
 			draw_texture_rect(SHIELD_ICON, Rect2(-14, -14, 28, 28), false)
 			label = "+2"
@@ -88,7 +92,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(-12, 28), label, HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color(1, 1, 1))
 
 const NAMES := {"ammo": "Ammo (+2)", "medkit": "Medkit", "shotgun": "Shotgun",
-	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer", "boots": "Thermal insulation boots", "mine": "Invisible mine", "shield": "Shield"}
+	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer", "boots": "Thermal insulation boots", "mine": "Invisible mine", "shield": "Shield", "uzi_mag": "Uzi magazine (+30)"}
 
 
 func _draw_name() -> void:

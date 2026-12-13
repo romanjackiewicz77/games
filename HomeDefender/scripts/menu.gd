@@ -429,7 +429,7 @@ func _process(d: float) -> void:
 		_reward.visible = level.REWARDS.has(_map_sel)
 		if _reward.visible:
 			var rw: Array = level.REWARDS[_map_sel]
-			_reward_icon.texture = load("res://items/%s.png" % {"boots": "boots", "mines": "mine", "shield": "shield"}[rw[0]])
+			_reward_icon.texture = load("res://items/%s.png" % {"boots": "boots", "mines": "mine", "shield": "shield", "uzi": "uzi"}[rw[0]])
 			_reward_lbl.text = ("%s: unlocked" % rw[1].capitalize()) if level.is_unlocked(rw[0]) else "Reward: %s (reach wave 10)" % rw[1]
 		_map_img.texture = load(MAP_PLANS[_map_sel])
 		_bldg.texture = load(MAP_BUILDINGS[_map_sel]) if MAP_BUILDINGS[_map_sel] != "" else null

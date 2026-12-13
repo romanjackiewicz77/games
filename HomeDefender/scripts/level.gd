@@ -15,7 +15,7 @@ var director: Node
 var _astar: AStarGrid2D
 const TILE := 12.0
 # nagrody za 10 przejętych fal: mapa -> [klucz, nazwa]
-const REWARDS := {0: ["boots", "thermal insulation boots"], 1: ["mines", "invisible mines"], 2: ["shield", "shield (3 enemy shots)"]}
+const REWARDS := {0: ["boots", "thermal insulation boots"], 1: ["mines", "invisible mines"], 2: ["shield", "shield (3 enemy shots)"], 3: ["uzi", "Uzi (30-round magazines)"]}
 
 const MAP_DEFS := [
 	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 1.0, "fx": 1.0, "zoom": 0.5775, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
@@ -107,6 +107,10 @@ func _ready() -> void:
 		_spawn_pickup(t, _random_floor_pos())
 	if is_unlocked("mines"):
 		player.mines = 2
+	if is_unlocked("uzi"):
+		player.has_uzi = true
+		player.uzi = 30
+		player.uzi_reserve = 30
 	if is_unlocked("shield"):
 		player.shield_hits = 3
 		player.shield_taken = true
@@ -686,7 +690,9 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 			if randf() < 0.06 and is_unlocked("mines"):
 				_spawn_pickup("mine", e.position, true)
 			if randf() < 0.06 and is_unlocked("shield"):
-				_spawn_pickup("shield", e.position, true))
+				_spawn_pickup("shield", e.position, true)
+			if randf() < 0.08 and is_unlocked("uzi"):
+				_spawn_pickup("uzi_mag", e.position, true))
 		add_child(e)
 		if extra:
 			e.call_alert(player.position)
@@ -764,6 +770,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		player.boots_t += player.BOOTS_TIME
 	elif event.keycode == KEY_F4:
 		player.mines += 2
+	elif event.keycode == KEY_F6:
+		player.has_uzi = true
+		player.uzi_reserve += 30
 	elif event.keycode == KEY_F5:
 		player.shield_hits += 2 if player.shield_taken else 3
 		player.shield_taken = true

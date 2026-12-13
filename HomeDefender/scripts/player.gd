@@ -69,6 +69,12 @@ var shells_reserve := 0
 var reload_left := 0.0
 var _reload_total := 1.0
 var has_shotgun := false
+var has_uzi := false
+var uzi := 0
+var uzi_reserve := 0
+const UZI_MAG := 30
+const UZI_DELAY := 0.07
+const UZI_RELOAD := 3.0
 var silencer := false
 var silencer_shots := 0
 var boots_t := 0.0  # buty izolacyjne: wróg termiczny nie widzi gracza
@@ -163,19 +169,19 @@ var xp := 0  # suma punktów doświadczenia z całej gry
 
 
 func weapon_name() -> String:
-	return "Shotgun" if weapon == 1 else ("Pistol (silenced)" if silencer else "Pistol")
+	return "Uzi" if weapon == 2 else "Shotgun" if weapon == 1 else ("Pistol (silenced)" if silencer else "Pistol")
 
 
 func weapon_ammo() -> int:
-	return shells if weapon == 1 else ammo
+	return uzi if weapon == 2 else (shells if weapon == 1 else ammo)
 
 
 func weapon_reserve() -> int:
-	return shells_reserve if weapon == 1 else ammo_reserve
+	return uzi_reserve if weapon == 2 else (shells_reserve if weapon == 1 else ammo_reserve)
 
 
 func select_weapon(w: int) -> void:
-	if w == 1 and not has_shotgun:
+	if (w == 1 and not has_shotgun) or (w == 2 and not has_uzi):
 		return
 	if w != weapon:
 		reload_left = 0.0
@@ -192,6 +198,7 @@ func pickup(type: String) -> void:
 		"silencer":
 			silencer = true
 			silencer_shots += SILENCER_SHOTS
+		"uzi_mag": uzi_reserve += UZI_MAG
 		"boots": boots_t += BOOTS_TIME
 		"mine": mines += 1
 		"shield":
@@ -278,6 +285,18 @@ func shoot() -> void:
 	var tile := Vector2i((muzzle / level.TILE).floor())
 	if level.is_blocked(tile.x, tile.y):
 		muzzle = global_position
+	if weapon == 2:
+		uzi -= 1
+		_cooldown = UZI_DELAY
+		var ub := Node2D.new()
+		ub.set_script(BulletScript)
+		ub.position = muzzle
+		ub.direction = Vector2.from_angle(aim_angle + deg_to_rad(randf_range(-2.5, 2.5)))
+		level.add_child(ub)
+		Sfx.play("shot")
+		level.muzzle_flash(muzzle, ub.direction, 0.8)
+		shot_fired.emit(muzzle, ub.direction, false)
+		return
 	if weapon == 1:
 		shells -= 1
 		_cooldown = SHOTGUN_DELAY
@@ -352,13 +371,15 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			throw_grenade()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			select_weapon(1 - weapon)
+			select_weapon(_next_weapon(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_1:
 			select_weapon(0)
 		elif event.physical_keycode == KEY_2:
 			select_weapon(1)
+		elif event.physical_keycode == KEY_3:
+			select_weapon(2)
 		elif event.physical_keycode == KEY_F:
 			use_action()
 		elif event.physical_keycode == KEY_E:
@@ -398,7 +419,11 @@ func _update_reload(delta: float) -> void:
 		reload_left -= delta
 		if reload_left <= 0.0:
 			reload_left = 0.0
-			if weapon == 1:
+			if weapon == 2:
+				var n := mini(UZI_MAG - uzi, uzi_reserve)
+				uzi += n
+				uzi_reserve -= n
+			elif weapon == 1:
 				var n := mini(SHELLS_MAX - shells, shells_reserve)
 				shells += n
 				shells_reserve -= n
@@ -411,21 +436,32 @@ func _update_reload(delta: float) -> void:
 
 
 func _start_reload() -> void:
-	_reload_total = SHOTGUN_RELOAD if weapon == 1 else PISTOL_RELOAD
+	_reload_total = UZI_RELOAD if weapon == 2 else (SHOTGUN_RELOAD if weapon == 1 else PISTOL_RELOAD)
 	reload_left = _reload_total
 	Sfx.play("shotgun_reload" if weapon == 1 else "reload")
 
 
 ## Ręczne przeładowanie (R): tylko gdy magazynek nie jest pełny i są zapasowe naboje.
 func manual_reload() -> void:
-	var cap := SHELLS_MAX if weapon == 1 else MAG_SIZE
+	var cap := UZI_MAG if weapon == 2 else (SHELLS_MAX if weapon == 1 else MAG_SIZE)
 	if dead or get_tree().paused or reload_left > 0.0 or weapon_ammo() >= cap or weapon_reserve() <= 0:
 		return
 	_start_reload()
 
 
+func _next_weapon(step: int) -> int:
+	var w := weapon
+	for i in 3:
+		w = posmod(w + step, 3)
+		if (w == 0) or (w == 1 and has_shotgun) or (w == 2 and has_uzi):
+			return w
+	return weapon
+
+
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
+	if weapon == 2 and not dead and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		shoot()
 	_update_reload(delta)
 	if dead:
 		return

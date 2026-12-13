@@ -1056,7 +1056,8 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(-26, -RADIUS - 10.0), "%d%% HP" % roundi(100.0 * _hp / _max_hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0, 0, 0))
 	if get_local_mouse_position().length() < RADIUS * 1.6:
 		var nm: String = KINDS[kind]["name"] + (" (Leader)" if role == Role.LEADER else "")
-		draw_texture_rect(GUN_ICONS[gun()], Rect2(-10.2, RADIUS + 6.0, 20.4, 20.4), false)
+		var isz: float = 35.7 if get_parent().map_index == 2 else 20.4
+		draw_texture_rect(GUN_ICONS[gun()], Rect2(-isz / 2.0, RADIUS + 6.0, isz, isz), false)
 		draw_string(ThemeDB.fallback_font, Vector2(-80, -RADIUS - 34.0), nm, HORIZONTAL_ALIGNMENT_CENTER, 160, 11 if get_parent().map_index == 1 else (15 if get_parent().map_index == 3 else 19), Color(0, 0, 0))
 	if _charge > 0.0:
 		var ld := Vector2.from_angle(facing)

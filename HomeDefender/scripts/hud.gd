@@ -70,9 +70,20 @@ func _ready() -> void:
 	row.anchor_right = 1.0
 	row.anchor_bottom = 1.0
 	row.offset_top = -BAR_HEIGHT
+	row.offset_left = 16.0
+	row.offset_right = -16.0
 	row.add_theme_constant_override("separation", 0)
 	add_child(row)
 	for i in CELL_WIDTHS.size():
+		if i > 0 and i != 6:
+			var sep := Label.new()
+			sep.text = "|"
+			sep.add_theme_font_size_override("font_size", 26)
+			sep.add_theme_color_override("font_color", Color.BLACK)
+			sep.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			sep.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sep.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			row.add_child(sep)
 		var c := Label.new()
 		c.add_theme_font_size_override("font_size", 20)
 		c.add_theme_color_override("font_color", Color.BLACK)

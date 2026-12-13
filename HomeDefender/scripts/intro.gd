@@ -4,13 +4,18 @@ extends CanvasLayer
 signal finished
 
 const FONT := preload("res://fonts/kristen.ttf")
+const Sfx := preload("res://scripts/sfx.gd")
 const SLIDES := [
 	"Games from Nowhere Studio presents",
 	"There are people like that in the world...",
 	"...those who watch, spy, calculate, and plan...",
 	"...but they do it the wrong way, for their own benefit at the expense of others.",
 	"and for those purposes, they might set their sights on your house",
+	"So you'll be the one to show them that you are ...",
+	"Home Defender",
 ]
+const MUSIC_SLIDE := 5
+const BIG_SLIDE := 6
 const FADE := 1.0
 const HOLD := 2.6
 
@@ -45,8 +50,13 @@ func _ready() -> void:
 	_label.modulate.a = 0.0
 	add_child(_label)
 	_tween = create_tween()
-	for s in SLIDES:
-		_tween.tween_callback(func(): _label.text = s)
+	for i in SLIDES.size():
+		var s: String = SLIDES[i]
+		_tween.tween_callback(func():
+			_label.text = s
+			_label.add_theme_font_size_override("font_size", 110 if i == BIG_SLIDE else 44)
+			if i == MUSIC_SLIDE:
+				Sfx.start_music())
 		_tween.tween_property(_label, "modulate:a", 1.0, FADE)
 		_tween.tween_interval(HOLD)
 		_tween.tween_property(_label, "modulate:a", 0.0, FADE)

@@ -617,3 +617,8 @@ func _draw_crosshair() -> void:
 	_crosshair.draw_arc(mouse, 8.0 * k, 0.0, TAU, 24, ch, 3.0 * k)
 	for d in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		_crosshair.draw_line(mouse + d * 4.0 * k, mouse + d * 13.0 * k, ch, 3.0 * k)
+	if get_parent().in_shadow(get_global_mouse_position()):
+		var f := ThemeDB.fallback_font
+		var fs := int(16.0 * k)
+		_crosshair.draw_string(f, mouse + Vector2(-100.0, -22.0 * k) + Vector2(1, 1), "Shadow. Hide here!", HORIZONTAL_ALIGNMENT_CENTER, 200, fs, Color(0, 0, 0, 0.8))
+		_crosshair.draw_string(f, mouse + Vector2(-100.0, -22.0 * k), "Shadow. Hide here!", HORIZONTAL_ALIGNMENT_CENTER, 200, fs, Color(1, 1, 1))

@@ -127,7 +127,7 @@ func _ready() -> void:
 	_help.visible = false
 	_help.add_theme_constant_override("separation", 14)
 	box.add_child(_help)
-	_help.add_child(_label(CONTROLS, 18, Color(0.1, 0.1, 0.1)))
+	_help.add_child(_label(CONTROLS, 13, Color(0.1, 0.1, 0.1)))
 	_help.add_child(_button("BACK", _toggle_help))
 	_maps = VBoxContainer.new()
 	_maps.visible = false

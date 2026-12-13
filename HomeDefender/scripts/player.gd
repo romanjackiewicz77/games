@@ -620,5 +620,6 @@ func _draw_crosshair() -> void:
 	if get_parent().in_shadow(get_global_mouse_position()):
 		var f := ThemeDB.fallback_font
 		var fs := int(16.0 * k)
-		_crosshair.draw_string(f, mouse + Vector2(-100.0, -22.0 * k) + Vector2(1, 1), "Shadow. Hide here!", HORIZONTAL_ALIGNMENT_CENTER, 200, fs, Color(0, 0, 0, 0.8))
-		_crosshair.draw_string(f, mouse + Vector2(-100.0, -22.0 * k), "Shadow. Hide here!", HORIZONTAL_ALIGNMENT_CENTER, 200, fs, Color(1, 1, 1))
+		var p: Vector2 = mouse + Vector2(-100.0, -22.0 * k)
+		_crosshair.draw_string_outline(f, p, "Shadow. Hide here!", HORIZONTAL_ALIGNMENT_CENTER, 200, fs, 4, Color(0, 0, 0))
+		_crosshair.draw_string(f, p, "Shadow. Hide here!", HORIZONTAL_ALIGNMENT_CENTER, 200, fs, Color(0, 0, 0))

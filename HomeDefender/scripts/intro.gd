@@ -65,7 +65,7 @@ func _ready() -> void:
 	_slide.add_child(_big_row)
 	var icon := TextureRect.new()
 	icon.texture = preload("res://items/shotgun.png")
-	icon.custom_minimum_size = Vector2(130, 130)
+	icon.custom_minimum_size = Vector2(65, 65)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER

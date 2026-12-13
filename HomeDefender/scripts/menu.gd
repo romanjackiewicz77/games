@@ -106,6 +106,7 @@ func _ready() -> void:
 	gun.modulate = Color.BLACK
 	head.add_child(gun)
 	head.add_child(_label("Home Defender", 48, Color.BLACK))
+	head.add_child(_label("BETA", 20, Color(0.75, 0.0, 0.0)))
 	box.add_child(head)
 	var body := MarginContainer.new()
 	body.add_theme_constant_override("margin_left", 40)
@@ -220,6 +221,11 @@ func _ready() -> void:
 	root.add_child(_eq)
 	_eq_levels.resize(EQ_BARS)
 	box.add_child(_label("W/S or arrows - move    Enter / Space - select    Esc - back", 13, Color(0.45, 0.45, 0.45)))
+	var credit := _label("Games from Nowhere Studio | Roman Jackiewicz came up with the idea.", 16, Color(0.8, 0.0, 0.0))
+	credit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	credit.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	credit.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	root.add_child(credit)
 
 
 func _build_preview(root: Control) -> void:

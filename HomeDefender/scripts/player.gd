@@ -28,7 +28,7 @@ var aim_angle := 0.0
 ## Mnożnik widoczności dla przeciwników (kucanie = 50% mniej).
 var visibility := 1.0
 var in_shadow := false
-const SHADOW_VISIBILITY := 0.03  # w cieniu wrogowie widzą gracza z 3% normalnego zasięgu
+const SHADOW_VISIBILITY := 0.1  # w cieniu wrogowie widzą gracza z 10% normalnego zasięgu
 var noise_radius := 0.0
 
 

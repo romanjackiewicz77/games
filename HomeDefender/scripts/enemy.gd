@@ -1053,7 +1053,7 @@ func _draw() -> void:
 	if _hp > 1:
 		draw_arc(Vector2.ZERO, RADIUS + 3.0, 0.0, TAU, 24, Color(0.75, 0.8, 0.9), 4.0)
 	if _hp_show > 0.0:
-		draw_string(ThemeDB.fallback_font, Vector2(-26, -RADIUS - 10.0), "%d%% HP" % roundi(100.0 * _hp / _max_hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
+		draw_string(ThemeDB.fallback_font, Vector2(-26, -RADIUS - 10.0), "%d%% HP" % roundi(100.0 * _hp / _max_hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0, 0, 0))
 	if get_local_mouse_position().length() < RADIUS * 1.6:
 		var nm: String = KINDS[kind]["name"] + (" (Leader)" if role == Role.LEADER else "")
 		draw_texture_rect(GUN_ICONS[gun()], Rect2(-10.2, RADIUS + 6.0, 20.4, 20.4), false)

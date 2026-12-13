@@ -93,6 +93,8 @@ func _ready() -> void:
 		else:
 			row.add_child(c)
 		_cells.append(c)
+		if i == 6:
+			c.visible = false  # XP nadal liczony, tylko ukryty
 	_dim = ColorRect.new()
 	_dim.color = Color(0, 0, 0, 0.55)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)

@@ -453,8 +453,8 @@ func manual_reload() -> void:
 
 
 var _recoil := Vector2.ZERO
-const UZI_KICK := 22.0
-const RECOIL_MAX := 85.0
+const UZI_KICK := 33.0
+const RECOIL_MAX := 128.0
 const SHOTGUN_KICK := 130.0
 var _uzi_player: AudioStreamPlayer
 var _uzi_last := -1.0

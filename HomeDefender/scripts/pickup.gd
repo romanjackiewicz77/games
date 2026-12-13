@@ -8,6 +8,7 @@ const GRENADE_ICON := preload("res://items/granat.png")
 const SHELLS_ICON := preload("res://items/naboje.png")
 const MEDKIT_ICON := preload("res://items/apteczka.png")
 const AMMO_ICON := preload("res://items/ammo.png")
+const BOOTS_ICON := preload("res://items/boots.png")
 
 var type := "ammo"
 var player: Node2D
@@ -71,9 +72,7 @@ func _draw() -> void:
 			draw_rect(Rect2(-12, -2, 3, 4), Color(0.6, 0.6, 0.65))
 			label = "SIL"
 		"boots":
-			draw_rect(Rect2(-6, -11, 8, 15), Color(0.2, 0.55, 0.9))
-			draw_rect(Rect2(-6, 2, 16, 7), Color(0.2, 0.55, 0.9))
-			draw_rect(Rect2(-6, 7, 16, 2), Color(0.9, 0.95, 1.0))
+			draw_texture_rect(BOOTS_ICON, Rect2(-14, -14, 28, 28), false)
 			label = "+30s"
 	if get_local_mouse_position().length() < 20.0:
 		_draw_name()

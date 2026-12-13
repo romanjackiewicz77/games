@@ -18,6 +18,8 @@ const MAP_DESCS := [
 var _map_best: Label
 var _map_sel := 0
 var _map_desc: Label
+var _reward: HBoxContainer
+var _reward_lbl: Label
 var _play: Button
 var _count := 0.0
 var _intro := 0.0
@@ -249,10 +251,22 @@ func _build_preview(root: Control) -> void:
 	_map_desc.custom_minimum_size = Vector2(660, 0)
 	_map_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_map_desc)
+	_reward = HBoxContainer.new()
+	_reward.add_theme_constant_override("separation", 8)
+	var ricon := TextureRect.new()
+	ricon.texture = load("res://items/boots.png")
+	ricon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ricon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ricon.custom_minimum_size = Vector2(32, 32)
+	_reward.add_child(ricon)
+	_reward_lbl = _label("", 16, Color(0.1, 0.1, 0.1))
+	_reward_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_reward.add_child(_reward_lbl)
+	col.add_child(_reward)
 	_map_img = TextureRect.new()
 	_map_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_map_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_map_img.custom_minimum_size = Vector2(660, 437)
+	_map_img.custom_minimum_size = Vector2(594, 393)
 	col.add_child(_map_img)
 	_map_best = _label("", 18, Color(0.2, 0.2, 0.2))
 	col.add_child(_map_best)
@@ -410,6 +424,8 @@ func _process(d: float) -> void:
 	if _maps.visible:
 		_map_title.text = MAPS[_map_sel]
 		_map_desc.text = MAP_DESCS[_map_sel]
+		_reward.visible = _map_sel == 0
+		_reward_lbl.text = "Thermal insulation boots: unlocked" if level.boots_unlocked() else "Reward: thermal insulation boots (reach wave 10)"
 		_map_img.texture = load(MAP_PLANS[_map_sel])
 		_bldg.texture = load(MAP_BUILDINGS[_map_sel]) if MAP_BUILDINGS[_map_sel] != "" else null
 		_bldg.visible = _bldg.texture != null

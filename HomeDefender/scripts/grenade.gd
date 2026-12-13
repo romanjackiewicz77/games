@@ -88,6 +88,10 @@ func _explode() -> void:
 	lvl.shake(clampf(30.0 * (1.0 - position.distance_to(lvl.player.position) / 700.0), 0.0, 30.0))
 	if not hostile:
 		lvl.director.boosted = true
+	for m in get_tree().get_nodes_in_group("mines"):
+		if not m.is_queued_for_deletion() and m.position.distance_to(position) < BLAST_RADIUS \
+				and lvl.has_line_of_sight(position, m.position):
+			m._detonate()
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if hostile:
 			break

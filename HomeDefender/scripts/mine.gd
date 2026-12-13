@@ -63,12 +63,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _detonate() -> void:
+	queue_free()
 	var g := Node2D.new()
 	g.set_script(GrenadeScript)
 	g.position = position
 	get_parent().add_child(g)
 	g._explode()
-	queue_free()
 
 
 func _draw() -> void:

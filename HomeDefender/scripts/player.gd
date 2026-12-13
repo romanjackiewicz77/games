@@ -72,6 +72,10 @@ var has_shotgun := false
 var silencer := false
 var silencer_shots := 0
 var boots_t := 0.0  # buty izolacyjne: wróg termiczny nie widzi gracza
+var mines := 0
+const MINE_RANGE := 220.0
+const MINE_PICK := 45.0
+const MineScript := preload("res://scripts/mine.gd")
 const BOOTS_TIME := 30.0
 const SILENCER_SHOTS := 16  # 2 magazynki
 var grenades := 2
@@ -187,6 +191,7 @@ func pickup(type: String) -> void:
 			silencer = true
 			silencer_shots += SILENCER_SHOTS
 		"boots": boots_t += BOOTS_TIME
+		"mine": mines += 1
 		"shotgun":
 			has_shotgun = true
 			shells = SHELLS_MAX
@@ -208,6 +213,40 @@ func melee() -> void:
 	if best != null:
 		best.stealth_kill = true
 		best.hit((best.position - position).normalized())
+
+
+func place_mine() -> void:
+	if dead or get_tree().paused or mines <= 0:
+		return
+	var lvl := get_parent()
+	var dist := clampf((get_global_mouse_position() - global_position).length(), 30.0, MINE_RANGE)
+	var dir := Vector2.from_angle(aim_angle)
+	dist = minf(dist, lvl.ray_dist(position, dir, dist) - 10.0)
+	mines -= 1
+	Sfx.play("click")
+	var m := Node2D.new()
+	m.set_script(MineScript)
+	m.position = position + dir * maxf(dist, 0.0)
+	lvl.add_child(m)
+	lvl.move_child(m, 0)
+
+
+## F: podnieś minę leżącą obok gracza, a jeśli żadnej nie ma - cicha eliminacja nożem.
+func use_action() -> void:
+	if dead or get_tree().paused:
+		return
+	var best: Node2D = null
+	for m in get_tree().get_nodes_in_group("mines"):
+		if m.is_queued_for_deletion():
+			continue
+		if m.position.distance_to(position) < MINE_PICK and (best == null or m.position.distance_to(position) < best.position.distance_to(position)):
+			best = m
+	if best != null:
+		best.queue_free()
+		mines += 1
+		Sfx.play("pick%d" % randi_range(1, 3))
+		return
+	melee()
 
 
 func throw_grenade() -> void:
@@ -311,7 +350,9 @@ func _input(event: InputEvent) -> void:
 		elif event.physical_keycode == KEY_2:
 			select_weapon(1)
 		elif event.physical_keycode == KEY_F:
-			melee()
+			use_action()
+		elif event.physical_keycode == KEY_E:
+			place_mine()
 		elif event.physical_keycode == KEY_R:
 			manual_reload()
 	if not (event is InputEventKey) or not event.pressed or event.echo:

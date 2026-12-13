@@ -14,6 +14,8 @@ const DirectorScript := preload("res://scripts/director.gd")
 var director: Node
 var _astar: AStarGrid2D
 const TILE := 12.0
+# nagrody za 10 przejętych fal: mapa -> [klucz, nazwa]
+const REWARDS := {0: ["boots", "thermal insulation boots"], 1: ["mines", "invisible mines"]}
 
 const MAP_DEFS := [
 	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 1.0, "fx": 1.0, "zoom": 0.5775, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
@@ -103,6 +105,8 @@ func _ready() -> void:
 	_spawn_enemies(START_ENEMIES)
 	for t in ["ammo", "ammo", "medkit", "shotgun", "silencer"]:
 		_spawn_pickup(t, _random_floor_pos())
+	if is_unlocked("mines"):
+		player.mines = 2
 	var hud := HudScript.new()
 	hud.player = player
 	hud.level = self
@@ -142,10 +146,14 @@ func on_enemy_killed(e: Node) -> void:
 		hitstop()
 
 
-func boots_unlocked() -> bool:
+func is_unlocked(reward: String) -> bool:
 	var rc := ConfigFile.new()
 	rc.load("user://rewards.cfg")
-	return bool(rc.get_value("unlocks", "boots", false))
+	return bool(rc.get_value("unlocks", reward, false))
+
+
+func boots_unlocked() -> bool:
+	return is_unlocked("boots")
 
 
 func best_score(idx := -1) -> int:
@@ -256,12 +264,13 @@ func _process(delta: float) -> void:
 		if not e.is_queued_for_deletion():
 			return
 	wins += 1
-	if map_index == 0 and wins >= 10 and not boots_unlocked():
+	var rw: Array = REWARDS.get(map_index, [])
+	if not rw.is_empty() and wins >= 10 and not is_unlocked(rw[0]):
 		var rc := ConfigFile.new()
 		rc.load("user://rewards.cfg")
-		rc.set_value("unlocks", "boots", true)
+		rc.set_value("unlocks", rw[0], true)
 		rc.save("user://rewards.cfg")
-		event_text = "Unlocked: thermal insulation boots!"
+		event_text = "Unlocked: %s!" % rw[1]
 		event_time = 4.0
 	player.xp += WAVE_BONUS_XP
 	player.max_hp *= 1.0 + WAVE_HP_BONUS
@@ -670,7 +679,9 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 			if randf() < 0.15:
 				_spawn_pickup("silencer", e.position, true)
 			if randf() < 0.07 and boots_unlocked():
-				_spawn_pickup("boots", e.position, true))
+				_spawn_pickup("boots", e.position, true)
+			if randf() < 0.06 and is_unlocked("mines"):
+				_spawn_pickup("mine", e.position, true))
 		add_child(e)
 		if extra:
 			e.call_alert(player.position)

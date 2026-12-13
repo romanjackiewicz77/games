@@ -1,0 +1,81 @@
+extends Node2D
+## Niewidzialna mina gracza. Gdy wróg wejdzie w jej zasięg, sama wybiera moment wybuchu:
+## przy jednym wrogu wybucha od razu, a gdy w pobliżu jest więcej wrogów, chwilę czeka,
+## aż skupisko przestanie rosnąć (maks. WAIT_MAX).
+
+const GrenadeScript := preload("res://scripts/grenade.gd")
+const ARM_TIME := 1.0
+const TRIGGER := 40.0
+const CLUSTER := 170.0
+const SETTLE := 0.35
+const WAIT_MAX := 2.0
+const SHOW_DIST := 90.0
+
+var _age := 0.0
+var _armed := false
+var _wait := 0.0
+var _settle := 0.0
+var _peak := 0
+const ICON := preload("res://items/mine.png")
+
+
+func _ready() -> void:
+	add_to_group("mines")
+
+
+func _live_enemies() -> Array:
+	return get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion())
+
+
+func _physics_process(delta: float) -> void:
+	_age += delta
+	queue_redraw()
+	if _age < ARM_TIME:
+		return
+	var enemies := _live_enemies()
+	if not _armed:
+		for e in enemies:
+			if e.position.distance_to(position) < TRIGGER:
+				_armed = true
+				_wait = 0.0
+				_settle = 0.0
+				_peak = 0
+				break
+		return
+	var near := 0
+	var closest := INF
+	for e in enemies:
+		var d: float = e.position.distance_to(position)
+		if d < CLUSTER:
+			near += 1
+			closest = minf(closest, d)
+	if near == 0:
+		_armed = false
+		return
+	_wait += delta
+	if near > _peak:
+		_peak = near
+		_settle = 0.0
+	else:
+		_settle += delta
+	if _peak <= 1 or _settle >= SETTLE or _wait >= WAIT_MAX or closest < 20.0:
+		_detonate()
+
+
+func _detonate() -> void:
+	var g := Node2D.new()
+	g.set_script(GrenadeScript)
+	g.position = position
+	get_parent().add_child(g)
+	g._explode()
+	queue_free()
+
+
+func _draw() -> void:
+	var p: Node2D = get_parent().player
+	var d := position.distance_to(p.position)
+	var a := clampf(1.0 - d / SHOW_DIST, 0.0, 1.0)
+	if _age < 1.0:
+		a = maxf(a, 1.0 - _age)
+	if a > 0.0:
+		draw_texture_rect(ICON, Rect2(-10, -10, 20, 20), false, Color(1, 1, 1, a))

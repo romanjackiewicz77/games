@@ -20,6 +20,7 @@ var _map_sel := 0
 var _map_desc: Label
 var _reward: HBoxContainer
 var _reward_lbl: Label
+var _reward_icon: TextureRect
 var _play: Button
 var _count := 0.0
 var _intro := 0.0
@@ -37,7 +38,7 @@ const INTROS := [
 ]
 var _count_shown := 0
 var _count_label: Label
-const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
+const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind); next to a mine - pick it up\nE  -  place an invisible mine (map 2 reward)\n1 / 2 / mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
 var level: Node
 var _main: VBoxContainer
@@ -253,7 +254,8 @@ func _build_preview(root: Control) -> void:
 	col.add_child(_map_desc)
 	_reward = HBoxContainer.new()
 	_reward.add_theme_constant_override("separation", 8)
-	var ricon := TextureRect.new()
+	_reward_icon = TextureRect.new()
+	var ricon := _reward_icon
 	ricon.texture = load("res://items/boots.png")
 	ricon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ricon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -424,8 +426,11 @@ func _process(d: float) -> void:
 	if _maps.visible:
 		_map_title.text = MAPS[_map_sel]
 		_map_desc.text = MAP_DESCS[_map_sel]
-		_reward.visible = _map_sel == 0
-		_reward_lbl.text = "Thermal insulation boots: unlocked" if level.boots_unlocked() else "Reward: thermal insulation boots (reach wave 10)"
+		_reward.visible = level.REWARDS.has(_map_sel)
+		if _reward.visible:
+			var rw: Array = level.REWARDS[_map_sel]
+			_reward_icon.texture = load("res://items/%s.png" % ("boots" if rw[0] == "boots" else "mine"))
+			_reward_lbl.text = ("%s: unlocked" % rw[1].capitalize()) if level.is_unlocked(rw[0]) else "Reward: %s (reach wave 10)" % rw[1]
 		_map_img.texture = load(MAP_PLANS[_map_sel])
 		_bldg.texture = load(MAP_BUILDINGS[_map_sel]) if MAP_BUILDINGS[_map_sel] != "" else null
 		_bldg.visible = _bldg.texture != null

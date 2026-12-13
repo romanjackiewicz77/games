@@ -60,7 +60,7 @@ static func _build() -> void:
 
 
 static var music_volume := 0.3  # 0..1
-static var sfx_volume := 0.3
+static var sfx_volume := 0.4
 static var game_music := false  # muzyka podczas gry
 static var game_music_volume := 0.2
 static var track_volume := 0.8  # SOUNDTRACK screen volume, independent of settings

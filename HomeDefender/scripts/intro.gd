@@ -21,6 +21,7 @@ const HOLD := 2.6
 const GAP := 1.5
 
 var _label: Label
+var _big_row: HBoxContainer
 var _slide: Control
 var _idx := 0
 var _leaving := false
@@ -56,6 +57,25 @@ func _ready() -> void:
 	_slide.modulate.a = 0.0
 	add_child(_slide)
 	_slide.add_child(_label)
+	_big_row = HBoxContainer.new()
+	_big_row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_big_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_big_row.add_theme_constant_override("separation", 30)
+	_big_row.visible = false
+	_slide.add_child(_big_row)
+	var icon := TextureRect.new()
+	icon.texture = preload("res://items/shotgun.png")
+	icon.custom_minimum_size = Vector2(130, 130)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_big_row.add_child(icon)
+	var big := Label.new()
+	big.text = SLIDES[BIG_SLIDE]
+	big.add_theme_font_override("font", FONT)
+	big.add_theme_font_size_override("font_size", 110)
+	big.add_theme_color_override("font_color", Color.BLACK)
+	_big_row.add_child(big)
 	var hint := Label.new()
 	hint.text = "Press space to continue"
 	hint.anchor_left = 0.0
@@ -79,12 +99,14 @@ func _show(i: int) -> void:
 		_finish()
 		return
 	_label.text = SLIDES[i]
-	_label.add_theme_font_size_override("font_size", 110 if i == BIG_SLIDE else 44)
+	_label.visible = i != BIG_SLIDE
+	_big_row.visible = i == BIG_SLIDE
+	_label.add_theme_font_size_override("font_size", 44)
 	if i == MUSIC_SLIDE:
 		Sfx.start_music()
 	_tween = create_tween()
 	_tween.tween_property(_slide, "modulate:a", 1.0, FADE)
-	_tween.tween_interval(HOLD + (2.0 if i == 4 else 0.0))
+	_tween.tween_interval(HOLD + (2.0 if i == 4 else 0.0) + (7.0 if i == BIG_SLIDE else 0.0))
 	_tween.tween_callback(_leave)
 
 

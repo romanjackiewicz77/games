@@ -61,6 +61,7 @@ var _look_base := 0.0
 var _tac := Tac.OPEN
 var _tac_timer := 0.0
 var _peek_shot := false
+const GUN_ICONS := [preload("res://items/pistol.png"), preload("res://items/shotgun.png"), preload("res://items/sniper-rifle.png"), preload("res://items/uzi.png")]
 var has_uzi := false
 var _uzi_rolled := false
 var _burst_left := 0
@@ -1060,6 +1061,8 @@ func _draw() -> void:
 		draw_line(sd * MUZZLE, sd * get_parent().ray_dist(position, sd, _sight()), Color(1.0, 0.05, 0.05, 0.3), 1.5)
 	if _say_time > 0.0:
 		_draw_bubble(_say_text)
+	var gi: int = 3 if has_uzi else (1 if kind == 4 else (2 if kind == 5 else 0))
+	draw_texture_rect(GUN_ICONS[gi], Rect2(-11, RADIUS + 4.0, 22, 22), false, Color(1, 1, 1, 0.85))
 	draw_line(Vector2.from_angle(facing) * RADIUS * 0.6, Vector2.from_angle(facing) * MUZZLE,
 		Color(0.15, 0.15, 0.15), 6.0)
 	if _icon_time > 0.0:

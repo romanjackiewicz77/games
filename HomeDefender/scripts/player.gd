@@ -621,5 +621,4 @@ func _draw_crosshair() -> void:
 		var f := ThemeDB.fallback_font
 		var fs := int(16.0 * k)
 		var p: Vector2 = mouse + Vector2(-100.0, -22.0 * k)
-		_crosshair.draw_string_outline(f, p, "Shadow. Hide here!", HORIZONTAL_ALIGNMENT_CENTER, 200, fs, 4, Color(0, 0, 0))
 		_crosshair.draw_string(f, p, "Shadow. Hide here!", HORIZONTAL_ALIGNMENT_CENTER, 200, fs, Color(0, 0, 0))

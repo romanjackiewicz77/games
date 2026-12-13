@@ -142,6 +142,12 @@ func on_enemy_killed(e: Node) -> void:
 		hitstop()
 
 
+func boots_unlocked() -> bool:
+	var rc := ConfigFile.new()
+	rc.load("user://rewards.cfg")
+	return bool(rc.get_value("unlocks", "boots", false))
+
+
 func best_score(idx := -1) -> int:
 	var cfg := ConfigFile.new()
 	cfg.load("user://best.cfg")
@@ -250,6 +256,13 @@ func _process(delta: float) -> void:
 		if not e.is_queued_for_deletion():
 			return
 	wins += 1
+	if map_index == 0 and wins >= 10 and not boots_unlocked():
+		var rc := ConfigFile.new()
+		rc.load("user://rewards.cfg")
+		rc.set_value("unlocks", "boots", true)
+		rc.save("user://rewards.cfg")
+		event_text = "Unlocked: thermal insulation boots!"
+		event_time = 4.0
 	player.xp += WAVE_BONUS_XP
 	player.max_hp *= 1.0 + WAVE_HP_BONUS
 	player.hp = player.max_hp
@@ -655,7 +668,9 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 			_spawn_pickup(_drop_type(), e.position, true)
 			Sfx.play_at("coin_drop", e.position)
 			if randf() < 0.15:
-				_spawn_pickup("silencer", e.position, true))
+				_spawn_pickup("silencer", e.position, true)
+			if randf() < 0.07 and boots_unlocked():
+				_spawn_pickup("boots", e.position, true))
 		add_child(e)
 		if extra:
 			e.call_alert(player.position)

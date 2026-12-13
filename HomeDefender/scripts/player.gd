@@ -71,6 +71,8 @@ var _reload_total := 1.0
 var has_shotgun := false
 var silencer := false
 var silencer_shots := 0
+var boots_t := 0.0  # buty izolacyjne: wróg termiczny nie widzi gracza
+const BOOTS_TIME := 30.0
 const SILENCER_SHOTS := 16  # 2 magazynki
 var grenades := 2
 var weapon := 0  # 0 = pistolet, 1 = strzelba
@@ -184,6 +186,7 @@ func pickup(type: String) -> void:
 		"silencer":
 			silencer = true
 			silencer_shots += SILENCER_SHOTS
+		"boots": boots_t += BOOTS_TIME
 		"shotgun":
 			has_shotgun = true
 			shells = SHELLS_MAX
@@ -392,6 +395,7 @@ func _physics_process(delta: float) -> void:
 	position = new_pos
 
 	_bleed(delta)
+	boots_t = maxf(boots_t - delta, 0.0)
 	in_shadow = (get_parent() as Node2D).call("in_shadow", position)
 	visibility = (0.5 if crouching else 1.0) * (SHADOW_VISIBILITY if in_shadow else 1.0)
 	var moving := velocity.length() > 10.0

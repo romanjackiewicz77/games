@@ -70,13 +70,18 @@ func _draw() -> void:
 			draw_rect(Rect2(-10, -4, 20, 8), Color(0.35, 0.35, 0.4))
 			draw_rect(Rect2(-12, -2, 3, 4), Color(0.6, 0.6, 0.65))
 			label = "SIL"
+		"boots":
+			draw_rect(Rect2(-6, -11, 8, 15), Color(0.2, 0.55, 0.9))
+			draw_rect(Rect2(-6, 2, 16, 7), Color(0.2, 0.55, 0.9))
+			draw_rect(Rect2(-6, 7, 16, 2), Color(0.9, 0.95, 1.0))
+			label = "+30s"
 	if get_local_mouse_position().length() < 20.0:
 		_draw_name()
 	if label != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-12, 28), label, HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color(1, 1, 1))
 
 const NAMES := {"ammo": "Ammo (+2)", "medkit": "Medkit", "shotgun": "Shotgun",
-	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer"}
+	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer", "boots": "Thermal insulation boots"}
 
 
 func _draw_name() -> void:

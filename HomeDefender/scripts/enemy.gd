@@ -571,7 +571,7 @@ func _physics_process(delta: float) -> void:
 		_watch_grenades(delta)
 		_watch_trail(delta)
 		_follow_prints(delta)
-		if KINDS[kind].has("thermal"):
+		if KINDS[kind].has("thermal") and player.boots_t <= 0.0:
 			_watch_prints(delta)
 	if _flee_time > 0.0:
 		_flee_step(delta)
@@ -741,7 +741,7 @@ func _update_state(delta: float) -> void:
 
 
 func _can_see_player() -> bool:
-	if player.dead or _t < SPAWN_SHIELD:
+	if player.dead or _t < SPAWN_SHIELD or (player.boots_t > 0.0 and KINDS[kind].has("thermal")):
 		return false
 	var to := player.position - position
 	var d := to.length()

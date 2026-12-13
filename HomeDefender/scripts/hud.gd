@@ -251,6 +251,8 @@ func _draw_line_ornament(l: Control) -> void:
 func _process(_delta: float) -> void:
 	var rest: float = player.BLEED_TIME - player.bleed_t
 	_bleed.text = "Bleeding out: %d s" % ceili(rest) if (player.bleed_t > 0.0 and rest <= 30.0 and not player.dead) else ""
+	if _bleed.text == "" and player.boots_t > 0.0 and not player.dead:
+		_bleed.text = "Thermal boots: %d s" % ceili(player.boots_t)
 	var left := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion()).size()
 	var combo_text := ("x%d" % mini(level.combo, 5)) if level.combo > 1 else ""
 	var vals := ["Wave %d" % level.wave, "Wins: %d" % level.wins, player.weapon_name(), "Ammo: %d/%d" % [player.weapon_ammo(), player.weapon_reserve()], "Grenades: %d" % player.grenades, "HP: %d / %d" % [ceili(player.hp), ceili(player.max_hp)], "XP: %d" % player.xp, "Score: %d %s" % [level.score, combo_text], "Enemies: %d" % left]
@@ -264,7 +266,7 @@ func _process(_delta: float) -> void:
 		_center.text = "GAME OVER\nWave %d   Kills: %d   Score: %d\nBest score: %d\nR - restart" % [level.wave, level.kills, level.score, maxi(level.best_score(), level.score)]
 		_center.add_theme_color_override("font_color", Color(0.8, 0.0, 0.0))
 	elif level.countdown > 0.0:
-		_center.text = "Wave %d cleared!\nNext in %d s" % [level.wave, ceili(level.countdown)]
+		_center.text = "Wave %d cleared!\nNext in %d s" % [level.wave, ceili(level.countdown)] + (("\n" + level.event_text) if level.event_time > 0.0 else "")
 		_center.add_theme_color_override("font_color", Color(0.0, 0.4, 0.1))
 	elif level.event_time > 0.0:
 		_center.text = level.event_text

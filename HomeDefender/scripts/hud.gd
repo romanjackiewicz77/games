@@ -69,7 +69,8 @@ func _ready() -> void:
 	row.anchor_top = 1.0
 	row.anchor_right = 1.0
 	row.anchor_bottom = 1.0
-	row.offset_top = -BAR_HEIGHT
+	row.offset_top = -BAR_HEIGHT + 5.0
+	row.offset_bottom = 5.0
 	row.offset_left = 16.0
 	row.offset_right = -16.0
 	row.add_theme_constant_override("separation", 0)

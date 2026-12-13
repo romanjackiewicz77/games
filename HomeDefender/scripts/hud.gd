@@ -42,6 +42,8 @@ var _esc_btns: Array[Button] = []
 var _esc_sel := 0
 var _esc_box: VBoxContainer
 var _esc_set: VBoxContainer
+var _esc_items: Array = []
+var _esc_isel := 0
 
 
 func _ready() -> void:
@@ -213,8 +215,10 @@ func _build_esc_menu() -> void:
 		Sfx.game_music = on
 		Sfx.save_settings())
 	_esc_set.add_child(gm)
-	_esc_set.add_child(_esc_slider("Game music volume", Sfx.game_music_volume, func(v): Sfx.game_music_volume = v))
-	_esc_set.add_child(_esc_slider("Effects volume", Sfx.sfx_volume, func(v): Sfx.sfx_volume = v))
+	var r1 := _esc_slider("Game music volume", Sfx.game_music_volume, func(v): Sfx.game_music_volume = v)
+	var r2 := _esc_slider("Effects volume", Sfx.sfx_volume, func(v): Sfx.sfx_volume = v)
+	_esc_set.add_child(r1)
+	_esc_set.add_child(r2)
 	var back := Button.new()
 	back.text = "Back"
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -226,6 +230,7 @@ func _build_esc_menu() -> void:
 		back.add_theme_stylebox_override(s, StyleBoxEmpty.new())
 	back.pressed.connect(_esc_close_settings)
 	_esc_set.add_child(back)
+	_esc_items = [gm, r1, r2, back]
 
 
 func _esc_slider(title: String, value: float, on_change: Callable) -> Control:
@@ -252,7 +257,44 @@ func _esc_slider(title: String, value: float, on_change: Callable) -> Control:
 func _esc_open_settings() -> void:
 	_esc_box.visible = false
 	_esc_set.visible = true
+	_esc_iselect(0)
 
+
+func _esc_iselect(i: int) -> void:
+	_esc_isel = i
+	for k in _esc_items.size():
+		var it: Control = _esc_items[k]
+		var c := Color(0.55, 0.0, 0.0) if k == i else Color.BLACK
+		if it is VBoxContainer:
+			it.get_child(0).add_theme_color_override("font_color", c)
+		else:
+			it.add_theme_color_override("font_color", c)
+			it.add_theme_color_override("font_hover_color", c)
+			it.add_theme_color_override("font_pressed_color", c)
+
+
+func _esc_settings_key(key: int) -> void:
+	var n := _esc_items.size()
+	var it: Control = _esc_items[_esc_isel]
+	match key:
+		KEY_ESCAPE:
+			_esc_close_settings()
+		KEY_W, KEY_UP:
+			_esc_iselect((_esc_isel - 1 + n) % n)
+		KEY_S, KEY_DOWN:
+			_esc_iselect((_esc_isel + 1) % n)
+		KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT:
+			if it is VBoxContainer:
+				var s: HSlider = it.get_child(1)
+				s.value += -5.0 if key == KEY_A or key == KEY_LEFT else 5.0
+				Sfx.save_settings()
+			elif it is CheckButton:
+				it.button_pressed = key == KEY_D or key == KEY_RIGHT
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			if it is CheckButton:
+				it.button_pressed = not it.button_pressed
+			elif it is Button:
+				it.pressed.emit()
 
 func _esc_close_settings() -> void:
 	_esc_set.visible = false
@@ -296,9 +338,8 @@ func _input(event: InputEvent) -> void:
 	if not _esc.visible or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	if _esc_set.visible:
-		if event.keycode == KEY_ESCAPE:
-			_esc_close_settings()
-			get_viewport().set_input_as_handled()
+		_esc_settings_key(event.keycode)
+		get_viewport().set_input_as_handled()
 		return
 	var n := _esc_btns.size()
 	match event.keycode:

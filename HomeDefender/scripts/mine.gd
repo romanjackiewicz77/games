@@ -72,10 +72,4 @@ func _detonate() -> void:
 
 
 func _draw() -> void:
-	var p: Node2D = get_parent().player
-	var d := position.distance_to(p.position)
-	var a := clampf(1.0 - d / SHOW_DIST, 0.0, 1.0)
-	if _age < 1.0:
-		a = maxf(a, 1.0 - _age)
-	if a > 0.0:
-		draw_texture_rect(ICON, Rect2(-10, -10, 20, 20), false, Color(1, 1, 1, a))
+	draw_texture_rect(ICON, Rect2(-10, -10, 20, 20), false, Color(1, 1, 1, 0.5))

@@ -16,6 +16,7 @@ const GRENADE_ICON := preload("res://items/granat.png")
 const MEDKIT_ICON := preload("res://items/apteczka.png")
 var _icons: Array[Control] = []
 const MENU_FONT := preload("res://fonts/kristen.ttf")
+const Sfx := preload("res://scripts/sfx.gd")
 var _font_theme: Theme
 
 
@@ -39,6 +40,8 @@ var _bleed: Label
 var _esc: Control
 var _esc_btns: Array[Button] = []
 var _esc_sel := 0
+var _esc_box: VBoxContainer
+var _esc_set: VBoxContainer
 
 
 func _ready() -> void:
@@ -165,13 +168,14 @@ func _build_esc_menu() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
+	_esc_box = box
 	var title := Label.new()
 	title.text = "PAUSE"
 	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", Color(0.0, 0.4, 0.1))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	var defs := [["Continue", _esc_close], ["Back to menu", _esc_to_menu], ["Quit game", _esc_quit]]
+	var defs := [["Continue", _esc_close], ["Settings", _esc_open_settings], ["Back to menu", _esc_to_menu], ["Quit game", _esc_quit]]
 	for i in defs.size():
 		var b := Button.new()
 		b.text = defs[i][0]
@@ -188,6 +192,71 @@ func _build_esc_menu() -> void:
 		b.mouse_entered.connect(func(): _esc_select(i))
 		box.add_child(b)
 		_esc_btns.append(b)
+	_esc_set = VBoxContainer.new()
+	_esc_set.add_theme_constant_override("separation", 14)
+	_esc_set.visible = false
+	panel.add_child(_esc_set)
+	var st := Label.new()
+	st.text = "SETTINGS"
+	st.add_theme_font_size_override("font_size", 26)
+	st.add_theme_color_override("font_color", Color(0.0, 0.4, 0.1))
+	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_esc_set.add_child(st)
+	var gm := CheckButton.new()
+	gm.text = "Play music during game"
+	gm.button_pressed = Sfx.game_music
+	gm.focus_mode = Control.FOCUS_NONE
+	gm.add_theme_font_size_override("font_size", 18)
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+		gm.add_theme_color_override(c, Color.BLACK)
+	gm.toggled.connect(func(on):
+		Sfx.game_music = on
+		Sfx.save_settings())
+	_esc_set.add_child(gm)
+	_esc_set.add_child(_esc_slider("Game music volume", Sfx.game_music_volume, func(v): Sfx.game_music_volume = v))
+	_esc_set.add_child(_esc_slider("Effects volume", Sfx.sfx_volume, func(v): Sfx.sfx_volume = v))
+	var back := Button.new()
+	back.text = "Back"
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.focus_mode = Control.FOCUS_NONE
+	back.add_theme_font_size_override("font_size", 26)
+	back.add_theme_color_override("font_color", Color.BLACK)
+	back.add_theme_color_override("font_hover_color", Color(0.55, 0.0, 0.0))
+	for s in ["normal", "hover", "pressed"]:
+		back.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	back.pressed.connect(_esc_close_settings)
+	_esc_set.add_child(back)
+
+
+func _esc_slider(title: String, value: float, on_change: Callable) -> Control:
+	var row := VBoxContainer.new()
+	var lab := Label.new()
+	lab.text = "%s: %d%%" % [title, roundi(value * 100.0)]
+	lab.add_theme_font_size_override("font_size", 18)
+	lab.add_theme_color_override("font_color", Color(0.1, 0.1, 0.1))
+	row.add_child(lab)
+	var s := HSlider.new()
+	s.max_value = 100.0
+	s.step = 1.0
+	s.value = value * 100.0
+	s.focus_mode = Control.FOCUS_NONE
+	s.custom_minimum_size = Vector2(320, 36)
+	s.value_changed.connect(func(v):
+		on_change.call(v / 100.0)
+		lab.text = "%s: %d%%" % [title, roundi(v)])
+	s.drag_ended.connect(func(_c): Sfx.save_settings())
+	row.add_child(s)
+	return row
+
+
+func _esc_open_settings() -> void:
+	_esc_box.visible = false
+	_esc_set.visible = true
+
+
+func _esc_close_settings() -> void:
+	_esc_set.visible = false
+	_esc_box.visible = true
 
 
 func _esc_select(i: int) -> void:
@@ -197,6 +266,7 @@ func _esc_select(i: int) -> void:
 
 
 func _esc_open() -> void:
+	_esc_close_settings()
 	_esc.visible = true
 	_esc_select(0)
 	get_tree().paused = true
@@ -224,6 +294,11 @@ func _esc_quit() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not _esc.visible or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if _esc_set.visible:
+		if event.keycode == KEY_ESCAPE:
+			_esc_close_settings()
+			get_viewport().set_input_as_handled()
 		return
 	var n := _esc_btns.size()
 	match event.keycode:

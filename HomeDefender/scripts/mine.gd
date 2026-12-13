@@ -73,3 +73,7 @@ func _detonate() -> void:
 
 func _draw() -> void:
 	draw_texture_rect(ICON, Rect2(-10, -10, 20, 20), false, Color(1, 1, 1, 0.5))
+	if get_local_mouse_position().length() < 16.0:
+		var r: float = GrenadeScript.BLAST_RADIUS
+		draw_circle(Vector2.ZERO, r, Color(1.0, 0.55, 0.1, 0.15))
+		draw_arc(Vector2.ZERO, r, 0.0, TAU, 64, Color(1.0, 0.55, 0.1, 0.8), 2.0)

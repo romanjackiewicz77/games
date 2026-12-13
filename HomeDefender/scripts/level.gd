@@ -53,6 +53,7 @@ var wins := 0
 var countdown := 0.0  # >0: odliczanie do następnej fali
 const WAVE_PAUSE := 7.0
 const MenuScript := preload("res://scripts/menu.gd")
+const IntroScript := preload("res://scripts/intro.gd")
 const COMBO_TIME := 4.0
 var started := false
 var score := 0
@@ -124,10 +125,21 @@ func _ready() -> void:
 	if Engine.has_meta("skip_menu"):
 		Engine.remove_meta("skip_menu")
 	if not started:
-		var menu := MenuScript.new()
-		menu.level = self
-		add_child(menu)
 		get_tree().paused = true
+		if Engine.has_meta("intro_done"):
+			_open_menu()
+		else:
+			Engine.set_meta("intro_done", true)
+			var intro := IntroScript.new()
+			intro.finished.connect(_open_menu)
+			add_child(intro)
+
+
+func _open_menu() -> void:
+	var menu := MenuScript.new()
+	menu.level = self
+	add_child(menu)
+	get_tree().paused = true
 
 
 func shake(amount: float) -> void:

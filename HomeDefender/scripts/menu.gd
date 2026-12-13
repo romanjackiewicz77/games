@@ -347,8 +347,11 @@ func _show_intro() -> void:
 	var bg := ColorRect.new()
 	bg.color = Color.WHITE
 	bg.size = vp
-	_intro_bg = bg
 	add_child(bg)
+	_intro_bg = bg
+	var bg3d := Control.new()
+	bg3d.set_script(load("res://scripts/menu_bg3d.gd"))
+	bg.add_child(bg3d)
 	var l := Label.new()
 	l.text = INTROS[_map_sel]
 	l.position = Vector2(vp.x * 0.1, vp.y * 0.5)

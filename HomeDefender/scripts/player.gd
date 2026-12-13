@@ -288,6 +288,8 @@ func shoot() -> void:
 	if weapon == 2:
 		uzi -= 1
 		_cooldown = UZI_DELAY
+		_recoil = (_recoil - Vector2.from_angle(aim_angle) * UZI_KICK).limit_length(RECOIL_MAX)
+		level.shake(2.0)
 		var ub := Node2D.new()
 		ub.set_script(BulletScript)
 		ub.position = muzzle
@@ -449,6 +451,9 @@ func manual_reload() -> void:
 	_start_reload()
 
 
+var _recoil := Vector2.ZERO
+const UZI_KICK := 22.0
+const RECOIL_MAX := 85.0
 var _uzi_player: AudioStreamPlayer
 var _uzi_last := -1.0
 
@@ -508,6 +513,11 @@ func _physics_process(delta: float) -> void:
 	# Po zderzeniu zostaje tylko składowa ruchu, która faktycznie się wykonała.
 	velocity = (new_pos - position) / delta if delta > 0.0 else velocity
 	position = new_pos
+	if _recoil.length() > 1.0:
+		position = (get_parent() as Node2D).call("resolve_circle", position + _recoil * delta, RADIUS)
+		_recoil = _recoil.move_toward(Vector2.ZERO, 260.0 * delta)
+	else:
+		_recoil = Vector2.ZERO
 
 	_bleed(delta)
 	boots_t = maxf(boots_t - delta, 0.0)

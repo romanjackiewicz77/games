@@ -15,7 +15,7 @@ var director: Node
 var _astar: AStarGrid2D
 const TILE := 12.0
 # nagrody za 10 przejętych fal: mapa -> [klucz, nazwa]
-const REWARDS := {0: ["boots", "thermal insulation boots"], 1: ["mines", "invisible mines"]}
+const REWARDS := {0: ["boots", "thermal insulation boots"], 1: ["mines", "invisible mines"], 2: ["shield", "shield (3 enemy shots)"]}
 
 const MAP_DEFS := [
 	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 1.0, "fx": 1.0, "zoom": 0.5775, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
@@ -107,6 +107,9 @@ func _ready() -> void:
 		_spawn_pickup(t, _random_floor_pos())
 	if is_unlocked("mines"):
 		player.mines = 2
+	if is_unlocked("shield"):
+		player.shield_hits = 3
+		player.shield_taken = true
 	var hud := HudScript.new()
 	hud.player = player
 	hud.level = self
@@ -681,7 +684,9 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 			if randf() < 0.07 and boots_unlocked():
 				_spawn_pickup("boots", e.position, true)
 			if randf() < 0.06 and is_unlocked("mines"):
-				_spawn_pickup("mine", e.position, true))
+				_spawn_pickup("mine", e.position, true)
+			if randf() < 0.06 and is_unlocked("shield"):
+				_spawn_pickup("shield", e.position, true))
 		add_child(e)
 		if extra:
 			e.call_alert(player.position)

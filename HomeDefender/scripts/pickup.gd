@@ -10,6 +10,7 @@ const MEDKIT_ICON := preload("res://items/apteczka.png")
 const AMMO_ICON := preload("res://items/ammo.png")
 const BOOTS_ICON := preload("res://items/boots.png")
 const MINE_ICON := preload("res://items/mine.png")
+const SHIELD_ICON := preload("res://items/shield.png")
 
 var type := "ammo"
 var player: Node2D
@@ -71,6 +72,9 @@ func _draw() -> void:
 		"mine":
 			draw_texture_rect(MINE_ICON, Rect2(-14, -14, 28, 28), false)
 			label = "+1"
+		"shield":
+			draw_texture_rect(SHIELD_ICON, Rect2(-14, -14, 28, 28), false)
+			label = "+2"
 		"silencer":
 			draw_rect(Rect2(-10, -4, 20, 8), Color(0.35, 0.35, 0.4))
 			draw_rect(Rect2(-12, -2, 3, 4), Color(0.6, 0.6, 0.65))
@@ -84,7 +88,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(-12, 28), label, HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color(1, 1, 1))
 
 const NAMES := {"ammo": "Ammo (+2)", "medkit": "Medkit", "shotgun": "Shotgun",
-	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer", "boots": "Thermal insulation boots", "mine": "Invisible mine"}
+	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer", "boots": "Thermal insulation boots", "mine": "Invisible mine", "shield": "Shield"}
 
 
 func _draw_name() -> void:

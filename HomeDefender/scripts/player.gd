@@ -73,6 +73,8 @@ var silencer := false
 var silencer_shots := 0
 var boots_t := 0.0  # buty izolacyjne: wróg termiczny nie widzi gracza
 var mines := 0
+var shield_hits := 0  # tarcza: tyle wrogich strzałów nie zabiera zdrowia
+var shield_taken := false  # pierwszy drop daje 3 strzały, każdy kolejny +2
 const MINE_RANGE := 220.0
 const MINE_PICK := 45.0
 const MineScript := preload("res://scripts/mine.gd")
@@ -192,6 +194,9 @@ func pickup(type: String) -> void:
 			silencer_shots += SILENCER_SHOTS
 		"boots": boots_t += BOOTS_TIME
 		"mine": mines += 1
+		"shield":
+			shield_hits += 2 if shield_taken else 3
+			shield_taken = true
 		"shotgun":
 			has_shotgun = true
 			shells = SHELLS_MAX
@@ -309,6 +314,11 @@ func shoot() -> void:
 
 func take_hit(from_dir := Vector2.ZERO) -> void:
 	if dead:
+		return
+	if shield_hits > 0 and hp > 0.0:
+		shield_hits -= 1
+		Sfx.play("click")
+		get_parent().shake(6.0)
 		return
 	hit_dir = from_dir
 	hit_time = 0.9
@@ -488,7 +498,9 @@ func _draw() -> void:
 	var aim := Vector2.from_angle(aim_angle)
 	var mouse := get_local_mouse_position()
 	get_parent().draw_char_shadow(self, RADIUS)
-	# fala hałasu: rozszerzające się kręgi (linia 50% przezroczysta), zanikają przy granicy
+	if shield_hits > 0:
+		draw_arc(Vector2.ZERO, RADIUS + 5.0, 0.0, TAU, 32, Color(0.3, 0.7, 1.0, 0.8), 3.0)
+	# fala hałasu: rozszerzające się kręgi (linia 50% przezroczysta), zanikają przy granicy: rozszerzające się kręgi (linia 50% przezroczysta), zanikają przy granicy
 	for r in _rings:
 		var t: float = r["age"] / RING_LIFETIME
 		var fade := 1.0 - t

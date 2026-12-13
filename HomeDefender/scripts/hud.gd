@@ -253,6 +253,8 @@ func _process(_delta: float) -> void:
 	_bleed.text = "Bleeding out: %d s" % ceili(rest) if (player.bleed_t > 0.0 and rest <= 30.0 and not player.dead) else ""
 	if _bleed.text == "" and player.boots_t > 0.0 and not player.dead:
 		_bleed.text = "Thermal boots: %d s" % ceili(player.boots_t)
+	if player.shield_hits > 0 and not player.dead:
+		_bleed.text += ("   " if _bleed.text != "" else "") + "Shield: %d" % player.shield_hits
 	if player.mines > 0 and not player.dead:
 		_bleed.text += ("   " if _bleed.text != "" else "") + "Mines: %d  [E]" % player.mines
 	var left := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion()).size()

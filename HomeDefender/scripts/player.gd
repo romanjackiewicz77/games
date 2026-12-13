@@ -293,7 +293,7 @@ func shoot() -> void:
 		ub.position = muzzle
 		ub.direction = Vector2.from_angle(aim_angle + deg_to_rad(randf_range(-2.5, 2.5)))
 		level.add_child(ub)
-		Sfx.play("shot")
+		Sfx.play("uzi")
 		level.muzzle_flash(muzzle, ub.direction, 0.8)
 		shot_fired.emit(muzzle, ub.direction, false)
 		return

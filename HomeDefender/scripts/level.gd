@@ -681,7 +681,7 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 		e.player = player
 		e.killed.connect(func(xp):
 			player.xp += xp
-			_spawn_pickup(_drop_type(), e.position, true)
+			_spawn_pickup(_drop_type(e), e.position, true)
 			Sfx.play_at("coin_drop", e.position)
 			if randf() < 0.15:
 				_spawn_pickup("silencer", e.position, true)
@@ -698,12 +698,10 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 			e.call_alert(player.position)
 
 
-func _drop_type() -> String:
+func _drop_type(e) -> String:
 	var r := randf()
-	if r < 0.47:
-		return "ammo"
 	if r < 0.80:
-		return "shells"
+		return ["ammo", "shells", "ammo", "uzi_mag"][e.gun()]
 	return "grenade" if r < 0.94 else "medkit"
 
 

@@ -885,10 +885,7 @@ func _try_shoot(delta: float) -> void:
 			Sfx.play_at("laser", position)
 		return
 	_peek_shot = true
-	if not _uzi_rolled:
-		_uzi_rolled = true
-		has_uzi = kind == 2 and get_parent().is_unlocked("uzi") and randf() < 0.5
-	if has_uzi:
+	if gun() == 3:
 		_burst_left = 6
 		_burst_t = 0.0
 		_shoot_cd = randf_range(1.4, 2.2)
@@ -896,6 +893,14 @@ func _try_shoot(delta: float) -> void:
 		return
 	_shoot_cd = randf_range(0.5, 1.0)
 	_fire()
+
+
+## 0 pistolet, 1 strzelba, 2 snajperka, 3 uzi (losowane raz, po odblokowaniu uzi).
+func gun() -> int:
+	if not _uzi_rolled:
+		_uzi_rolled = true
+		has_uzi = kind == 2 and get_parent().is_unlocked("uzi") and randf() < 0.5
+	return 3 if has_uzi else (1 if kind == 4 else (2 if kind == 5 else 0))
 
 
 func _fire() -> void:
@@ -1051,6 +1056,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(-26, -RADIUS - 10.0), "%d%% HP" % roundi(100.0 * _hp / _max_hp), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1))
 	if get_local_mouse_position().length() < RADIUS * 1.6:
 		var nm: String = KINDS[kind]["name"] + (" (Leader)" if role == Role.LEADER else "")
+		draw_texture_rect(GUN_ICONS[gun()], Rect2(-12, RADIUS + 6.0, 24, 24), false)
 		draw_string(ThemeDB.fallback_font, Vector2(-80, -RADIUS - 34.0), nm, HORIZONTAL_ALIGNMENT_CENTER, 160, 11 if get_parent().map_index == 1 else (15 if get_parent().map_index == 3 else 19), Color(0, 0, 0))
 	if _charge > 0.0:
 		var ld := Vector2.from_angle(facing)
@@ -1061,8 +1067,6 @@ func _draw() -> void:
 		draw_line(sd * MUZZLE, sd * get_parent().ray_dist(position, sd, _sight()), Color(1.0, 0.05, 0.05, 0.3), 1.5)
 	if _say_time > 0.0:
 		_draw_bubble(_say_text)
-	var gi: int = 3 if has_uzi else (1 if kind == 4 else (2 if kind == 5 else 0))
-	draw_texture_rect(GUN_ICONS[gi], Rect2(-11, RADIUS + 4.0, 22, 22), false, Color(1, 1, 1, 0.85))
 	draw_line(Vector2.from_angle(facing) * RADIUS * 0.6, Vector2.from_angle(facing) * MUZZLE,
 		Color(0.15, 0.15, 0.15), 6.0)
 	if _icon_time > 0.0:

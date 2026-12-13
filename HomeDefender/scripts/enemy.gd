@@ -61,6 +61,10 @@ var _look_base := 0.0
 var _tac := Tac.OPEN
 var _tac_timer := 0.0
 var _peek_shot := false
+var has_uzi := false
+var _uzi_rolled := false
+var _burst_left := 0
+var _burst_t := 0.0
 
 var kind := 0
 var player: Node2D
@@ -550,6 +554,15 @@ func _physics_process(delta: float) -> void:
 	_flash = maxf(_flash - delta, 0.0)
 	_fear = maxf(_fear - delta, 0.0)
 	_hp_show = maxf(_hp_show - delta, 0.0)
+	if _burst_left > 0:
+		_burst_t -= delta
+		if _burst_t <= 0.0:
+			_burst_t = 0.09
+			_burst_left -= 1
+			if _dead or player.dead:
+				_burst_left = 0
+			else:
+				_fire()
 	if _charge > 0.0:
 		_charge -= delta
 		if _charge <= 0.0 and not player.dead:
@@ -870,8 +883,17 @@ func _try_shoot(delta: float) -> void:
 			_charge = 1.2
 			Sfx.play_at("laser", position)
 		return
-	_shoot_cd = randf_range(0.5, 1.0)
 	_peek_shot = true
+	if not _uzi_rolled:
+		_uzi_rolled = true
+		has_uzi = kind == 2 and get_parent().is_unlocked("uzi") and randf() < 0.5
+	if has_uzi:
+		_burst_left = 6
+		_burst_t = 0.0
+		_shoot_cd = randf_range(1.4, 2.2)
+		Sfx.play_at("uzi", position)
+		return
+	_shoot_cd = randf_range(0.5, 1.0)
 	_fire()
 
 
@@ -879,7 +901,8 @@ func _fire() -> void:
 	var k: Dictionary = KINDS[kind]
 	if randf() < k["forget"]:
 		return
-	Sfx.play_at("enemy_shot", position)
+	if not has_uzi:
+		Sfx.play_at("enemy_shot", position)
 	if k.has("pellets"):
 		for _i in k["pellets"]:
 			var pb := Node2D.new()
@@ -898,6 +921,8 @@ func _fire() -> void:
 	b.set_script(BulletScript)
 	var far := clampf((position.distance_to(player.position) - 500.0) / 500.0, 0.0, 1.0)
 	var spread: float = k["spread"] * (1.0 + far) / get_parent().director.boost()
+	if has_uzi:
+		spread = maxf(spread, 6.0)
 	b.direction = Vector2.from_angle(facing + deg_to_rad(randf_range(-spread, spread)))
 	b.position = position + b.direction * MUZZLE
 	b.from_player = false

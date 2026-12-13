@@ -108,7 +108,7 @@ func _show(i: int) -> void:
 	_tween.tween_property(_slide, "modulate:a", 1.0, FADE)
 	if i == BIG_SLIDE:
 		return
-	_tween.tween_interval(HOLD + (2.0 if i == 4 else 0.0))
+	_tween.tween_interval(HOLD + (2.0 if i == 4 else 0.0) + (3.0 if i == 0 else 0.0))
 	_tween.tween_callback(_leave)
 
 

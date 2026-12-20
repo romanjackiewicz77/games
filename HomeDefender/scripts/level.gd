@@ -89,7 +89,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color.WHITE)
 	_load_map()
 	_build_rooms()
-	player_start = player_spots.pick_random()
+	player_start = _center_start()
 	_plan = load(plan_path) as Texture2D
 	var sp: String = map_path.replace(".txt", "_shadow.png")
 	if ResourceLoader.exists(sp):
@@ -300,6 +300,31 @@ func _process(delta: float) -> void:
 	light = 1.0
 	if _dark != null:
 		_dark.color = Color.WHITE
+
+
+## Start gracza: wolny kafelek najbliżej środka mapy (z zapasem od ścian i mebli).
+func _center_start() -> Vector2:
+	var mid := Vector2(cols, rows) * 0.5
+	var best := Vector2.ZERO
+	var best_d := INF
+	for r in rows:
+		for c in cols:
+			var ok := true
+			for dr in range(-1, 2):
+				for dc in range(-1, 2):
+					var rr := r + dr
+					var cc := c + dc
+					if rr < 0 or cc < 0 or rr >= rows or cc >= cols or grid[rr][cc] == "#" or grid[rr][cc] == "F":
+						ok = false
+			if not ok:
+				continue
+			var d := Vector2(c + 0.5, r + 0.5).distance_squared_to(mid)
+			if d < best_d:
+				best_d = d
+				best = Vector2(c + 0.5, r + 0.5) * TILE
+	if best_d == INF:
+		return player_spots.pick_random()
+	return best
 
 
 func _load_map() -> void:

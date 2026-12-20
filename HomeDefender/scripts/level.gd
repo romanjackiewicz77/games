@@ -23,7 +23,7 @@ const MAP_DEFS := [
 	{"map": "res://maps/map_03.txt", "plan": "res://maps/game_map_03.png", "roi": Rect2(120, 140, 2860, 2700), "key": "best3", "scale": 1.0, "fx": 1.0, "zoom": 0.45, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
 {"map": "res://maps/map_04.txt", "plan": "res://maps/game_map_04.png", "roi": Rect2(20, 40, 980, 900), "key": "best4", "scale": 0.5812, "fx": 0.5, "zoom": 0.726, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
 	{"map": "res://maps/map_05.txt", "plan": "res://maps/game_map_05.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best5", "scale": 0.494, "fx": 0.5, "zoom": 0.835, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
-	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 4608, 3456), "key": "best6", "scale": 1.2244284, "fx": 2.0, "zoom": 0.701, "shotgun_only": true, "speed": 0.92575, "cross": 2.2, "ui": 2.6, "pick": 0.714},
+	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 4608, 3456), "key": "best6", "scale": 1.2244284, "fx": 2.0, "zoom": 0.417, "speed": 0.92575, "cross": 2.2, "ui": 2.6, "pick": 0.714},
 ]
 var map_index := 0
 var char_scale := 1.0  # rozmiar gracza i przeciwników
@@ -84,7 +84,7 @@ func _ready() -> void:
 	plan_roi = MAP_DEFS[map_index]["roi"]
 	char_scale = MAP_DEFS[map_index]["scale"]
 	fx_scale = MAP_DEFS[map_index]["fx"]
-	speed_mult = MAP_DEFS[map_index]["speed"] if MAP_DEFS[map_index].get("shotgun_only", false) else char_scale
+	speed_mult = MAP_DEFS[map_index]["speed"] if map_index == 5 else char_scale
 	ch_scale = MAP_DEFS[map_index]["cross"]
 	ui_scale = MAP_DEFS[map_index]["ui"]
 	pick_mult = MAP_DEFS[map_index]["pick"]
@@ -280,11 +280,6 @@ func _process(delta: float) -> void:
 	var cam := player.get_node_or_null("Camera")
 	if cam != null:
 		cam.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake
-		if shotgun_only and not overview:
-			var vis := get_viewport().get_visible_rect().size
-			var world := Vector2(cols, rows) * TILE
-			cam.zoom = Vector2.ONE * minf(vis.x / world.x, vis.y / world.y)
-			cam.offset += world * 0.5 - player.position
 	_shake = move_toward(_shake, 0.0, 60.0 * delta)
 	_torch_t -= delta
 	if _torch_t <= 0.0:
@@ -497,7 +492,7 @@ func is_blocked(c: int, r: int) -> bool:
 
 ## Wypycha koło (pos, radius) z zablokowanych kafelków; zwraca poprawioną pozycję.
 func resolve_circle(pos: Vector2, radius: float) -> Vector2:
-	if shotgun_only:
+	if map_index == 5:
 		pos = Vector2(clampf(pos.x, radius, cols * TILE - radius), clampf(pos.y, radius, rows * TILE - radius))
 	for _i in 4:
 		var moved := false
@@ -562,7 +557,7 @@ func _build_collision() -> void:
 			shape.shape = rect
 			shape.position = Vector2(c + w * 0.5, r + h * 0.5) * TILE
 			body.add_child(shape)
-	if shotgun_only:
+	if map_index == 5:
 		var size := Vector2(cols, rows) * TILE
 		for r2 in [Rect2(-200, -200, size.x + 400, 200), Rect2(-200, size.y, size.x + 400, 200), Rect2(-200, 0, 200, size.y), Rect2(size.x, 0, 200, size.y)]:
 			var s2 := CollisionShape2D.new()

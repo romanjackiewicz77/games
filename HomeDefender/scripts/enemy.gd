@@ -1080,7 +1080,7 @@ func _draw_bubble(text: String) -> void:
 	var font := ThemeDB.fallback_font
 	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 	var rect := Rect2(Vector2(-size.x * 0.5 - 12.0, -46.0 - size.y), size + Vector2(24.0, 14.0))
-	draw_set_transform(Vector2(0, -RADIUS), 0.0, Vector2.ONE * get_parent().ui_scale * (0.5 if get_parent().shotgun_only else 1.0))
+	draw_set_transform(Vector2(0, -RADIUS), 0.0, Vector2.ONE * get_parent().ui_scale * (0.5 if get_parent().map_index == 5 else 1.0))
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(1, 1, 1, 0.95)
 	box.border_color = Color(0.1, 0.1, 0.1)

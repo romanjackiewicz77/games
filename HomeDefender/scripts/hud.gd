@@ -51,7 +51,7 @@ var _marks: Control
 
 func _draw_marks() -> void:
 	var live := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion())
-	if not level.shotgun_only or live.size() > 3 or player.dead:
+	if level.map_index != 5 or live.size() > 3 or player.dead:
 		return
 	var rect := Rect2(Vector2.ZERO, _marks.size).grow(-40.0)
 	rect.size.y -= BAR_HEIGHT

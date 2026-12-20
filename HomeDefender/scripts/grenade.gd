@@ -13,7 +13,7 @@ const PLAYER_FUSE := 3.0  # granat gracza rzucony pod nogi (bliżej niż promie�
 const PLAYER_FAR_FUSE := 0.5  # daleki rzut gracza: tyle sekund po zatrzymaniu
 
 var vel := Vector2.ZERO
-var hostile := false  # granat przeciwnika: rani tylko gracza
+var hostile := false  # granat przeciwnika: rani gracza i innych przeciwnikow
 var _bounces := 0
 var _boom := -1.0
 var _fuse := 0.0
@@ -93,14 +93,12 @@ func _explode() -> void:
 				and lvl.has_line_of_sight(position, m.position):
 			m._detonate()
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if hostile:
-			break
 		if e.is_queued_for_deletion():
 			continue
 		var d: float = e.position.distance_to(position)
 		if d < BLAST_RADIUS and lvl.has_line_of_sight(position, e.position):
 			e.hit((e.position - position).normalized())
-		elif d < NOISE_RADIUS:
+		elif d < NOISE_RADIUS and not hostile:
 			e.scare(1.2)
 			e._hear(position)
 	var p: Node2D = lvl.player

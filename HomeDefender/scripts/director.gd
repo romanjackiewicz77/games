@@ -249,6 +249,13 @@ func _try_grenade(delta: float) -> void:
 		var d: float = e.position.distance_to(player.position)
 		if d < GRENADE_MIN or d > GRENADE_MAX or not lvl.has_line_of_sight(e.position, player.position):
 			continue
+		var ally_near := false
+		for o in get_tree().get_nodes_in_group("enemies"):
+			if o != e and not o.is_queued_for_deletion() and o.position.distance_to(player.position) < 220.0:
+				ally_near = true
+				break
+		if ally_near:
+			continue
 		e.has_grenade = false
 		_grenade_cd = randf_range(12.0, 20.0)  # nie wszyscy naraz
 		var g := Node2D.new()

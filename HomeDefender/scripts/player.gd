@@ -97,7 +97,7 @@ const PISTOL_RELOAD := 1.2   # = długość dźwięku reload.mp3
 const SHOTGUN_RELOAD := 1.5  # = długość dźwięku shotgun_reload.mp3
 const PELLETS := 20
 const PELLET_SPREAD := 9.0
-const PELLET_LIFE := 0.5  # przy połowie prędkości = zasięg ok. 925 px
+const PELLET_LIFE := 0.75
 const SHOTGUN_DELAY := 0.6
 var dead := false
 const LOW_HP := 0.3  # poniżej tego ułamka zdrowia słychać bicie serca
@@ -311,7 +311,7 @@ func shoot() -> void:
 			p.position = muzzle
 			p.direction = Vector2.from_angle(aim_angle + deg_to_rad(randf_range(-PELLET_SPREAD, PELLET_SPREAD)))
 			p.life = PELLET_LIFE
-			p.speed = p.SPEED * 0.5
+			p.speed = p.SPEED * 0.75
 			p.pellet_size = randf_range(2.5, 5.0)
 			level.add_child(p)
 		Sfx.play("shotgun")
@@ -326,6 +326,7 @@ func shoot() -> void:
 	b.set_script(BulletScript)
 	b.position = muzzle
 	b.direction = Vector2.from_angle(aim_angle)
+	b.speed = b.SPEED * 1.5
 	level.add_child(b)
 	Sfx.play("silenced" if silencer else "shot")
 	level.muzzle_flash(muzzle, b.direction, 0.45 if silencer else 1.0)

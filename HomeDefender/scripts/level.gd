@@ -91,7 +91,7 @@ func _ready() -> void:
 	cam_zoom = MAP_DEFS[map_index]["zoom"]
 	shotgun_only = MAP_DEFS[map_index].get("shotgun_only", false)
 	EnemyScript.SPAWN_SHIELD = 2.0 if shotgun_only else 5.0
-	fire_rate = 1.15 if shotgun_only else 1.0
+	fire_rate = 1.3225 if shotgun_only else 1.0
 	Sfx.fire_pitch = fire_rate
 	RenderingServer.set_default_clear_color(Color.WHITE)
 	_load_map()

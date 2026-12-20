@@ -555,6 +555,15 @@ func _build_collision() -> void:
 			shape.shape = rect
 			shape.position = Vector2(c + w * 0.5, r + h * 0.5) * TILE
 			body.add_child(shape)
+	if shotgun_only:
+		var size := Vector2(cols, rows) * TILE
+		for r2 in [Rect2(-200, -200, size.x + 400, 200), Rect2(-200, size.y, size.x + 400, 200), Rect2(-200, 0, 200, size.y), Rect2(size.x, 0, 200, size.y)]:
+			var s2 := CollisionShape2D.new()
+			var rc := RectangleShape2D.new()
+			rc.size = r2.size
+			s2.shape = rc
+			s2.position = r2.get_center()
+			body.add_child(s2)
 
 
 func _run_free(used: Array[PackedByteArray], c: int, r: int, w: int) -> bool:

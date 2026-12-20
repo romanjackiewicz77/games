@@ -183,6 +183,8 @@ func weapon_reserve() -> int:
 func select_weapon(w: int) -> void:
 	if (w == 1 and not has_shotgun) or (w == 2 and not has_uzi):
 		return
+	if w != 1 and get_parent().shotgun_only:
+		return
 	if w != weapon:
 		reload_left = 0.0
 	weapon = w

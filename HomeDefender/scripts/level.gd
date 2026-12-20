@@ -23,7 +23,7 @@ const MAP_DEFS := [
 	{"map": "res://maps/map_03.txt", "plan": "res://maps/game_map_03.png", "roi": Rect2(120, 140, 2860, 2700), "key": "best3", "scale": 1.0, "fx": 1.0, "zoom": 0.45, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
 {"map": "res://maps/map_04.txt", "plan": "res://maps/game_map_04.png", "roi": Rect2(20, 40, 980, 900), "key": "best4", "scale": 0.5812, "fx": 0.5, "zoom": 0.726, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
 	{"map": "res://maps/map_05.txt", "plan": "res://maps/game_map_05.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best5", "scale": 0.494, "fx": 0.5, "zoom": 0.835, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
-	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best6", "scale": 0.494, "fx": 0.5, "zoom": 0.835, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
+	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best6", "scale": 0.494, "fx": 0.5, "zoom": 0.501, "shotgun_only": true, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
 ]
 var map_index := 0
 var char_scale := 1.0  # rozmiar gracza i przeciwników
@@ -32,6 +32,7 @@ var speed_mult := 1.0  # mnożnik prędkości gracza i przeciwników
 var ch_scale := 1.0  # rozmiar celownika
 var pick_mult := 1.0  # dodatkowy mnożnik ikon dropów
 var cam_zoom := 0.5775
+var shotgun_only := false  # tylko strzelba, stała noc
 var ui_scale := 1.0  # rozmiar strzałki i chmurki wrogów
 
 @export_file("*.txt") var map_path := "res://maps/map_01.txt"
@@ -87,6 +88,7 @@ func _ready() -> void:
 	ui_scale = MAP_DEFS[map_index]["ui"]
 	pick_mult = MAP_DEFS[map_index]["pick"]
 	cam_zoom = MAP_DEFS[map_index]["zoom"]
+	shotgun_only = MAP_DEFS[map_index].get("shotgun_only", false)
 	RenderingServer.set_default_clear_color(Color.WHITE)
 	_load_map()
 	_build_rooms()
@@ -106,11 +108,17 @@ func _ready() -> void:
 	_build_nav()
 	player.shot_fired.connect(_on_player_shot)
 	_spawn_enemies(START_ENEMIES)
-	for t in ["ammo", "ammo", "medkit", "shotgun", "silencer"]:
+	if shotgun_only:
+		player.has_shotgun = true
+		player.shells = player.SHELLS_MAX
+		player.shells_reserve = 8
+		player.weapon = 1
+		_set_night()
+	for t in (["shells", "shells", "medkit"] if shotgun_only else ["ammo", "ammo", "medkit", "shotgun", "silencer"]):
 		_spawn_pickup(t, _random_floor_pos())
 	if is_unlocked("mines"):
 		player.mines = 2
-	if is_unlocked("uzi"):
+	if is_unlocked("uzi") and not shotgun_only:
 		player.has_uzi = true
 		player.uzi = 30
 		player.uzi_reserve = 30
@@ -231,11 +239,21 @@ func _update_torches() -> void:
 			have += 1
 
 
+func _set_night() -> void:
+	light = 0.55
+	if _dark == null:
+		_dark = CanvasModulate.new()
+		add_child(_dark)
+	_dark.color = Color(0.4, 0.4, 0.55)
+
+
 func _start_event() -> void:
 	light = 1.0
 	_alarm_timer = 0.0
 	if _dark != null:
 		_dark.color = Color.WHITE
+	if shotgun_only:
+		_set_night()
 	if wave < 3 or randf() > 0.4:
 		return
 	if randf() < 0.5:
@@ -298,6 +316,8 @@ func _process(delta: float) -> void:
 	player.hp = player.max_hp
 	countdown = WAVE_PAUSE
 	Sfx.play("wave")
+	if shotgun_only:
+		return
 	light = 1.0
 	if _dark != null:
 		_dark.color = Color.WHITE
@@ -722,7 +742,7 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 			player.xp += xp
 			_spawn_pickup(_drop_type(e), e.position, true)
 			Sfx.play_at("coin_drop", e.position)
-			if randf() < 0.15:
+			if randf() < 0.15 and not shotgun_only:
 				_spawn_pickup("silencer", e.position, true)
 			if randf() < 0.07 and boots_unlocked():
 				_spawn_pickup("boots", e.position, true)
@@ -730,7 +750,7 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 				_spawn_pickup("mine", e.position, true)
 			if randf() < 0.06 and is_unlocked("shield"):
 				_spawn_pickup("shield", e.position, true)
-			if randf() < 0.08 and is_unlocked("uzi"):
+			if randf() < 0.08 and is_unlocked("uzi") and not shotgun_only:
 				_spawn_pickup("uzi_mag", e.position, true))
 		add_child(e)
 		if extra:
@@ -740,6 +760,8 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 func _drop_type(e) -> String:
 	var r := randf()
 	if r < 0.80:
+		if shotgun_only:
+			return "shells"
 		return ["ammo", "shells", "ammo", "uzi_mag"][e.gun()]
 	return "grenade" if r < 0.94 else "medkit"
 

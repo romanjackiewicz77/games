@@ -951,7 +951,7 @@ func start_vigil(spot: Vector2) -> void:
 
 ## OstroĹĽne poszukiwanie: lider prowadzi, reszta trzyma szyk, zwiadowca przeszukuje wskazany obszar.
 func _map_speed() -> float:
-	return 1.2 if get_parent().map_index == 5 else 1.0
+	return 1.44 if get_parent().map_index == 5 else 1.0
 
 
 func _search_step(delta: float) -> float:

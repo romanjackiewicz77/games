@@ -311,7 +311,7 @@ func shoot() -> void:
 			p.position = muzzle
 			p.direction = Vector2.from_angle(aim_angle + deg_to_rad(randf_range(-PELLET_SPREAD, PELLET_SPREAD)))
 			p.life = PELLET_LIFE
-			p.speed = p.SPEED * 0.75
+			p.speed = p.SPEED * 1.125
 			p.pellet_size = randf_range(2.5, 5.0)
 			level.add_child(p)
 		Sfx.play("shotgun")
@@ -326,7 +326,7 @@ func shoot() -> void:
 	b.set_script(BulletScript)
 	b.position = muzzle
 	b.direction = Vector2.from_angle(aim_angle)
-	b.speed = b.SPEED * 1.5
+	b.speed = b.SPEED * 2.25
 	level.add_child(b)
 	Sfx.play("silenced" if silencer else "shot")
 	level.muzzle_flash(muzzle, b.direction, 0.45 if silencer else 1.0)

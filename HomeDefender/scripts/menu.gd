@@ -14,6 +14,7 @@ const MAP_DESCS := [
 	"A large villa with a pool terrace and a three-car garage. Intruders break in from the garden, the garage side and the pool terrace, and there are many doors and long sight lines. A single hit kills, and without a medkit you bleed out after 90 s. Hold the central hall and use the furniture as cover.",
 	"A modern single-storey house with a kitchen, a terrace, bedrooms and a central living room. Intruders enter from several sides, and the open hallways give long sight lines. A single hit kills, and without a medkit you bleed out after 90 s. Watch the doorways and use the walls and furniture as cover.",
 	"A symmetrical house with a terrace, a large central living room and bedrooms on every side. Intruders sneak in through the garden and the front entrance, and the open centre offers little cover. A single hit kills, and without a medkit you bleed out after 90 s. Control the hall and use the doorways to your advantage.",
+	"A capsule hotel with two sleeping halls, a lounge, a locker room, bathrooms and a lobby. Intruders come in through the main entrance and three side doors, and the narrow aisles between the capsules hide plenty of ambushes. A single hit kills, and without a medkit you bleed out after 90 s. Use the cross passages and the main corridor to stay mobile.",
 ]
 var _map_best: Label
 var _map_sel := 0
@@ -35,6 +36,7 @@ const INTROS := [
 	"A big house, many rooms and plenty of places to hide.\nThe intruders are professionals. Use the shadows, listen carefully and defend your home.",
 	"A modern house with wide hallways and a quiet garden.\nSomeone is coming in through the doors. Stay calm, watch the entrances and defend your home.",
 	"A symmetrical house with a quiet terrace.\nSomeone is sneaking in from the garden and the front door. Stay calm, hold the central hall and defend your home.",
+	"A quiet capsule hotel in the middle of the night.\nSomeone is slipping in through the lobby and the side doors. Stay low, use the narrow aisles and defend the guests.",
 ]
 var _count_shown := 0
 var _count_label: Label

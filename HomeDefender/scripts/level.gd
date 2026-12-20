@@ -492,6 +492,8 @@ func is_blocked(c: int, r: int) -> bool:
 
 ## Wypycha koło (pos, radius) z zablokowanych kafelków; zwraca poprawioną pozycję.
 func resolve_circle(pos: Vector2, radius: float) -> Vector2:
+	if shotgun_only:
+		pos = Vector2(clampf(pos.x, radius, cols * TILE - radius), clampf(pos.y, radius, rows * TILE - radius))
 	for _i in 4:
 		var moved := false
 		var c0 := int(floor((pos.x - radius) / TILE))

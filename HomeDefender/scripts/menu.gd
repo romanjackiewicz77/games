@@ -19,6 +19,7 @@ const MAP_DESCS := [
 ]
 var _map_best: Label
 var _map_sel := 0
+var _preloaded := -1
 var _map_desc: Label
 var _reward: HBoxContainer
 var _reward_lbl: Label
@@ -439,6 +440,9 @@ func _process(d: float) -> void:
 	_preview.visible = _maps.visible
 	if _maps.visible and _sel < MAPS.size():
 		_map_sel = _sel
+		if _map_sel != level.map_index and _map_sel != _preloaded:
+			_preloaded = _map_sel
+			ResourceLoader.load_threaded_request(level.MAP_DEFS[_map_sel]["plan"])
 	if _maps.visible:
 		_map_title.text = MAPS[_map_sel]
 		_map_desc.text = MAP_DESCS[_map_sel]
@@ -662,6 +666,7 @@ func _begin() -> void:
 	if _map_sel != level.map_index:
 		Sfx.enter_game()
 		Engine.set_meta("map_index", _map_sel)
+		Engine.set_meta("plan_cache", ResourceLoader.load(level.MAP_DEFS[_map_sel]["plan"]))
 		Engine.set_meta("skip_menu", true)
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 		get_tree().paused = false

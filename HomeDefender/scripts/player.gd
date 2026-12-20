@@ -303,7 +303,7 @@ func shoot() -> void:
 		return
 	if weapon == 1:
 		shells -= 1
-		_cooldown = SHOTGUN_DELAY
+		_cooldown = SHOTGUN_DELAY / get_parent().fire_rate
 		_recoil = (_recoil - Vector2.from_angle(aim_angle) * SHOTGUN_KICK).limit_length(SHOTGUN_KICK)
 		for i in PELLETS:
 			var p := Node2D.new()
@@ -444,6 +444,7 @@ func _update_reload(delta: float) -> void:
 
 func _start_reload() -> void:
 	_reload_total = UZI_RELOAD if weapon == 2 else (SHOTGUN_RELOAD if weapon == 1 else PISTOL_RELOAD)
+	_reload_total /= get_parent().fire_rate
 	reload_left = _reload_total
 	Sfx.play("shotgun_reload" if weapon == 1 else "reload")
 

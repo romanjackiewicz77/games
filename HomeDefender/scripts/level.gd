@@ -23,7 +23,7 @@ const MAP_DEFS := [
 	{"map": "res://maps/map_03.txt", "plan": "res://maps/game_map_03.png", "roi": Rect2(120, 140, 2860, 2700), "key": "best3", "scale": 1.0, "fx": 1.0, "zoom": 0.45, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
 {"map": "res://maps/map_04.txt", "plan": "res://maps/game_map_04.png", "roi": Rect2(20, 40, 980, 900), "key": "best4", "scale": 0.5812, "fx": 0.5, "zoom": 0.726, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
 	{"map": "res://maps/map_05.txt", "plan": "res://maps/game_map_05.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best5", "scale": 0.494, "fx": 0.5, "zoom": 0.835, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
-	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best6", "scale": 1.440504, "fx": 2.0, "zoom": 0.701, "shotgun_only": true, "speed": 0.92575, "cross": 2.2, "ui": 2.6, "pick": 0.714},
+	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best6", "scale": 1.2244284, "fx": 2.0, "zoom": 0.701, "shotgun_only": true, "speed": 0.92575, "cross": 2.2, "ui": 2.6, "pick": 0.714},
 ]
 var map_index := 0
 var char_scale := 1.0  # rozmiar gracza i przeciwników
@@ -32,6 +32,7 @@ var speed_mult := 1.0  # mnożnik prędkości gracza i przeciwników
 var ch_scale := 1.0  # rozmiar celownika
 var pick_mult := 1.0  # dodatkowy mnożnik ikon dropów
 var cam_zoom := 0.5775
+var fire_rate := 1.0  # mnożnik szybkostrzelności i przeładowania
 var shotgun_only := false  # tylko strzelba, stała noc
 var ui_scale := 1.0  # rozmiar strzałki i chmurki wrogów
 
@@ -90,6 +91,8 @@ func _ready() -> void:
 	cam_zoom = MAP_DEFS[map_index]["zoom"]
 	shotgun_only = MAP_DEFS[map_index].get("shotgun_only", false)
 	EnemyScript.SPAWN_SHIELD = 2.0 if shotgun_only else 5.0
+	fire_rate = 1.15 if shotgun_only else 1.0
+	Sfx.fire_pitch = fire_rate
 	RenderingServer.set_default_clear_color(Color.WHITE)
 	_load_map()
 	_build_rooms()
@@ -114,7 +117,6 @@ func _ready() -> void:
 		player.shells = player.SHELLS_MAX
 		player.shells_reserve = 8
 		player.weapon = 1
-		_set_night()
 	for t in (["shells", "shells", "medkit"] if shotgun_only else ["ammo", "ammo", "medkit", "shotgun", "silencer"]):
 		_spawn_pickup(t, _random_floor_pos())
 	if is_unlocked("mines"):
@@ -223,7 +225,7 @@ func _update_torches() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not e.is_queued_for_deletion():
 			live.append(e)
-	var allowed := live.size() if shotgun_only else (live.size() / 4 if light < 1.0 else 0)
+	var allowed := live.size() / 4 if light < 1.0 else 0
 	var have := 0
 	for e in live:
 		if e.has_torch():
@@ -254,7 +256,7 @@ func _start_event() -> void:
 	if _dark != null:
 		_dark.color = Color.WHITE
 	if shotgun_only:
-		_set_night()
+		return
 	if wave < 3 or randf() > 0.4:
 		return
 	if randf() < 0.5:

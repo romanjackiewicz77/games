@@ -270,6 +270,9 @@ static func stop_music() -> void:
 	_music = null
 
 
+static var fire_pitch := 1.0  # przyspieszenie strzałów i przeładowania (dźwięk razem z nimi)
+
+
 static func play(sound: String, volume_db := 0.0) -> void:
 	if not is_instance_valid(_host):
 		_build()
@@ -281,6 +284,8 @@ static func play(sound: String, volume_db := 0.0) -> void:
 	p.stream = _sounds[sound]
 	p.volume_db = volume_db + _db(sfx_volume)
 	p.pitch_scale = 1.0 if sound in ["reload", "shotgun_reload", "heartbeat"] else randf_range(0.93, 1.07)
+	if sound in ["reload", "shotgun_reload", "shotgun"]:
+		p.pitch_scale *= fire_pitch
 	p.play(START_OFFSET.get(sound, 0.0))
 
 

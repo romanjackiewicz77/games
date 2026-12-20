@@ -46,8 +46,33 @@ var _esc_items: Array = []
 var _esc_isel := 0
 
 
+var _marks: Control
+
+
+func _draw_marks() -> void:
+	var live := get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion())
+	if not level.shotgun_only or live.size() > 3 or player.dead:
+		return
+	var rect := Rect2(Vector2.ZERO, _marks.size).grow(-40.0)
+	rect.size.y -= BAR_HEIGHT
+	var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.008)
+	for e in live:
+		var sp: Vector2 = level.get_global_transform_with_canvas() * e.position
+		var p := Vector2(clampf(sp.x, rect.position.x, rect.end.x), clampf(sp.y, rect.position.y, rect.end.y))
+		var col := Color(0.9, 0.05, 0.05, pulse)
+		_marks.draw_arc(p, 26.0, 0.0, TAU, 32, col, 4.0)
+		if p.distance_to(sp) > 1.0:
+			var d := (sp - p).normalized()
+			_marks.draw_colored_polygon(PackedVector2Array([p + d * 44.0, p + d * 28.0 + d.orthogonal() * 10.0, p + d * 28.0 - d.orthogonal() * 10.0]), col)
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_marks = Control.new()
+	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_marks.draw.connect(_draw_marks)
+	add_child(_marks)
 	var bar := ColorRect.new()
 	bar.color = Color(1, 1, 1, 1)
 	bar.anchor_top = 1.0
@@ -408,6 +433,7 @@ func _process(_delta: float) -> void:
 		_cells[k].text = vals[k]
 	for ic in _icons:
 		ic.queue_redraw()
+	_marks.queue_redraw()
 	_center.add_theme_font_size_override("font_size", 26)
 	_dim.visible = player.dead
 	if player.dead:

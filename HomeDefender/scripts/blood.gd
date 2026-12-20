@@ -24,7 +24,7 @@ func _clip(from: Vector2, off: Vector2) -> Vector2:
 func _ready() -> void:
 	var _l := get_parent()
 	if "fx_scale" in _l:
-		scale = Vector2.ONE * _l.fx_scale
+		scale = Vector2.ONE * _l.fx_scale * (0.5 if _l.map_index == 5 else 1.0)
 	add_to_group("blood")
 	for i in 26:
 		var off := _clip(Vector2.ZERO, Vector2.from_angle(randf() * TAU) * randf_range(0.0, 34.0))

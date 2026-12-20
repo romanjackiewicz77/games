@@ -280,7 +280,11 @@ func _process(delta: float) -> void:
 	var cam := player.get_node_or_null("Camera")
 	if cam != null:
 		cam.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake
-	_shake = move_toward(_shake, 0.0, 60.0 * delta)
+		if shotgun_only and not overview:
+			var vis := get_viewport().get_visible_rect().size
+			var world := Vector2(cols, rows) * TILE
+			cam.zoom = Vector2.ONE * minf(vis.x / world.x, vis.y / world.y)
+			cam.offset += world * 0.5 - player.position	_shake = move_toward(_shake, 0.0, 60.0 * delta)
 	_torch_t -= delta
 	if _torch_t <= 0.0:
 		_torch_t = 0.5

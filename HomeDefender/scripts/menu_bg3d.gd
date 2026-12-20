@@ -24,6 +24,7 @@ var _zs: Array[float] = []
 var _door_h := {}  # Vector2i(c, r): drzwi między (c,r) i (c+1,r)
 var _door_v := {}  # Vector2i(c, r): drzwi między (c,r) i (c,r+1)
 var _room := Vector2i.ZERO
+var _blood_mat: StandardMaterial3D
 var _prev := Vector2i(-1, -1)
 var _wps: Array[Vector2] = []
 var _pos := Vector2.ZERO
@@ -396,11 +397,12 @@ func _update_blood() -> void:
 	arr[Mesh.ARRAY_COLOR] = _blood_c
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.surface_set_material(0, mat)
+	if _blood_mat == null:
+		_blood_mat = StandardMaterial3D.new()
+		_blood_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_blood_mat.vertex_color_use_as_albedo = true
+		_blood_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.surface_set_material(0, _blood_mat)
 	_blood_node.mesh = m
 
 

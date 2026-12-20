@@ -23,7 +23,7 @@ const MAP_DEFS := [
 	{"map": "res://maps/map_03.txt", "plan": "res://maps/game_map_03.png", "roi": Rect2(120, 140, 2860, 2700), "key": "best3", "scale": 1.0, "fx": 1.0, "zoom": 0.45, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
 {"map": "res://maps/map_04.txt", "plan": "res://maps/game_map_04.png", "roi": Rect2(20, 40, 980, 900), "key": "best4", "scale": 0.5812, "fx": 0.5, "zoom": 0.726, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
 	{"map": "res://maps/map_05.txt", "plan": "res://maps/game_map_05.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best5", "scale": 0.494, "fx": 0.5, "zoom": 0.835, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
-	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best6", "scale": 0.494, "fx": 0.5, "zoom": 0.501, "shotgun_only": true, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
+	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best6", "scale": 1.976, "fx": 2.0, "zoom": 0.701, "shotgun_only": true, "speed": 0.7, "cross": 2.2, "ui": 2.6, "pick": 1.05},
 ]
 var map_index := 0
 var char_scale := 1.0  # rozmiar gracza i przeciwników
@@ -83,7 +83,7 @@ func _ready() -> void:
 	plan_roi = MAP_DEFS[map_index]["roi"]
 	char_scale = MAP_DEFS[map_index]["scale"]
 	fx_scale = MAP_DEFS[map_index]["fx"]
-	speed_mult = char_scale
+	speed_mult = MAP_DEFS[map_index]["speed"] if MAP_DEFS[map_index].get("shotgun_only", false) else char_scale
 	ch_scale = MAP_DEFS[map_index]["cross"]
 	ui_scale = MAP_DEFS[map_index]["ui"]
 	pick_mult = MAP_DEFS[map_index]["pick"]

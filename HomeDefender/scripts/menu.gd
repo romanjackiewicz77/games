@@ -259,7 +259,7 @@ func _build_preview(root: Control) -> void:
 	col.add_theme_constant_override("separation", 5)
 	col.custom_minimum_size = Vector2(660, 0)
 	_preview.add_child(col)
-	_map_title = _label("", 24, Color.BLACK)
+	_map_title = _label("", 20, Color.BLACK)
 	col.add_child(_map_title)
 	_map_desc = _label("", 15, Color(0.25, 0.25, 0.25))
 	_map_desc.custom_minimum_size = Vector2(660, 0)

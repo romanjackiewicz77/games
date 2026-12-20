@@ -58,6 +58,8 @@ func _draw_marks() -> void:
 	var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.008)
 	for e in live:
 		var sp: Vector2 = level.get_global_transform_with_canvas() * e.position
+		if rect.has_point(sp):
+			continue
 		var p := Vector2(clampf(sp.x, rect.position.x, rect.end.x), clampf(sp.y, rect.position.y, rect.end.y))
 		var col := Color(0.9, 0.05, 0.05, pulse)
 		_marks.draw_arc(p, 26.0, 0.0, TAU, 32, col, 4.0)

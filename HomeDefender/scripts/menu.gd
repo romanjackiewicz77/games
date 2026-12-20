@@ -259,9 +259,9 @@ func _build_preview(root: Control) -> void:
 	col.add_theme_constant_override("separation", 5)
 	col.custom_minimum_size = Vector2(660, 0)
 	_preview.add_child(col)
-	_map_title = _label("", 20, Color.BLACK)
+	_map_title = _label("", 24, Color.BLACK)
 	col.add_child(_map_title)
-	_map_desc = _label("", 15, Color(0.25, 0.25, 0.25))
+	_map_desc = _label("", 16, Color(0.25, 0.25, 0.25))
 	_map_desc.custom_minimum_size = Vector2(660, 0)
 	_map_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_map_desc)
@@ -283,7 +283,7 @@ func _build_preview(root: Control) -> void:
 	_map_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_map_img.custom_minimum_size = Vector2(594, 393)
 	col.add_child(_map_img)
-	_map_best = _label("", 18, Color(0.2, 0.2, 0.2))
+	_map_best = _label("", 16, Color(0.2, 0.2, 0.2))
 	col.add_child(_map_best)
 	var frame := Panel.new()
 	var fs := StyleBoxFlat.new()

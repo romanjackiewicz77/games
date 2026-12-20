@@ -335,20 +335,32 @@ func _esc_close() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 
+var _leaving := false
+
+
 func _esc_to_menu() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	level.save_best()
 	_esc.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().reload_current_scene()
+	get_tree().reload_current_scene.call_deferred()
 
 
 func _esc_quit() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	level.save_best()
 	get_tree().quit()
 
 
 func _input(event: InputEvent) -> void:
+	if _leaving:
+		get_viewport().set_input_as_handled()
+		return
 	if not _esc.visible or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	if _esc_set.visible:

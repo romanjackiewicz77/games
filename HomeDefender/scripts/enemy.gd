@@ -547,7 +547,7 @@ func _flee_step(delta: float) -> void:
 			best_len = l
 			best = dir
 	facing = rotate_toward(facing, best.angle(), 12.0 * delta)
-	position = lvl.resolve_circle(position + best * speed * get_parent().speed_mult * delta, RADIUS)
+	position = lvl.resolve_circle(position + best * speed * delta, RADIUS)
 
 
 func _physics_process(delta: float) -> void:
@@ -669,7 +669,7 @@ func _physics_process(delta: float) -> void:
 		if to.length() < 8.0:
 			_path_i += 1
 		else:
-			vel = to.normalized() * move_speed * get_parent().speed_mult
+			vel = to.normalized() * move_speed
 			_look_base = vel.angle()
 			if is_nan(aim_target) and state != State.SEARCH:
 				aim_target = vel.angle()

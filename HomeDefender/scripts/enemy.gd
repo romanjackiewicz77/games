@@ -152,7 +152,7 @@ func _ready() -> void:
 	_pick_patrol()
 
 
-const SPAWN_SHIELD := 5.0
+static var SPAWN_SHIELD := 5.0
 
 
 func hit(dir: Vector2) -> void:

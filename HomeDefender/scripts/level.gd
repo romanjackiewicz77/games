@@ -23,7 +23,7 @@ const MAP_DEFS := [
 	{"map": "res://maps/map_03.txt", "plan": "res://maps/game_map_03.png", "roi": Rect2(120, 140, 2860, 2700), "key": "best3", "scale": 1.0, "fx": 1.0, "zoom": 0.45, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},
 {"map": "res://maps/map_04.txt", "plan": "res://maps/game_map_04.png", "roi": Rect2(20, 40, 980, 900), "key": "best4", "scale": 0.5812, "fx": 0.5, "zoom": 0.726, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
 	{"map": "res://maps/map_05.txt", "plan": "res://maps/game_map_05.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best5", "scale": 0.494, "fx": 0.5, "zoom": 0.835, "speed": 0.45, "cross": 0.55, "ui": 0.65, "pick": 1.05},
-	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best6", "scale": 1.7784, "fx": 2.0, "zoom": 0.701, "shotgun_only": true, "speed": 0.805, "cross": 2.2, "ui": 2.6, "pick": 0.84},
+	{"map": "res://maps/map_06.txt", "plan": "res://maps/game_map_06.png", "roi": Rect2(0, 0, 1536, 1152), "key": "best6", "scale": 1.60056, "fx": 2.0, "zoom": 0.701, "shotgun_only": true, "speed": 0.805, "cross": 2.2, "ui": 2.6, "pick": 0.84},
 ]
 var map_index := 0
 var char_scale := 1.0  # rozmiar gracza i przeciwników
@@ -89,6 +89,7 @@ func _ready() -> void:
 	pick_mult = MAP_DEFS[map_index]["pick"]
 	cam_zoom = MAP_DEFS[map_index]["zoom"]
 	shotgun_only = MAP_DEFS[map_index].get("shotgun_only", false)
+	EnemyScript.SPAWN_SHIELD = 2.0 if shotgun_only else 5.0
 	RenderingServer.set_default_clear_color(Color.WHITE)
 	_load_map()
 	_build_rooms()
@@ -222,7 +223,7 @@ func _update_torches() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not e.is_queued_for_deletion():
 			live.append(e)
-	var allowed := live.size() / 4 if light < 1.0 else 0
+	var allowed := live.size() if shotgun_only else (live.size() / 4 if light < 1.0 else 0)
 	var have := 0
 	for e in live:
 		if e.has_torch():

@@ -10,9 +10,9 @@
 ##...FFFFFFF....FFFFFFF....FFFFFFF.....##..............##.....FFFFFFF....FFFFFFF....FFFFFFF...##
 ##...FFFFFFF....FFFFFFF....FFFFFFF.....##..............##.....FFFFFFF....FFFFFFF....FFFFFFF...##
 ##...FFFFFFF....FFFFFFF....FFFFFFF.....##..............##.....FFFFFFF....FFFFFFF....FFFFFFF...##
-##...FFFFFFF....FFFFFFF....FFFFFFF.....##..FFFPPPPFFF..##.....FFFFFFF....FFFFFFF....FFFFFFF...##
-##...FFFFFFF....FFFFFFF....FFFFFFF.....##..FFFPPPPFFF..##.....FFFFFFF....FFFFFFF....FFFFFFF...##
-##...FFFFFFF....FFFFFFF....FFFFFFF.....##..FFFPPPPFFF..##.....FFFFFFF....FFFFFFF....FFFFFFF...##
+##...FFFFFFF....FFFFFFF....FFFFFFF.....##.FFF.PPPP.FFF.##.....FFFFFFF....FFFFFFF....FFFFFFF...##
+##...FFFFFFF....FFFFFFF....FFFFFFF.....##.FFF.PPPP.FFF.##.....FFFFFFF....FFFFFFF....FFFFFFF...##
+##...FFFFFFF....FFFFFFF....FFFFFFF.....##.FFF.PPPP.FFF.##.....FFFFFFF....FFFFFFF....FFFFFFF...##
 ##.........................................................................................EEEEE
 ##..........................................FFFFFFFF.......................................EEEEE
 ##..........................................FFFFFFFF.......................................EEEEE

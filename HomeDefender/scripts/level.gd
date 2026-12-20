@@ -799,7 +799,14 @@ func _spawn_pickup(type: String, pos: Vector2, toss := false) -> void:
 					p.fly_to = to2
 					break
 	add_child(p)
-	move_child(p, 0)
+	var at := 0
+	for i in get_child_count():
+		var c := get_child(i)
+		if c == player:
+			break
+		if c.is_in_group("blood"):
+			at = i + 1
+	move_child(p, at)
 
 
 ## Czy ikona przedmiotu (ok. 28 px) w tym punkcie nie zachodzi na ścianę.

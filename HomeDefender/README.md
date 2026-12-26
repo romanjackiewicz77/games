@@ -1,3 +1,3 @@
 # HomeDefender
 
-Nowa gra (v2.0). Projekt w przygotowaniu.
+Nowa gra (v3.0). Projekt w przygotowaniu.

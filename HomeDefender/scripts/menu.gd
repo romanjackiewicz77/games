@@ -117,7 +117,7 @@ func _ready() -> void:
 	gun.modulate = Color.BLACK
 	head.add_child(gun)
 	head.add_child(_label("Home Defender", 48, Color.BLACK))
-	head.add_child(_label("BETA", 20, Color(0.75, 0.0, 0.0)))
+	head.add_child(_label("BETA v3.0", 20, Color(0.75, 0.0, 0.0)))
 	box.add_child(head)
 	var body := MarginContainer.new()
 	body.add_theme_constant_override("margin_left", 40)

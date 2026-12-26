@@ -781,7 +781,7 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 				_spawn_pickup("mine", e.position, true)
 			if randf() < 0.06 and is_unlocked("shield"):
 				_spawn_pickup("shield", e.position, true)
-			if randf() < 0.08 and is_unlocked("uzi") and not shotgun_only:
+			if randf() < 0.4 and is_unlocked("uzi") and not shotgun_only:
 				_spawn_pickup("uzi_mag", e.position, true))
 		add_child(e)
 		if extra:
@@ -789,6 +789,8 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 
 
 func _drop_type(e) -> String:
+	if e.gun() == 1:
+		return "shells"
 	var r := randf()
 	if r < 0.80:
 		if shotgun_only:

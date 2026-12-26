@@ -20,7 +20,7 @@ const CorpseScript := preload("res://scripts/corpse.gd")
 
 # unik, zapominanie strzaĹ‚u, strzaĹ‚ w zwolnionym tempie, nagroda pd
 const KINDS := [
-	{"name": "Amateur", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "cover": 0.15, "spread": 25.0, "fov_search": 45.0, "fov_shoot": 15.0, "xp": 10},
+	{"name": "Rookie", "color": Color(1.0, 0.9, 0.1), "dodge": 0.0, "forget": 0.30, "slow": 0.10, "cover": 0.15, "spread": 25.0, "fov_search": 45.0, "fov_shoot": 15.0, "xp": 10},
 	{"name": "Regular", "color": Color(1.0, 0.55, 0.0), "dodge": 0.10, "forget": 0.15, "slow": 0.0, "cover": 0.85, "spread": 10.0, "fov_search": 55.0, "fov_shoot": 25.0, "xp": 20},
 	{"name": "Professional", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "cover": 1.0, "spread": 3.0, "fov_search": 95.0, "fov_shoot": 95.0, "xp": 40},
 	{"name": "Armored", "color": Color(0.35, 0.4, 0.5), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.5, "spread": 8.0, "fov_search": 60.0, "fov_shoot": 40.0, "xp": 60, "hp": 2},

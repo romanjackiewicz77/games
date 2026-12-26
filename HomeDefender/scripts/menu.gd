@@ -428,7 +428,7 @@ func _process(d: float) -> void:
 		var n := ceili(_count)
 		if n != _count_shown:
 			_count_shown = n
-			Sfx.play("ping")
+			Sfx.play("count_clock")
 		_count_label.text = "Show them who's boss!   %d" % n
 	var items := _items()
 	_sel = clampi(_sel, 0, items.size() - 1)

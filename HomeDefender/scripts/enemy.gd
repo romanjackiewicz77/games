@@ -1217,7 +1217,8 @@ func _draw_drone() -> void:
 		var s := str(ceili(drone_down))
 		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 		draw_string(f, Vector2(-w * 0.5, -RADIUS - 14.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(0.8, 0.1, 0.1))
-		return := drone_pos - position
+		return
+	var c := drone_pos - position
 	var a := drone_dir
 	var pts := PackedVector2Array([c])
 	for i in 13:

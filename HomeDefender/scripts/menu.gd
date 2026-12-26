@@ -569,12 +569,12 @@ func _update_map_icons(d: float) -> void:
 			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			ic.size = Vector2(31, 31)
+			ic.size = Vector2(21, 21)
 			mb.add_child(ic)
 			refresh = true
 		if refresh:
 			ic.visible = level.is_unlocked(level.REWARDS[i][0])
-		ic.position = Vector2(mb.size.x + 8.0, (mb.size.y - 31.0) * 0.5)
+		ic.position = Vector2(mb.size.x + 8.0, (mb.size.y - 21.0) * 0.5)
 
 
 func _button(text: String, action: Callable) -> Button:

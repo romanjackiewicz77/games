@@ -1347,7 +1347,10 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, RADIUS, col)
 	var letter: String = KINDS[kind]["name"].substr(0, 1)
 	var lf := ThemeDB.fallback_font
-	var lsz := 12 if get_parent().map_index == 1 else 24
+	var lsz := 24
+	match get_parent().map_index:
+		1: lsz = 12
+		3: lsz = 13
 	var lw := lf.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, lsz).x
 	draw_string(lf, Vector2(-lw * 0.5, lf.get_ascent(lsz) * 0.5 - 1.0), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, lsz, Color.BLACK)
 	if _hp > 1:

@@ -136,6 +136,23 @@ func _drone_step(delta: float) -> void:
 	_arrow_time = 3.0
 	say("Found him!", 3.0)
 	lvl.director.ambush(player.position, self)
+	_drone_retreat(lvl)
+
+
+func _drone_retreat(lvl: Node) -> void:
+	var pp: Vector2 = player.position
+	for _i in 30:
+		var t := pp + Vector2.from_angle(randf() * TAU) * randf_range(800.0, 900.0)
+		if lvl.is_blocked(floori(t.x / lvl.TILE), floori(t.y / lvl.TILE)):
+			continue
+		var p: PackedVector2Array = lvl.find_path(drone_pos, t)
+		if p.size() > 1:
+			_drone_path = p
+			_drone_path_i = 1
+			_drone_target = t
+			_drone_moving = true
+			_drone_scan = 0.0
+			return
 
 enum State { SEARCH, ALERT, ATTACK }
 enum Tac { OPEN, TO_COVER, HIDE, PEEK }

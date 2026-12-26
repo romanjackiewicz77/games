@@ -327,12 +327,12 @@ func _build_preview(root: Control) -> void:
 			_sel = i)
 	_play = play
 	var play_wrap := Control.new()
-	play_wrap.custom_minimum_size = Vector2(0, 15)
+	play_wrap.custom_minimum_size = Vector2(0, 4)
 	play_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	play.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	play.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	play.offset_top = -19.0
-	play.offset_bottom = 15.0
+	play.offset_top = -30.0
+	play.offset_bottom = 4.0
 	play_wrap.add_child(play)
 	col.add_child(play_wrap)
 

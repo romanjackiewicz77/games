@@ -1311,6 +1311,9 @@ func _search_step(delta: float) -> float:
 			if _path_i >= _path.size():
 				_pause = 0.8
 				var lvl := get_parent()
+				if has_grenade and lvl.director.scout_throw(self):
+					_pause = 1.5
+					return 0.0
 				for _i in 15:
 					var t: Vector2 = scout_target + Vector2.from_angle(randf() * TAU) * randf_range(40.0, 220.0)
 					var p: PackedVector2Array = lvl.find_path(position, t)

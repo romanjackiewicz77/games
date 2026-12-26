@@ -245,6 +245,92 @@ var danger: Array = []  # strefy zagrożenia granatem: [pozycja, pozostały czas
 var _pending_gren: Node = null
 var _pending_t := 0.0
 var _pending_target := Vector2.ZERO
+var _pending_vel := Vector2.ZERO
+
+
+## Zwiadowca po dojściu rzuca granat w pozycję gracza; gdy ściana zasłania tor, planuje rzut z odbiciem.
+func scout_throw(e: Node) -> bool:
+	if _pending_gren != null or player.dead or not e.has_grenade or e._t < e.SPAWN_SHIELD:
+		return false
+	var d: float = e.position.distance_to(player.position)
+	if d < GRENADE_MIN or d > GRENADE_MAX:
+		return false
+	for o in get_tree().get_nodes_in_group("enemies"):
+		if o != e and not o.is_queued_for_deletion() and o.position.distance_to(player.position) < 220.0:
+			return false
+	var v := _plan_throw(e.position, player.position)
+	if v == Vector2.ZERO:
+		return false
+	e.has_grenade = false
+	_grenade_cd = maxf(_grenade_cd, randf_range(12.0, 20.0))
+	_pending_gren = e
+	_pending_t = GRENADE_WARN
+	_pending_target = player.position
+	_pending_vel = v
+	danger.append([_pending_target, DANGER_TIME])
+	var tg: Array[Vector2] = [_pending_target]
+	e._arrow_targets = tg
+	e._arrow_time = GRENADE_WARN
+	e.say("Granat!", 2.0)
+	return true
+
+
+## Symuluje lot granatu (tak jak w grenade.gd) i zwraca miejsce, w którym się zatrzyma.
+func _sim_throw(from: Vector2, vel: Vector2) -> Vector2:
+	var lvl := get_parent()
+	var fr: float = preload("res://scripts/grenade.gd").FRICTION
+	var dt := 1.0 / 60.0
+	var t: float = lvl.TILE
+	var p := from
+	var v := vel
+	var bounces := 0
+	for i in 900:
+		var s := maxf(v.length() - fr * dt, 0.0)
+		if s < 15.0:
+			return p
+		v = v.normalized() * s
+		var nx := p.x + v.x * dt
+		var ny := p.y + v.y * dt
+		var bx: bool = lvl.is_blocked(int(floorf(nx / t)), int(floorf(p.y / t)))
+		var by: bool = lvl.is_blocked(int(floorf(p.x / t)), int(floorf(ny / t)))
+		var bd: bool = lvl.is_blocked(int(floorf(nx / t)), int(floorf(ny / t)))
+		if bx or by or bd:
+			bounces += 1
+			if bounces > 2:
+				return p
+			if bx or not by:
+				v.x = -v.x
+			if by or not bx:
+				v.y = -v.y
+			v *= 0.4
+		else:
+			p = Vector2(nx, ny)
+	return p
+
+
+func _plan_throw(from: Vector2, target: Vector2) -> Vector2:
+	var lvl := get_parent()
+	var fr: float = preload("res://scripts/grenade.gd").FRICTION
+	var best := Vector2.ZERO
+	var best_err := INF
+	if lvl.has_line_of_sight(from, target):
+		var dd := from.distance_to(target)
+		var v0 := (target - from).normalized() * sqrt(2.0 * fr * dd) * 1.05
+		var end := _sim_throw(from, v0)
+		if end.distance_to(target) < 60.0 and end.distance_to(from) > 150.0:
+			return v0
+	for k in 96:
+		var dir := Vector2.from_angle(TAU * float(k) / 96.0)
+		for dist in range(200, 1400, 50):
+			var v1 := dir * sqrt(2.0 * fr * float(dist))
+			var end2 := _sim_throw(from, v1)
+			if end2.distance_to(from) < 150.0:
+				continue
+			var err := end2.distance_to(target)
+			if err < best_err:
+				best_err = err
+				best = v1
+	return best if best_err < 120.0 else Vector2.ZERO
 
 
 func in_danger(p: Vector2, margin: float) -> Vector2:
@@ -272,6 +358,9 @@ func _try_grenade(delta: float) -> void:
 			g.position = e.position
 			var d: float = e.position.distance_to(_pending_target)
 			g.vel = (_pending_target - e.position).normalized() * sqrt(2.0 * g.FRICTION * d) * 1.05
+			if _pending_vel != Vector2.ZERO:
+				g.vel = _pending_vel
+				_pending_vel = Vector2.ZERO
 			lvl.add_child(g)
 		return
 	_grenade_cd -= delta

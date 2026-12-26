@@ -391,6 +391,7 @@ func _show_intro() -> void:
 	_intro_bg = bg
 	var bg3d := Control.new()
 	bg3d.set_script(load("res://scripts/menu_bg3d.gd"))
+	bg3d.modulate.a = 0.3
 	bg.add_child(bg3d)
 	var l := Label.new()
 	l.text = INTROS[_map_sel]

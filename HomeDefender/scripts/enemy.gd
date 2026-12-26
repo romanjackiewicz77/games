@@ -51,6 +51,27 @@ var _drone_hold := 0.0
 var _drone_moving := false
 var _shot_pos := Vector2.ZERO
 var _kamikaze := false
+var _drone_visited: Array[Vector2] = []
+var _drone_hear_cd := 0.0
+const DRONE_HEAR := 2.5
+
+
+func _drone_listen(delta: float, lvl: Node) -> void:
+	_drone_hear_cd -= delta
+	if _drone_hear_cd > 0.0 or _drone_hold > 0.0 or player.dead:
+		return
+	var r: float = player.noise_radius * DRONE_HEAR
+	if r <= 0.0 or drone_pos.distance_to(player.position) > r:
+		return
+	var p: PackedVector2Array = lvl.find_path(drone_pos, player.position)
+	if p.size() < 2:
+		return
+	_drone_hear_cd = 1.0
+	_drone_path = p
+	_drone_path_i = 1
+	_drone_target = player.position
+	_drone_moving = true
+	_drone_scan = 0.0
 const KAMIKAZE_SPEED := 220.0
 const KAMIKAZE_BLAST := 50.0
 
@@ -89,11 +110,16 @@ func _drone_move(delta: float, lvl: Node) -> void:
 		if _drone_moving:
 			_drone_moving = false
 			_drone_scan = 3.0
+			if lvl.room_centers.has(_drone_target) and not _drone_visited.has(_drone_target):
+				_drone_visited.append(_drone_target)
 			return
 		var cand: Array[Vector2] = []
 		if _drone_target != Vector2.ZERO and drone_pos.distance_to(_drone_target) > 60.0:
 			cand.append(_drone_target)
-		var rooms: Array = lvl.room_centers.duplicate()
+		var rooms: Array = lvl.room_centers.filter(func(r): return not _drone_visited.has(r))
+		if rooms.is_empty():
+			_drone_visited.clear()
+			rooms = lvl.room_centers.duplicate()
 		rooms.shuffle()
 		for r in rooms:
 			cand.append(r)
@@ -142,6 +168,7 @@ func _drone_step(delta: float) -> void:
 		drone_pos = position
 		_drone_target = position
 	_drone_cd = maxf(_drone_cd - delta, 0.0)
+	_drone_listen(delta, lvl)
 	if _drone_hold > 0.0:
 		_drone_hold -= delta
 		_drone_vel = _drone_vel.move_toward(Vector2.ZERO, 300.0 * delta)

@@ -30,7 +30,7 @@ const KINDS := [
 	{"name": "Observer", "color": Color(0.9, 0.9, 0.9), "dodge": 0.0, "forget": 1.0, "slow": 0.0, "cover": 0.0, "spread": 30.0, "fov_search": 0.0, "fov_shoot": 0.0, "xp": 45}
 ]
 
-const DRONE_SPEED := 200.0
+const DRONE_SPEED := 170.0
 const DRONE_ICON := preload("res://items/drone.png")
 const DRONE_FOV := 1.57
 const DRONE_RANGE := 520.0
@@ -1316,7 +1316,9 @@ func _draw_drone() -> void:
 	var pts := PackedVector2Array([c])
 	for i in 13:
 		var ang := a - DRONE_FOV * 0.5 + DRONE_FOV * float(i) / 12.0
-		pts.append(c + Vector2.from_angle(ang) * DRONE_RANGE * 0.6)
+		var dv := Vector2.from_angle(ang)
+		var len: float = get_parent().ray_dist(drone_pos, dv, DRONE_RANGE * 0.6)
+		pts.append(c + dv * len)
 	draw_colored_polygon(pts, Color(0.2, 0.6, 1.0, 0.12))
 	draw_line(position - position, c, Color(0.2, 0.6, 1.0, 0.25), 1.0)
 	draw_texture_rect(DRONE_ICON, Rect2(c - Vector2(8.8, 8.8), Vector2(17.6, 17.6)), false)

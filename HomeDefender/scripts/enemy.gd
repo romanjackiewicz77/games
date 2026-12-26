@@ -25,7 +25,7 @@ const KINDS := [
 	{"name": "Professional", "color": Color(0.6, 0.2, 0.85), "dodge": 0.20, "forget": 0.0, "slow": 0.0, "cover": 1.0, "spread": 3.0, "fov_search": 95.0, "fov_shoot": 95.0, "xp": 40},
 	{"name": "Armored", "color": Color(0.35, 0.4, 0.5), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.5, "spread": 8.0, "fov_search": 60.0, "fov_shoot": 40.0, "xp": 60, "hp": 2},
 	{"name": "Shotgunner", "color": Color(0.85, 0.15, 0.15), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.0, "spread": 14.0, "fov_search": 70.0, "fov_shoot": 60.0, "xp": 50, "pellets": 6},
-	{"name": "Sniper", "color": Color(0.1, 0.45, 0.3), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.6, "spread": 0.4, "fov_search": 40.0, "fov_shoot": 30.0, "xp": 70, "sight": 1400.0},
+	{"name": "Hunter", "color": Color(0.1, 0.45, 0.3), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.6, "spread": 0.4, "fov_search": 40.0, "fov_shoot": 30.0, "xp": 70, "sight": 1400.0},
 	{"name": "Thermal", "color": Color(0.2, 0.75, 0.95), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.7, "spread": 8.0, "fov_search": 70.0, "fov_shoot": 35.0, "xp": 55, "thermal": true}
 ]
 

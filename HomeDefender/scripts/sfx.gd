@@ -52,7 +52,7 @@ static func _build() -> void:
 	_sounds["click"] = _tone(600.0, 0.04, 40.0, 0.3)
 	_sounds["heartbeat"] = _tone(60.0, 0.8, 6.0, 0.6)
 	for k in 4:
-		_sounds["applause%d" % (k + 1)] = _tone(1.0, 0.01, 1.0, 0.0)
+		_sounds["applause_%02d" % (k + 1)] = _tone(1.0, 0.01, 1.0, 0.0)
 	for k in _sounds.keys():
 		for ext in ["ogg", "mp3", "wav"]:
 			var path: String = "res://audio/sfx/%s.%s" % [k, ext]

@@ -1353,6 +1353,7 @@ func _draw() -> void:
 	match get_parent().map_index:
 		1: lsz = 12
 		3: lsz = 13
+		4: lsz = 10
 	var lw := lf.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, lsz).x
 	draw_string(lf, Vector2(-lw * 0.5, lf.get_ascent(lsz) * 0.5 - 1.0), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, lsz, Color.BLACK)
 	if _hp > 1:

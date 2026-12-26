@@ -30,7 +30,7 @@ const KINDS := [
 	{"name": "Observer", "color": Color(0.9, 0.9, 0.9), "dodge": 0.0, "forget": 1.0, "slow": 0.0, "cover": 0.0, "spread": 30.0, "fov_search": 0.0, "fov_shoot": 0.0, "xp": 45}
 ]
 
-const DRONE_SPEED := 260.0
+const DRONE_SPEED := 200.0
 const DRONE_ICON := preload("res://items/drone.png")
 const DRONE_FOV := 1.57
 const DRONE_RANGE := 520.0

@@ -190,6 +190,10 @@ const VIGIL_TIME := 20.0
 var _pause := 0.0
 var _t := 0.0
 var _back_time := 0.0
+var _side_queue: Array = []
+var _side_t := 0.0
+var _side_ang := 0.0
+var _side_cd := 0.0
 var _back_cd := randf_range(4.0, 12.0)
 var _look_base := 0.0
 var _tac := Tac.OPEN
@@ -836,6 +840,27 @@ func _physics_process(delta: float) -> void:
 			_look_base = vel.angle()
 			if is_nan(aim_target) and state != State.SEARCH:
 				aim_target = vel.angle()
+	var side_glance := false
+	if kind == 2 and state == State.SEARCH and vel != Vector2.ZERO:
+		_side_cd -= delta
+		if _side_t <= 0.0 and _side_queue.is_empty() and _side_cd <= 0.0:
+			var lvl = get_parent()
+			if lvl.ray_dist(position, Vector2.from_angle(_look_base), 160.0) >= 120.0:
+				for s in [-1.0, 1.0]:
+					var a: float = _look_base + s * PI * 0.5
+					if lvl.ray_dist(position, Vector2.from_angle(a), 160.0) >= 110.0:
+						_side_queue.append(a)
+			_side_cd = 1.5
+		if _side_t <= 0.0 and not _side_queue.is_empty():
+			_side_ang = _side_queue.pop_front()
+			_side_t = 0.25
+		if _side_t > 0.0:
+			_side_t -= delta
+			aim_target = _side_ang
+			side_glance = true
+	else:
+		_side_queue.clear()
+		_side_t = 0.0
 	if is_nan(aim_target) and state == State.SEARCH:
 		if _vigil_time > 0.0:
 			aim_target = sin(_t * 0.7) * PI
@@ -850,7 +875,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				aim_target = _look_base + sin(_t * 1.6 + float(get_instance_id() % 7)) * 0.9
 	if not is_nan(aim_target):
-		facing = rotate_toward(facing, aim_target, (14.0 if _back_time > 0.0 else 6.0) * delta)
+		facing = rotate_toward(facing, aim_target, (40.0 if side_glance else (14.0 if _back_time > 0.0 else 6.0)) * delta)
 	if vel != Vector2.ZERO:
 		var before := position
 		position = get_parent().resolve_circle(position + vel * delta, RADIUS)

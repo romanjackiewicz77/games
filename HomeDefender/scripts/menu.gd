@@ -440,7 +440,7 @@ func _process(d: float) -> void:
 	if _tracks.visible and (items[_sel] as Control).get_parent() == _tr_row:
 		_pointer.position = Vector2(r.position.x + (r.size.x - 34.0) * 0.5, r.position.y - 28.0)
 	if _count > 0.0:
-		_count_label.position = Vector2(_pointer.position.x - _count_label.size.x - 10.0, _pointer.position.y - 7.0 - _count_label.size.y * 0.5)
+		_count_label.position = Vector2(_pointer.position.x - _count_label.size.x - 10.0, _pointer.position.y + 12.0 - _count_label.size.y * 0.5)
 	_eq.visible = _tracks.visible
 	if _tracks.visible:
 		_update_tracks()

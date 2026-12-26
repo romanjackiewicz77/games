@@ -1036,5 +1036,5 @@ func _draw() -> void:
 		var pos := cam.get_screen_center_position() - get_viewport_rect().size * 0.5 / cam.zoom
 		var s := 1.0 / cam.zoom.x
 		draw_set_transform(pos + Vector2(20, 40) * s, 0.0, Vector2(s, s))
-		draw_string(ThemeDB.fallback_font, Vector2.ZERO, "EDYCJA [%s]: LPM %s, PPM usuń, T zmień tryb (ściana/cień), [ ] pędzel %d, K zapis,  wyjście  %s" % ["CIEŃ" if _paint_shadow else "KOLIZJA", "cień" if _paint_shadow else "ściana", _brush, _edit_msg], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 0))
+		draw_string(ThemeDB.fallback_font, Vector2.ZERO, "EDYCJA [%s]: LPM %s, PPM usuń, T zmień tryb (ściana/cień), [ ] pędzel %d, K zapis,  wyjście  %s" % ["CIEŃ" if _paint_shadow else "KOLIZJA", "cień" if _paint_shadow else "ściana", _brush, _edit_msg], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.BLACK)
 		draw_set_transform(Vector2.ZERO)

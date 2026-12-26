@@ -94,6 +94,9 @@ var _flash := 0.0
 var stealth_kill := false
 var _stuck_time := 0.0
 var _stuck_count := 0
+var _wp_idx := -1
+var _wp_best := INF
+var _wp_t := 0.0
 var _free_time := 0.0
 var _torch: PointLight2D
 static var _torch_tex: ImageTexture
@@ -665,8 +668,9 @@ func _physics_process(delta: float) -> void:
 		_dodge_time -= delta
 		vel = _dodge_vel
 	elif move_speed > 0.0 and _path_i < _path.size():
-		var to := _path[_path_i] - position
-		if to.length() < 8.0:
+		var wp: Vector2 = get_parent().resolve_circle(_path[_path_i], RADIUS)
+		var to := wp - position
+		if to.length() < 8.0 or _wp_stalled(delta, to.length()):
 			_path_i += 1
 		else:
 			vel = to.normalized() * move_speed * _map_speed()
@@ -697,7 +701,22 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## Gdy przeciwnik chce iĹ›Ä‡, a prawie siÄ™ nie przesuwa: omiĹ„ punkt, odskocz w bok, w koĹ„cu zmieĹ„ cel.
+## Postęp do punktu ścieżki: jeśli przez 2 s nie zbliżył się o 12 px (ślizga się po przeszkodzie), pomiń punkt.
+func _wp_stalled(delta: float, dist: float) -> bool:
+	if _wp_idx != _path_i or dist < _wp_best - 12.0:
+		_wp_idx = _path_i
+		_wp_best = dist
+		_wp_t = 0.0
+		return false
+	_wp_t += delta
+	if _wp_t > 2.0:
+		_wp_t = 0.0
+		_wp_best = INF
+		return true
+	return false
+
+
+## Gdy przeciwnik chce iść, a prawie się nie przesuwa: ominąć punkt, odskoczyć w bok, w końcu zmienić cel.
 func _check_stuck(delta: float, vel: Vector2, moved: float) -> void:
 	if _dodge_time > 0.0 or moved >= vel.length() * delta * 0.3:
 		_stuck_time = 0.0

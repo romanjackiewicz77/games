@@ -121,7 +121,7 @@ func _track_rooms(all: Array, lvl: Node) -> void:
 		var r: int = lvl.room_of(e.position)
 		if r < 0:
 			continue
-		if _rooms_ready and not vigilant and _attackers.is_empty() and e.kind >= 1 \
+		if _rooms_ready and not vigilant and _attackers.is_empty() and e.kind >= 1 and e.kind != 7 \
 				and e.role != e.Role.SCOUT and _clock - visited.get(r, -1e9) > VIGIL_NEW_AFTER:
 			e.start_vigil(lvl.best_view_spot(r, e.SIGHT_RANGE))
 			vigilant = true
@@ -166,11 +166,12 @@ func _update_groups(all: Array) -> void:
 	for gi in g:
 		var best = null
 		for e in sorted:
-			if e.group == gi and (best == null or mini(e.kind, 2) > mini(best.kind, 2)):
+			if e.group == gi and e.kind != 7 and (best == null or mini(e.kind, 2) > mini(best.kind, 2)):
 				best = e
 		if best != null:
 			group_leaders.append(best)
 	leader = group_leaders[0] if not group_leaders.is_empty() else sorted[0]
+	_assign_escorts(all)
 	for e in all:
 		if e in group_leaders:
 			e.role = e.Role.LEADER
@@ -317,6 +318,47 @@ func slot_pos(e: Node) -> Vector2:
 	var base := ((_attackers[0].position - player.position) as Vector2).angle()
 	var a := base + TAU * float(i) / _attackers.size()
 	return player.position + Vector2.from_angle(a) * SURROUND_DIST
+
+
+## Każdy obserwator ma stałego ochroniarza (zwykły przeciwnik), który trzyma się blisko niego.
+func _assign_escorts(all: Array) -> void:
+	for o in all:
+		if o.kind != 7:
+			continue
+		if is_instance_valid(o.escort) and not o.escort._dead and o.escort.guard_of == o:
+			continue
+		var best = null
+		for e in all:
+			if e.kind == 7 or e.role == e.Role.LEADER or is_instance_valid(e.guard_of):
+				continue
+			if best == null or e.position.distance_to(o.position) < best.position.distance_to(o.position):
+				best = e
+		o.escort = best
+		if best != null:
+			best.guard_of = o
+
+
+## Dron znalazł gracza: informowani przeciwnicy zachodzą go z różnych stron (zasadzka).
+func ambush(pos: Vector2, src: Node) -> void:
+	var lvl: Node = src.get_parent()
+	var who := get_tree().get_nodes_in_group("enemies").filter(func(e): return e != src and e.kind != 7 \
+			and not e._dead and e.state != e.State.ATTACK and e._flee_time <= 0.0)
+	if who.is_empty():
+		return
+	var base := randf() * TAU
+	for i in who.size():
+		var e = who[i]
+		var a := base + TAU * float(i) / who.size()
+		for dist in [320.0, 400.0, 260.0]:
+			var pt: Vector2 = pos + Vector2.from_angle(a) * dist
+			if lvl.is_blocked(floori(pt.x / lvl.TILE), floori(pt.y / lvl.TILE)):
+				continue
+			if lvl.find_path(e.position, pt).size() > 1:
+				e._last_known = pos
+				e.state = e.State.ALERT
+				e._alert_hold = -1.0
+				e._goto(pt)
+				break
 
 
 func alert_group(src: Node) -> void:

@@ -735,6 +735,9 @@ func _entry_zones() -> Array:
 
 
 func _pick_kind(w: int) -> int:
+	var obs := w >= 5 and light >= 1.0 and (_dark == null or _dark.color == Color.WHITE) and randf() < 0.12
+	if obs and get_tree().get_nodes_in_group("enemies").filter(func(e): return e.kind == 7).size() < 2:
+		return 7
 	if w >= 8:
 		return [2, 2, 3, 4, 5, 6].pick_random()
 	var pool := [0, 1, 2]

@@ -26,8 +26,51 @@ const KINDS := [
 	{"name": "Armored", "color": Color(0.35, 0.4, 0.5), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.5, "spread": 8.0, "fov_search": 60.0, "fov_shoot": 40.0, "xp": 60, "hp": 2},
 	{"name": "Shotgunner", "color": Color(0.85, 0.15, 0.15), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.0, "spread": 14.0, "fov_search": 70.0, "fov_shoot": 60.0, "xp": 50, "pellets": 6},
 	{"name": "Hunter", "color": Color(0.1, 0.45, 0.3), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.6, "spread": 0.4, "fov_search": 40.0, "fov_shoot": 30.0, "xp": 70, "sight": 1400.0},
-	{"name": "Thermal", "color": Color(0.2, 0.75, 0.95), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.7, "spread": 8.0, "fov_search": 70.0, "fov_shoot": 35.0, "xp": 55, "thermal": true}
+	{"name": "Thermal", "color": Color(0.2, 0.75, 0.95), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.7, "spread": 8.0, "fov_search": 70.0, "fov_shoot": 35.0, "xp": 55, "thermal": true},
+	{"name": "Observer", "color": Color(0.9, 0.9, 0.9), "dodge": 0.0, "forget": 1.0, "slow": 0.0, "cover": 0.0, "spread": 30.0, "fov_search": 0.0, "fov_shoot": 0.0, "xp": 45}
 ]
+
+const DRONE_SPEED := 260.0
+const DRONE_FOV := 1.57
+const DRONE_RANGE := 520.0
+var drone_pos := Vector2.ZERO
+var drone_dir := 0.0
+var _drone_target := Vector2.ZERO
+var _drone_cd := 0.0
+var escort: Node2D
+var guard_of: Node2D
+
+
+func _drone_step(delta: float) -> void:
+	var lvl := get_parent()
+	if drone_pos == Vector2.ZERO:
+		drone_pos = position
+		_drone_target = position
+	_drone_cd = maxf(_drone_cd - delta, 0.0)
+	if drone_pos.distance_to(_drone_target) < 30.0:
+		for _i in 20:
+			var t := position + Vector2.from_angle(randf() * TAU) * randf_range(250.0, 900.0)
+			if not lvl.is_blocked(floori(t.x / lvl.TILE), floori(t.y / lvl.TILE)):
+				_drone_target = t
+				break
+		_drone_cd = maxf(_drone_cd, 0.0)
+	var to := _drone_target - drone_pos
+	drone_dir = rotate_toward(drone_dir, to.angle(), 4.0 * delta)
+	drone_pos += Vector2.from_angle(drone_dir) * DRONE_SPEED * delta
+	if _drone_cd > 0.0 or player.dead or _t < SPAWN_SHIELD:
+		return
+	var pd := player.position - drone_pos
+	if pd.length() > DRONE_RANGE * player.visibility:
+		return
+	if absf(angle_difference(drone_dir, pd.angle())) > DRONE_FOV * 0.5:
+		return
+	if not lvl.has_line_of_sight(drone_pos, player.position):
+		return
+	_drone_cd = 8.0
+	_arrow_targets = [player.position] as Array[Vector2]
+	_arrow_time = 3.0
+	say("Found him!", 3.0)
+	lvl.director.ambush(player.position, self)
 
 enum State { SEARCH, ALERT, ATTACK }
 enum Tac { OPEN, TO_COVER, HIDE, PEEK }
@@ -265,7 +308,7 @@ func _suppress_step(delta: float) -> void:
 
 ## Dbanie o własne życie zależne od typu (0 = lekkomyślny, 1 = bardzo ostrożny).
 ## Wybuch granatu, zauważenie gracza i śmierć kolegi na oczach wzmagają ostrożność na kilka sekund.
-const CAUTION := [0.15, 0.5, 0.85, 0.4, 0.1, 0.9, 0.6]
+const CAUTION := [0.15, 0.5, 0.85, 0.4, 0.1, 0.9, 0.6, 0.5]
 const FEAR_TIME := 8.0
 var _fear := 0.0
 var _wary_cd := 0.0
@@ -586,6 +629,8 @@ func _physics_process(delta: float) -> void:
 		_reply_delay -= delta
 		if _reply_delay <= 0.0:
 			say(get_parent().director.REPLIES.pick_random(), 3.0)
+	if kind == 7:
+		_drone_step(delta)
 	_sees = _can_see_player()
 	_icon_time = 0.0 if _sees else maxf(_icon_time - delta, 0.0)
 	if _t >= SPAWN_SHIELD:
@@ -862,7 +907,7 @@ func _update_state(delta: float) -> void:
 
 
 func _can_see_player() -> bool:
-	if player.dead or _t < SPAWN_SHIELD:
+	if player.dead or _t < SPAWN_SHIELD or kind == 7:
 		return false
 	var to := player.position - position
 	var d := to.length()
@@ -974,7 +1019,7 @@ func _hear_player(delta: float) -> void:
 
 
 func _try_shoot(delta: float) -> void:
-	if _t < SPAWN_SHIELD:
+	if _t < SPAWN_SHIELD or kind == 7:
 		return
 	_shoot_cd -= delta
 	if _shoot_cd > 0.0 or not get_parent().director.may_shoot(self):
@@ -1099,6 +1144,8 @@ func _search_step(delta: float) -> float:
 			return 90.0
 		_:
 			var leader: Node2D = get_parent().director.leader_of(self)
+			if is_instance_valid(guard_of) and not guard_of._dead and kind != 7:
+				leader = guard_of
 			if leader == null or not is_instance_valid(leader):
 				if _path_i >= _path.size():
 					_pick_patrol()
@@ -1141,8 +1188,24 @@ func _pick_patrol() -> void:
 	_path_i = 0
 
 
+func _draw_drone() -> void:
+	var c := drone_pos - position
+	var a := drone_dir
+	var pts := PackedVector2Array([c])
+	for i in 13:
+		var ang := a - DRONE_FOV * 0.5 + DRONE_FOV * float(i) / 12.0
+		pts.append(c + Vector2.from_angle(ang) * DRONE_RANGE * 0.6)
+	draw_colored_polygon(pts, Color(0.2, 0.6, 1.0, 0.12))
+	draw_line(position - position, c, Color(0.2, 0.6, 1.0, 0.25), 1.0)
+	draw_circle(c, 9.0, Color(0.15, 0.15, 0.2))
+	draw_circle(c, 5.0, Color(0.3, 0.8, 1.0))
+
+
 func _draw() -> void:
-	_draw_fov()
+	if kind == 7:
+		_draw_drone()
+	else:
+		_draw_fov()
 	if KINDS[kind].has("thermal"):
 		_draw_prints()
 	get_parent().draw_char_shadow(self, RADIUS)

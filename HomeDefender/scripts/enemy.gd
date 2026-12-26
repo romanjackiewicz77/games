@@ -1406,7 +1406,11 @@ func _draw_drone() -> void:
 	draw_colored_polygon(pts, Color(dcol, 0.12))
 	draw_line(position - position, c, Color(dcol, 0.25), 1.0)
 	var ds := 26.4 if get_parent().map_index == 5 else 17.6
-	draw_texture_rect(DRONE_ICON, Rect2(c - Vector2(ds, ds) * 0.5, Vector2(ds, ds)), false, Color(1.0, 0.2, 0.2) if _kamikaze else Color.WHITE)
+	if _kamikaze:
+		draw_circle(c, ds * 0.6, Color(1.0, 0.1, 0.1, 0.55))
+	draw_texture_rect(DRONE_ICON, Rect2(c - Vector2(ds, ds) * 0.5, Vector2(ds, ds)), false, Color(1.0, 0.1, 0.1) if _kamikaze else Color.WHITE)
+	if _kamikaze:
+		draw_arc(c, ds * 0.6, 0.0, TAU, 24, Color(1.0, 0.1, 0.1), 2.0)
 
 
 func _draw() -> void:

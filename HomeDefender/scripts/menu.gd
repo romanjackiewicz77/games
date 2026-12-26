@@ -46,11 +46,13 @@ var _count_snd: AudioStreamPlayer
 var _count_db := 0.0
 var _ric_t := 0.0
 var _count_label: Label
+const HOW := "GOAL\nSurvive wave after wave of armed intruders. A single hit leaves you almost dead.\n\nWAVES\nClear a wave to get a short break (7 s), then the next one starts. Every wave is bigger. Finish 10 waves on a map to unlock its reward.\n\nWOUNDS\nIf a bullet hits you while you still have a shield you survive. Without one you are left almost dead and start bleeding out: you have 45 s to pick up a medkit.\n\nENEMIES\nThey hunt in groups, check rooms and call for help. Armored ones take 2 hits (the first one breaks their armor). Use cover, shoot from the dark and stay out of sight when crouching.\n\nWEAPONS\nPistol, shotgun (close range), grenade (right click, 3 s fuse), silent knife (F, from behind). Unlocked by rewards: boots, mines, shield, Uzi.\n\nDROPS\nFallen enemies drop ammo for the weapon they used, sometimes a grenade or a medkit. Walk over items to pick them up.\n\nCOMBO\nKill 3 or more enemies at once to hear the crowd go wild.\n\nSee CONTROLS for the key list."
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\nE  -  place an invisible mine toward the cursor (map 2 reward)\nF next to a mine  -  pick it up again\nMines blow up on their own when an enemy comes close; with a group nearby they wait a moment for more enemies. Beware: the blast can hurt you too.\n1 | 2 | 3 (if UZI) | mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
 var level: Node
 var _main: VBoxContainer
 var _help: VBoxContainer
+var _how: VBoxContainer
 var _maps: VBoxContainer
 var _preview: Control
 var _bldg: TextureRect
@@ -127,6 +129,7 @@ func _ready() -> void:
 	box.add_child(_main)
 	_main.add_child(_button("MAPS", _toggle_maps))
 	_main.add_child(_button("SETTINGS", _toggle_settings))
+	_main.add_child(_button("HOW TO PLAY", _toggle_how))
 	_main.add_child(_button("CONTROLS", _toggle_help))
 	_main.add_child(_button("SOUNDTRACK", _toggle_tracks))
 	_main.add_child(_button("QUIT", func(): get_tree().quit()))
@@ -137,6 +140,12 @@ func _ready() -> void:
 	box.add_child(_help)
 	_help.add_child(_label(CONTROLS, 13, Color(0.1, 0.1, 0.1)))
 	_help.add_child(_button("BACK", _toggle_help))
+	_how = VBoxContainer.new()
+	_how.visible = false
+	_how.add_theme_constant_override("separation", 14)
+	box.add_child(_how)
+	_how.add_child(_label(HOW, 13, Color(0.1, 0.1, 0.1)))
+	_how.add_child(_button("BACK", _toggle_how))
 	_maps = VBoxContainer.new()
 	_maps.visible = false
 	_maps.add_theme_constant_override("separation", 14)
@@ -343,6 +352,8 @@ func _build_preview(root: Control) -> void:
 func _items() -> Array:
 	if _help.visible:
 		return [_help.get_child(1)]
+	if _how.visible:
+		return [_how.get_child(1)]
 	if _maps.visible:
 		var ml: Array = []
 		for i in range(1, _maps.get_child_count() - 1):
@@ -361,7 +372,7 @@ func _items() -> Array:
 		var tl: Array = _track_btns.duplicate()
 		tl.append_array([_tr_prev, _tr_play, _tr_stop, _tr_next, _tr_vol, _tr_back])
 		return tl
-	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3), _main.get_child(4)]
+	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3), _main.get_child(4), _main.get_child(5)]
 
 
 func _show_intro() -> void:
@@ -692,6 +703,12 @@ func _toggle_help() -> void:
 	_sel = 0
 
 
+func _toggle_how() -> void:
+	_how.visible = not _how.visible
+	_main.visible = not _how.visible
+	_sel = 0
+
+
 func _start() -> void:
 	if _count > 0.0:
 		return
@@ -814,6 +831,8 @@ func _input(event: InputEvent) -> void:
 			_toggle_tracks()
 		elif _help.visible:
 			_toggle_help()
+		elif _how.visible:
+			_toggle_how()
 		else:
 			_open_quit()
 		get_viewport().set_input_as_handled()

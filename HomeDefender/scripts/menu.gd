@@ -147,8 +147,12 @@ func _ready() -> void:
 	box.add_child(_how)
 	var how_lbl := _label(HOW, 15, Color(0.1, 0.1, 0.1))
 	how_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	how_lbl.custom_minimum_size.x = get_viewport().get_visible_rect().size.x - 200.0
-	_how.add_child(how_lbl)
+	how_lbl.custom_minimum_size.x = get_viewport().get_visible_rect().size.x - 240.0
+	var how_scroll := ScrollContainer.new()
+	how_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	how_scroll.custom_minimum_size.y = get_viewport().get_visible_rect().size.y - 280.0
+	how_scroll.add_child(how_lbl)
+	_how.add_child(how_scroll)
 	_how.add_child(_button("BACK", _toggle_how))
 	_maps = VBoxContainer.new()
 	_maps.visible = false
@@ -842,6 +846,22 @@ func _input(event: InputEvent) -> void:
 			_open_quit()
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and event.pressed and _how.visible:
+		var sc := _how.get_child(0) as ScrollContainer
+		var step := 0
+		match event.keycode:
+			KEY_W, KEY_UP:
+				step = -60
+			KEY_S, KEY_DOWN:
+				step = 60
+			KEY_PAGEUP:
+				step = -300
+			KEY_PAGEDOWN:
+				step = 300
+		if step != 0:
+			sc.scroll_vertical += step
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var n := _items().size()
 		match event.keycode:

@@ -412,10 +412,11 @@ func _follow_prints(delta: float) -> void:
 
 
 func _draw_prints() -> void:
+	var pc := Color(0.4, 0.8, 1.0) if player.boots_t > 0.0 else Color(1.0, 0.1, 0.05)
 	for p in _visible_prints():
 		var a: float = 1.0 - p["age"] / player.PRINT_LIFE
 		draw_set_transform(p["pos"] - position, p["ang"], Vector2.ONE)
-		draw_rect(Rect2(Vector2(-RADIUS * 0.45, -RADIUS * 0.22), Vector2(RADIUS * 0.9, RADIUS * 0.44)), Color(1.0, 0.1, 0.05, 0.85 * a))
+		draw_rect(Rect2(Vector2(-RADIUS * 0.45, -RADIUS * 0.22), Vector2(RADIUS * 0.9, RADIUS * 0.44)), Color(pc.r, pc.g, pc.b, 0.85 * a))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -861,7 +862,7 @@ func _update_state(delta: float) -> void:
 
 
 func _can_see_player() -> bool:
-	if player.dead or _t < SPAWN_SHIELD or (player.boots_t > 0.0 and KINDS[kind].has("thermal")):
+	if player.dead or _t < SPAWN_SHIELD:
 		return false
 	var to := player.position - position
 	var d := to.length()

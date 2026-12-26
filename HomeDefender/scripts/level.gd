@@ -51,7 +51,36 @@ var show_grid := false
 var overview := false
 var edit_mode := false
 var _brush := 1
+var _paint_shadow := false
+var _shadow_dirty := false
+var _shadow_path := ""
+var _shadow_col := Color(0, 0, 0, 1)
 var _edit_msg := ""
+
+
+func _paint_shadow_px(left: bool) -> void:
+	if _shadow_img == null:
+		_shadow_img = Image.create(cols * 4, rows * 4, false, Image.FORMAT_RGBA8)
+		_shadow_dirty = true
+	elif _shadow_img.get_format() != Image.FORMAT_RGBA8:
+		if _shadow_img.is_compressed():
+			_shadow_img.decompress()
+		_shadow_img.convert(Image.FORMAT_RGBA8)
+	var w := _shadow_img.get_width()
+	var h := _shadow_img.get_height()
+	var m := get_local_mouse_position() / TILE
+	var sx := float(w) / cols
+	var sy := float(h) / rows
+	var x0 := int(floorf((floorf(m.x) - _brush + 1) * sx))
+	var x1 := int(floorf((floorf(m.x) + _brush) * sx))
+	var y0 := int(floorf((floorf(m.y) - _brush + 1) * sy))
+	var y1 := int(floorf((floorf(m.y) + _brush) * sy))
+	var col := _shadow_col if left else Color(_shadow_col, 0.0)
+	for y in range(maxi(y0, 0), mini(y1, h)):
+		for x in range(maxi(x0, 0), mini(x1, w)):
+			_shadow_img.set_pixel(x, y, col)
+	_shadow_tex = ImageTexture.create_from_image(_shadow_img)
+	_shadow_dirty = true
 
 
 ## Tryb rysowania kolizji (): LPM = ściana, PPM = usuń, [ ] = rozmiar pędzla, K = zapis do pliku mapy.
@@ -69,6 +98,9 @@ func _edit_paint() -> void:
 	var left := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var right := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 	if not (left or right):
+		return
+	if _paint_shadow:
+		_paint_shadow_px(left)
 		return
 	var m := get_local_mouse_position() / TILE
 	var c0 := int(floorf(m.x))
@@ -104,6 +136,9 @@ func _save_map() -> void:
 		return
 	w.store_string("\n".join(out))
 	w.close()
+	if _shadow_dirty and _shadow_img != null:
+		_shadow_img.save_png(_shadow_path)
+		_shadow_dirty = false
 	_edit_msg = "Zapisano %s" % map_path
 var _plan: Texture2D
 var _shadow_tex: Texture2D
@@ -158,9 +193,20 @@ func _ready() -> void:
 	player_start = _center_start()
 	_plan = load(plan_path) as Texture2D
 	var sp: String = map_path.replace(".txt", "_shadow.png")
+	_shadow_path = sp
 	if ResourceLoader.exists(sp):
 		_shadow_tex = load(sp) as Texture2D
 		_shadow_img = _shadow_tex.get_image()
+		for sy in range(0, _shadow_img.get_height(), 4):
+			var found := false
+			for sx in range(0, _shadow_img.get_width(), 4):
+				var px := _shadow_img.get_pixel(sx, sy)
+				if px.a > 0.5:
+					_shadow_col = Color(px, 1.0)
+					found = true
+					break
+			if found:
+				break
 	_build_collision()
 	player = PlayerScript.new()
 	player.position = player_start
@@ -947,6 +993,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_toggle_edit()
 	elif event.keycode == KEY_K and edit_mode:
 		_save_map()
+	elif event.keycode == KEY_T and edit_mode:
+		_paint_shadow = not _paint_shadow
 	elif event.keycode == KEY_BRACKETRIGHT and edit_mode:
 		_brush = mini(_brush + 1, 6)
 	elif event.keycode == KEY_BRACKETLEFT and edit_mode:
@@ -988,5 +1036,5 @@ func _draw() -> void:
 		var pos := cam.get_screen_center_position() - get_viewport_rect().size * 0.5 / cam.zoom
 		var s := 1.0 / cam.zoom.x
 		draw_set_transform(pos + Vector2(20, 40) * s, 0.0, Vector2(s, s))
-		draw_string(ThemeDB.fallback_font, Vector2.ZERO, "EDYCJA: LPM ściana, PPM usuń, [ ] pędzel %d, K zapis,  wyjście  %s" % [_brush, _edit_msg], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 0))
+		draw_string(ThemeDB.fallback_font, Vector2.ZERO, "EDYCJA [%s]: LPM %s, PPM usuń, T zmień tryb (ściana/cień), [ ] pędzel %d, K zapis,  wyjście  %s" % ["CIEŃ" if _paint_shadow else "KOLIZJA", "cień" if _paint_shadow else "ściana", _brush, _edit_msg], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 0))
 		draw_set_transform(Vector2.ZERO)

@@ -46,6 +46,7 @@ var _drone_vel := Vector2.ZERO
 var _drone_path := PackedVector2Array()
 var _drone_path_i := 0
 var _drone_scan := 0.0
+var _drone_hold := 0.0
 var _drone_moving := false
 var _shot_pos := Vector2.ZERO
 
@@ -115,7 +116,13 @@ func _drone_step(delta: float) -> void:
 		drone_pos = position
 		_drone_target = position
 	_drone_cd = maxf(_drone_cd - delta, 0.0)
-	if _drone_scan > 0.0:
+	if _drone_hold > 0.0:
+		_drone_hold -= delta
+		_drone_vel = _drone_vel.move_toward(Vector2.ZERO, 300.0 * delta)
+		drone_pos = lvl.resolve_circle(drone_pos + _drone_vel * delta, 8.0)
+		if _drone_hold <= 0.0:
+			_drone_retreat(lvl)
+	elif _drone_scan > 0.0:
 		_drone_scan -= delta
 		_drone_vel = _drone_vel.move_toward(Vector2.ZERO, 300.0 * delta)
 		drone_pos = lvl.resolve_circle(drone_pos + _drone_vel * delta, 8.0)
@@ -136,7 +143,8 @@ func _drone_step(delta: float) -> void:
 	_arrow_time = 3.0
 	say("Found him!", 3.0)
 	lvl.director.ambush(player.position, self)
-	_drone_retreat(lvl)
+	_drone_scan = 0.0
+	_drone_hold = 2.0
 
 
 func _drone_retreat(lvl: Node) -> void:

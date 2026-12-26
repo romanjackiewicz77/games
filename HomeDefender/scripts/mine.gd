@@ -27,7 +27,7 @@ func _ready() -> void:
 
 
 func _live_enemies() -> Array:
-	return get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion())
+	return get_tree().get_nodes_in_group("enemies").filter(func(e): return not e.is_queued_for_deletion() and e._t >= e.SPAWN_SHIELD)
 
 
 func _physics_process(delta: float) -> void:

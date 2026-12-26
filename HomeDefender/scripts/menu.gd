@@ -42,6 +42,8 @@ const INTROS := [
 	"A quiet campsite in the middle of the night.\nSomeone is climbing through the gates in the fence. Stay low, use the trees and the camper for cover and defend the camp.",
 ]
 var _count_shown := 0
+var _count_snd: AudioStreamPlayer
+var _count_db := 0.0
 var _count_label: Label
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\nE  -  place an invisible mine toward the cursor (map 2 reward)\nF next to a mine  -  pick it up again\nMines blow up on their own when an enemy comes close; with a group nearby they wait a moment for more enemies. Beware: the blast can hurt you too.\n1 | 2 | 3 (if UZI) | mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
@@ -423,12 +425,13 @@ func _process(d: float) -> void:
 	if _count > 0.0:
 		_count -= d
 		if _count <= 0.0:
+			if _count_snd != null:
+				_count_snd.stop()
 			_show_intro()
 			return
 		var n := ceili(_count)
-		if n != _count_shown:
-			_count_shown = n
-			Sfx.play("count_clock")
+		if _count_snd != null:
+			_count_snd.volume_db = _count_db + (linear_to_db(clampf(_count, 0.0, 1.5) / 1.5) if _count < 1.5 else 0.0)
 		_count_label.text = "Show them who's boss!   %d" % n
 	var items := _items()
 	_sel = clampi(_sel, 0, items.size() - 1)
@@ -666,6 +669,13 @@ func _start() -> void:
 	if _count > 0.0:
 		return
 	_count = 3.0
+	_count_db = Sfx._db(Sfx.sfx_volume)
+	if _count_snd == null:
+		_count_snd = AudioStreamPlayer.new()
+		_count_snd.stream = load("res://audio/sfx/count_clock.mp3")
+		add_child(_count_snd)
+	_count_snd.volume_db = _count_db
+	_count_snd.play()
 	_sel = MAPS.size()
 	_count_label.visible = true
 

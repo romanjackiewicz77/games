@@ -18,6 +18,7 @@ const MAP_DESCS := [
 	"A campsite at night with a camper, tents, a campfire, a toilet block and a reception hut. Intruders come in through four gates in the fence, and the trees, tents and vehicles are the only cover in the open. A single hit kills, and without a medkit you bleed out after 45 s. Keep moving, use the camper and the trees to break line of sight.",
 ]
 var _map_best: Label
+var _map_picked := false
 var _map_sel := 0
 var _preloaded := -1
 var _map_desc: Label
@@ -167,8 +168,10 @@ func _ready() -> void:
 	_maps.add_theme_constant_override("separation", 14)
 	box.add_child(_maps)
 	_maps.add_child(_label("MAPS", 27, Color.BLACK))
-	for m in MAPS:
-		_maps.add_child(_button(m, _start))
+	for mi in MAPS.size():
+		_maps.add_child(_button(MAPS[mi], func():
+			_map_picked = true
+			_sel = MAPS.size()))
 	_maps.add_child(_button("BACK", _toggle_maps))
 	_settings = VBoxContainer.new()
 	_settings.visible = false
@@ -347,6 +350,8 @@ func _build_preview(root: Control) -> void:
 	for state in ["normal", "hover", "pressed"]:
 		play.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	play.pressed.connect(func():
+		if _maps.visible and not _map_picked:
+			return
 		Sfx.play("shot", MENU_DB)
 		_start())
 	play.mouse_entered.connect(func():
@@ -376,7 +381,8 @@ func _items() -> Array:
 		var ml: Array = []
 		for i in range(1, _maps.get_child_count() - 1):
 			ml.append(_maps.get_child(i))
-		ml.append(_play)
+		if _map_picked:
+			ml.append(_play)
 		ml.append(_maps.get_child(_maps.get_child_count() - 1))
 		return ml
 	if _settings.visible:
@@ -481,6 +487,7 @@ func _process(d: float) -> void:
 		_update_eq(d)
 	_preview.visible = _maps.visible
 	if _maps.visible and _sel < MAPS.size():
+		_map_picked = false
 		_map_sel = _sel
 		if _map_sel != level.map_index and _map_sel != _preloaded:
 			_preloaded = _map_sel
@@ -524,11 +531,6 @@ func _adjust(step: float) -> void:
 			_sel = clampi(_sel + (1 if step > 0.0 else -1), _track_btns.size(), _track_btns.size() + 3)
 			return
 	if _maps.visible:
-		var n := MAPS.size()
-		if step > 0.0 and _sel < n:
-			_sel = n
-		elif step < 0.0 and _sel == n:
-			_sel = n - 1
 		return
 	var it: Control = _items()[_sel]
 	if it is VBoxContainer:
@@ -712,6 +714,7 @@ func _update_tracks() -> void:
 
 func _toggle_maps() -> void:
 	_maps.visible = not _maps.visible
+	_map_picked = false
 	_main.visible = not _maps.visible
 	_sel = 0
 

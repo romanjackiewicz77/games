@@ -319,6 +319,7 @@ func _process(delta: float) -> void:
 	player.hp = player.max_hp
 	countdown = WAVE_PAUSE
 	Sfx.play("wave")
+	Sfx.play("applause%d" % randi_range(1, 4))
 	if shotgun_only:
 		return
 	light = 1.0

@@ -45,6 +45,8 @@ var drone_down := 0.0
 var _drone_vel := Vector2.ZERO
 var _drone_path := PackedVector2Array()
 var _drone_path_i := 0
+var _drone_scan := 0.0
+var _drone_moving := false
 var _shot_pos := Vector2.ZERO
 
 
@@ -57,6 +59,43 @@ func shoot_drone() -> void:
 		if o != self and o.kind != 7 and o.position.distance_to(position) < 700.0:
 			o.say("Observer is rebuilding the drone.", 3.0)
 			break
+
+
+func _drone_move(delta: float, lvl: Node) -> void:
+	if _drone_path_i >= _drone_path.size():
+		if _drone_moving:
+			_drone_moving = false
+			_drone_scan = 3.0
+			return
+		var cand: Array[Vector2] = []
+		if _drone_target != Vector2.ZERO and drone_pos.distance_to(_drone_target) > 60.0:
+			cand.append(_drone_target)
+		var rooms: Array = lvl.room_centers.duplicate()
+		rooms.shuffle()
+		for r in rooms:
+			cand.append(r)
+		for t in cand:
+			var p: PackedVector2Array = lvl.find_path(drone_pos, t)
+			if p.size() > 1:
+				_drone_path = p
+				_drone_path_i = 1
+				_drone_target = t
+				_drone_moving = true
+				break
+		if not _drone_moving:
+			_drone_target = Vector2.ZERO
+			_drone_scan = 1.0
+			return
+	var want := Vector2.ZERO
+	if _drone_path_i < _drone_path.size():
+		var wp := _drone_path[_drone_path_i]
+		if drone_pos.distance_to(wp) < 40.0:
+			_drone_path_i += 1
+		want = (wp - drone_pos).normalized() * DRONE_SPEED
+	_drone_vel = _drone_vel.move_toward(want, 220.0 * delta)
+	drone_pos = lvl.resolve_circle(drone_pos + _drone_vel * delta, 8.0)
+	if _drone_vel.length() > 20.0:
+		drone_dir = rotate_toward(drone_dir, _drone_vel.angle(), 5.0 * delta)
 
 
 func _drone_step(delta: float) -> void:
@@ -76,31 +115,13 @@ func _drone_step(delta: float) -> void:
 		drone_pos = position
 		_drone_target = position
 	_drone_cd = maxf(_drone_cd - delta, 0.0)
-	if _drone_path_i >= _drone_path.size():
-		var cand: Array[Vector2] = []
-		if _drone_target != Vector2.ZERO and drone_pos.distance_to(_drone_target) > 60.0:
-			cand.append(_drone_target)
-		for _i in 12:
-			cand.append(drone_pos + Vector2.from_angle(randf() * TAU) * randf_range(250.0, 900.0))
-		for t in cand:
-			var p: PackedVector2Array = lvl.find_path(drone_pos, t)
-			if p.size() > 1:
-				_drone_path = p
-				_drone_path_i = 1
-				_drone_target = t
-				break
-		if _drone_path_i >= _drone_path.size():
-			_drone_target = Vector2.ZERO
-	var want := Vector2.ZERO
-	if _drone_path_i < _drone_path.size():
-		var wp := _drone_path[_drone_path_i]
-		if drone_pos.distance_to(wp) < 40.0:
-			_drone_path_i += 1
-		want = (wp - drone_pos).normalized() * DRONE_SPEED
-	_drone_vel = _drone_vel.move_toward(want, 220.0 * delta)
-	drone_pos = lvl.resolve_circle(drone_pos + _drone_vel * delta, 8.0)
-	if _drone_vel.length() > 20.0:
-		drone_dir = rotate_toward(drone_dir, _drone_vel.angle(), 5.0 * delta)
+	if _drone_scan > 0.0:
+		_drone_scan -= delta
+		_drone_vel = _drone_vel.move_toward(Vector2.ZERO, 300.0 * delta)
+		drone_pos = lvl.resolve_circle(drone_pos + _drone_vel * delta, 8.0)
+		drone_dir = wrapf(drone_dir + TAU / 3.0 * delta, -PI, PI)
+	else:
+		_drone_move(delta, lvl)
 	if _drone_cd > 0.0 or player.dead or _t < SPAWN_SHIELD:
 		return
 	var pd := player.position - drone_pos

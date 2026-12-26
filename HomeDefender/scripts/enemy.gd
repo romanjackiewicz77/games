@@ -164,7 +164,7 @@ func hit(dir: Vector2) -> void:
 	if _hp > 0:
 		_flash = 0.15
 		_hp_show = 3.0
-		Sfx.play_at("ping", position)
+		Sfx.play_at("broken" if _hp == 1 and _max_hp > 1 else "ping", position)
 		return
 	_dead = true
 	Sfx.play_at("kill", position)

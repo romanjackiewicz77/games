@@ -344,7 +344,7 @@ func take_hit(from_dir := Vector2.ZERO) -> void:
 		return
 	if shield_hits > 0 and hp > 0.0:
 		shield_hits -= 1
-		Sfx.play("click")
+		Sfx.play("broken" if shield_hits == 0 else "click")
 		get_parent().shake(6.0)
 		return
 	hit_dir = from_dir

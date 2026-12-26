@@ -631,6 +631,8 @@ var _flee_time := 0.0
 var _flee_from: Node2D
 var _flee_ok := false
 var _flee_panic := 0.0
+var _flee_rot := 0.0
+var _flee_fast := false
 var _seen_grenades: Array = []
 
 
@@ -713,13 +715,30 @@ func _watch_grenades(delta: float) -> void:
 		return
 	var lvl := get_parent()
 	for g in get_tree().get_nodes_in_group("grenades"):
-		if g.hostile or g._boom >= 0.0 or g in _seen_grenades:
+		if g._boom >= 0.0 or g in _seen_grenades:
 			continue
+		if g.hostile:
+			var gd: float = position.distance_to(g.position)
+			if g.vel != Vector2.ZERO or gd > g.blast + 60.0 or (gd > 40.0 and not lvl.has_line_of_sight(position, g.position)):
+				continue
+			_seen_grenades.append(g)
+			_flee_from = g
+			_flee_ok = true
+			_flee_rot = randf_range(-1.3, 1.3)
+			_flee_fast = true
+			_flee_panic = 0.0
+			_flee_time = 8.0
+			_path.clear()
+			_path_i = 0
+			say("Grenade!", 1.5)
+			return
 		if position.distance_to(g.position) > GRENADE_NOTICE or not lvl.has_line_of_sight(position, g.position):
 			continue
 		_seen_grenades.append(g)
 		_flee_from = g
 		_flee_ok = randf() < FLEE_SUCCESS
+		_flee_rot = 0.0
+		_flee_fast = false
 		_flee_panic = 0.6
 		_flee_time = 8.0
 		_path.clear()
@@ -739,14 +758,14 @@ func _flee_step(delta: float) -> void:
 		return
 	var speed := 0.0
 	if _flee_ok:
-		speed = 170.0
+		speed = 240.0 if _flee_fast else 170.0
 	elif _flee_panic > 0.0:
 		_flee_panic -= delta
 		speed = 70.0
 	if speed == 0.0:
 		return
 	var lvl := get_parent()
-	var base := away.normalized() if away.length() > 1.0 else Vector2.from_angle(randf() * TAU)
+	var base := (away.normalized() if away.length() > 1.0 else Vector2.from_angle(randf() * TAU)).rotated(_flee_rot)
 	var best := base
 	var best_len := -1.0
 	for a in [0.0, 0.7, -0.7, 1.4, -1.4]:

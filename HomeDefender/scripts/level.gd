@@ -58,6 +58,7 @@ var countdown := 0.0  # >0: odliczanie do następnej fali
 const WAVE_PAUSE := 7.0
 const MenuScript := preload("res://scripts/menu.gd")
 const IntroScript := preload("res://scripts/intro.gd")
+const RewardPopup := preload("res://scripts/reward_popup.gd")
 const COMBO_TIME := 4.0
 var started := false
 var score := 0
@@ -322,6 +323,11 @@ func _process(delta: float) -> void:
 		rc.save("user://rewards.cfg")
 		event_text = "Unlocked: %s!" % rw[1]
 		event_time = 4.0
+		Sfx.play("new_item")
+		var pop := RewardPopup.new()
+		pop.icon_path = "res://items/%s.png" % {"boots": "boots", "mines": "mine", "shield": "shield", "uzi": "uzi"}[rw[0]]
+		pop.title = str(rw[1]).capitalize()
+		add_child(pop)
 	player.xp += WAVE_BONUS_XP
 	player.max_hp *= 1.0 + WAVE_HP_BONUS
 	player.hp = player.max_hp

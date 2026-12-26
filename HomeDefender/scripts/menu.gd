@@ -44,6 +44,7 @@ const INTROS := [
 var _count_shown := 0
 var _count_snd: AudioStreamPlayer
 var _count_db := 0.0
+var _ric_t := 0.0
 var _count_label: Label
 const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\nE  -  place an invisible mine toward the cursor (map 2 reward)\nF next to a mine  -  pick it up again\nMines blow up on their own when an enemy comes close; with a group nearby they wait a moment for more enemies. Beware: the blast can hurt you too.\n1 | 2 | 3 (if UZI) | mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
 
@@ -463,6 +464,7 @@ func _process(d: float) -> void:
 			_reward_icon.texture = load("res://items/%s.png" % {"boots": "boots", "mines": "mine", "shield": "shield", "uzi": "uzi"}[rw[0]])
 			_reward_lbl.text = ("%s: unlocked" % rw[1].capitalize()) if level.is_unlocked(rw[0]) else "Reward: %s (reach wave 10)" % rw[1]
 		_map_img.texture = load(MAP_PLANS[_map_sel])
+		_update_map_icons(d)
 		_bldg.texture = load(MAP_BUILDINGS[_map_sel]) if MAP_BUILDINGS[_map_sel] != "" else null
 		_bldg.visible = _bldg.texture != null
 		_map_best.text = "Best score: %d   (wave %d)" % [level.best_score(_map_sel), level.best_wave(_map_sel)]
@@ -518,6 +520,31 @@ func _spacer(h: float) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(0, h)
 	return c
+
+
+func _update_map_icons(d: float) -> void:
+	_ric_t -= d
+	var refresh := _ric_t <= 0.0
+	if refresh:
+		_ric_t = 0.5
+	for i in MAPS.size():
+		if not level.REWARDS.has(i):
+			continue
+		var mb: Button = _maps.get_child(i + 1)
+		var ic := mb.get_node_or_null("RIcon") as TextureRect
+		if ic == null:
+			ic = TextureRect.new()
+			ic.name = "RIcon"
+			ic.texture = load("res://items/%s.png" % {"boots": "boots", "mines": "mine", "shield": "shield", "uzi": "uzi"}[level.REWARDS[i][0]])
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ic.size = Vector2(26, 26)
+			mb.add_child(ic)
+			refresh = true
+		if refresh:
+			ic.visible = level.is_unlocked(level.REWARDS[i][0])
+		ic.position = Vector2(mb.size.x + 8.0, (mb.size.y - 26.0) * 0.5)
 
 
 func _button(text: String, action: Callable) -> Button:

@@ -54,7 +54,7 @@ var _brush := 1
 var _edit_msg := ""
 
 
-## Tryb rysowania kolizji (F8): LPM = ściana, PPM = usuń, [ ] = rozmiar pędzla, F9 = zapis do pliku mapy.
+## Tryb rysowania kolizji (): LPM = ściana, PPM = usuń, [ ] = rozmiar pędzla, K = zapis do pliku mapy.
 func _toggle_edit() -> void:
 	edit_mode = not edit_mode
 	show_grid = show_grid or edit_mode
@@ -943,9 +943,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			e.queue_free()
 		wave = 5
 		_spawn_enemies(START_ENEMIES + 2 * (wave - 1), wave)
-	elif event.keycode == KEY_F8:
+	elif event.keycode == KEY_QUOTELEFT:
 		_toggle_edit()
-	elif event.keycode == KEY_F9 and edit_mode:
+	elif event.keycode == KEY_K and edit_mode:
 		_save_map()
 	elif event.keycode == KEY_BRACKETRIGHT and edit_mode:
 		_brush = mini(_brush + 1, 6)
@@ -988,5 +988,5 @@ func _draw() -> void:
 		var pos := cam.get_screen_center_position() - get_viewport_rect().size * 0.5 / cam.zoom
 		var s := 1.0 / cam.zoom.x
 		draw_set_transform(pos + Vector2(20, 40) * s, 0.0, Vector2(s, s))
-		draw_string(ThemeDB.fallback_font, Vector2.ZERO, "EDYCJA: LPM ściana, PPM usuń, [ ] pędzel %d, F9 zapis, F8 wyjście  %s" % [_brush, _edit_msg], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 0))
+		draw_string(ThemeDB.fallback_font, Vector2.ZERO, "EDYCJA: LPM ściana, PPM usuń, [ ] pędzel %d, K zapis,  wyjście  %s" % [_brush, _edit_msg], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 0))
 		draw_set_transform(Vector2.ZERO)

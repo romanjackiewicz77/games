@@ -144,7 +144,10 @@ func _ready() -> void:
 	_how.visible = false
 	_how.add_theme_constant_override("separation", 14)
 	box.add_child(_how)
-	_how.add_child(_label(HOW, 15, Color(0.1, 0.1, 0.1)))
+	var how_lbl := _label(HOW, 15, Color(0.1, 0.1, 0.1))
+	how_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how_lbl.custom_minimum_size.x = get_viewport().get_visible_rect().size.x - 200.0
+	_how.add_child(how_lbl)
 	_how.add_child(_button("BACK", _toggle_how))
 	_maps = VBoxContainer.new()
 	_maps.visible = false

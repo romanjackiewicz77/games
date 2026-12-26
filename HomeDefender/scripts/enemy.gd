@@ -607,6 +607,14 @@ func _physics_process(delta: float) -> void:
 		position = _jump_from.lerp(_jump_to, k)
 		queue_redraw()
 		return
+
+	var zone: Vector2 = get_parent().director.in_danger(position, 30.0)
+	if zone != Vector2.INF:
+		var out := (position - zone).normalized() if position.distance_to(zone) > 1.0 else Vector2.from_angle(randf() * TAU)
+		facing = rotate_toward(facing, out.angle(), 12.0 * delta)
+		position = get_parent().resolve_circle(position + out * 200.0 * _map_speed() * delta, RADIUS)
+		queue_redraw()
+		return
 	if _suppress > 0.0 and not _sees and _t >= SPAWN_SHIELD:
 		_suppress_step(delta)
 		queue_redraw()
@@ -686,6 +694,8 @@ func _physics_process(delta: float) -> void:
 			_path_i += 1
 		else:
 			vel = to.normalized() * move_speed * _map_speed()
+			if get_parent().director.in_danger(position + vel * delta * 3.0, 30.0) != Vector2.INF:
+				vel = Vector2.ZERO
 			_look_base = vel.angle()
 			if is_nan(aim_target) and state != State.SEARCH:
 				aim_target = vel.angle()

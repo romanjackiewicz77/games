@@ -238,11 +238,44 @@ func _process(delta: float) -> void:
 	_try_grenade(delta)
 
 
+const GRENADE_WARN := 1.0
+const DANGER_TIME := 4.5
+var danger: Array = []  # strefy zagrożenia granatem: [pozycja, pozostały czas]
+var _pending_gren: Node = null
+var _pending_t := 0.0
+var _pending_target := Vector2.ZERO
+
+
+func in_danger(p: Vector2, margin: float) -> Vector2:
+	for z in danger:
+		if p.distance_to(z[0]) < preload("res://scripts/grenade.gd").BLAST_RADIUS + margin:
+			return z[0]
+	return Vector2.INF
+
+
 func _try_grenade(delta: float) -> void:
+	for z in danger:
+		z[1] -= delta
+	danger = danger.filter(func(z): return z[1] > 0.0)
+	var lvl := get_parent()
+	if _pending_gren != null:
+		_pending_t -= delta
+		if not is_instance_valid(_pending_gren) or _pending_gren._dead:
+			_pending_gren = null
+		elif _pending_t <= 0.0:
+			var e := _pending_gren
+			_pending_gren = null
+			var g := Node2D.new()
+			g.set_script(preload("res://scripts/grenade.gd"))
+			g.hostile = true
+			g.position = e.position
+			var d: float = e.position.distance_to(_pending_target)
+			g.vel = (_pending_target - e.position).normalized() * sqrt(2.0 * g.FRICTION * d) * 1.05
+			lvl.add_child(g)
+		return
 	_grenade_cd -= delta
 	if _grenade_cd > 0.0 or player.dead:
 		return
-	var lvl := get_parent()
 	for e in _attackers:
 		if not e.has_grenade or e._t < e.SPAWN_SHIELD:
 			continue
@@ -258,12 +291,13 @@ func _try_grenade(delta: float) -> void:
 			continue
 		e.has_grenade = false
 		_grenade_cd = randf_range(12.0, 20.0)  # nie wszyscy naraz
-		var g := Node2D.new()
-		g.set_script(preload("res://scripts/grenade.gd"))
-		g.hostile = true
-		g.position = e.position
-		g.vel = (player.position - e.position).normalized() * sqrt(2.0 * g.FRICTION * d) * 1.05
-		lvl.add_child(g)
+		_pending_gren = e
+		_pending_t = GRENADE_WARN
+		_pending_target = player.position
+		danger.append([_pending_target, DANGER_TIME])
+		var tg: Array[Vector2] = [_pending_target]
+		e._arrow_targets = tg
+		e._arrow_time = GRENADE_WARN
 		e.say("Granat!", 2.0)
 		return
 

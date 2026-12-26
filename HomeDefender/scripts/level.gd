@@ -333,6 +333,8 @@ func _process(delta: float) -> void:
 	player.hp = player.max_hp
 	countdown = WAVE_PAUSE
 	Sfx.play("wave")
+	for i in [1, 2]:
+		get_tree().create_timer(0.45 * i).timeout.connect(func(): Sfx.play("wave"))
 	Sfx.play("applause_%02d" % randi_range(1, 4))
 	if shotgun_only:
 		return

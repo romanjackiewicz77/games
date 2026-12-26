@@ -98,7 +98,7 @@ func _ready() -> void:
 	root.add_child(bg)
 	var bg3d := Control.new()
 	bg3d.set_script(load("res://scripts/menu_bg3d.gd"))
-	bg3d.modulate.a = 0.2
+	bg3d.modulate.a = 0.3
 	root.add_child(bg3d)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)

@@ -71,15 +71,22 @@ func _paint_shadow_px(left: bool) -> void:
 	var m := get_local_mouse_position() / TILE
 	var sx := float(w) / cols
 	var sy := float(h) / rows
-	var x0 := int(floorf((floorf(m.x) - _brush + 1) * sx))
-	var x1 := int(floorf((floorf(m.x) + _brush) * sx))
-	var y0 := int(floorf((floorf(m.y) - _brush + 1) * sy))
-	var y1 := int(floorf((floorf(m.y) + _brush) * sy))
-	var col := _shadow_col if left else Color(_shadow_col, 0.0)
-	for y in range(maxi(y0, 0), mini(y1, h)):
-		for x in range(maxi(x0, 0), mini(x1, w)):
-			_shadow_img.set_pixel(x, y, col)
-	_shadow_tex = ImageTexture.create_from_image(_shadow_img)
+	var cx := m.x * sx
+	var cy := m.y * sy
+	var rad := _brush * 1.5 * sx
+	var feather := rad * 0.6
+	for y in range(maxi(int(cy - rad), 0), mini(int(cy + rad) + 1, h)):
+		for x in range(maxi(int(cx - rad), 0), mini(int(cx + rad) + 1, w)):
+			var k := clampf((rad - Vector2(x - cx, y - cy).length()) / feather, 0.0, 1.0)
+			if k <= 0.0:
+				continue
+			var old := _shadow_img.get_pixel(x, y)
+			var a := maxf(old.a, k) if left else old.a * (1.0 - k)
+			_shadow_img.set_pixel(x, y, Color(_shadow_col, a))
+	if _shadow_tex is ImageTexture:
+		(_shadow_tex as ImageTexture).update(_shadow_img)
+	else:
+		_shadow_tex = ImageTexture.create_from_image(_shadow_img)
 	_shadow_dirty = true
 
 

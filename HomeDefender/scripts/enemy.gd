@@ -698,7 +698,27 @@ func _physics_process(delta: float) -> void:
 		_check_stuck(delta, vel, position.distance_to(before))
 	else:
 		_stuck_time = 0.0
+	_separate()
 	queue_redraw()
+
+
+## Wrogowie nie nakładają się na siebie (dopuszczalne 5% zagłębienia) – rozsuwają się nawzajem.
+func _separate() -> void:
+	var min_d := RADIUS * 2.0 * 0.95
+	var push := Vector2.ZERO
+	for o in get_tree().get_nodes_in_group("enemies"):
+		if o == self or o._dead:
+			continue
+		var d: Vector2 = position - o.position
+		var dist := d.length()
+		if dist >= min_d:
+			continue
+		if dist < 0.01:
+			d = Vector2.from_angle(randf() * TAU)
+			dist = 0.0
+		push += d.normalized() * (min_d - dist) * 0.5
+	if push != Vector2.ZERO:
+		position = get_parent().resolve_circle(position + push.limit_length(RADIUS * 0.5), RADIUS)
 
 
 ## Postęp do punktu ścieżki: jeśli przez 2 s nie zbliżył się o 12 px (ślizga się po przeszkodzie), pomiń punkt.

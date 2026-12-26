@@ -21,6 +21,9 @@ const ICON := preload("res://items/mine.png")
 
 func _ready() -> void:
 	add_to_group("mines")
+	var l := get_parent()
+	if "map_index" in l and l.map_index == 5:
+		scale = Vector2.ONE * 1.5
 
 
 func _live_enemies() -> Array:

@@ -130,7 +130,7 @@ func _drone_step(delta: float) -> void:
 		drone_dir = wrapf(drone_dir + TAU / 3.0 * delta, -PI, PI)
 	else:
 		_drone_move(delta, lvl)
-	if _drone_cd > 0.0 or player.dead or _t < SPAWN_SHIELD:
+	if _drone_cd > 0.0 or player.dead or player.in_shadow or _t < SPAWN_SHIELD:
 		return
 	var pd := player.position - drone_pos
 	if pd.length() > DRONE_RANGE * player.visibility:
@@ -314,6 +314,12 @@ func hit(dir: Vector2) -> void:
 		Sfx.play_at("broken" if _hp == 1 and _max_hp > 1 else "ping", position)
 		return
 	_dead = true
+	if kind == 7 and drone_down <= 0.0 and drone_pos != Vector2.ZERO:
+		var cr := Node2D.new()
+		cr.set_script(preload("res://scripts/drone_crash.gd"))
+		cr.position = drone_pos
+		cr.size = 26.4 if get_parent().map_index == 5 else 17.6
+		get_parent().add_child(cr)
 	Sfx.play_at("kill", position)
 	Sfx.play_at("groan%d" % randi_range(1, 5), position)
 	get_parent().on_enemy_killed(self)

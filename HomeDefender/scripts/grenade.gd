@@ -1,6 +1,6 @@
 extends Node2D
-## Granat: toczy się z tarciem, odbija się od ścian (max 2 odbicia, trzecie = wybuch),
-## po zatrzymaniu od razu wybucha. Zabija w promieniu wybuchu (z linią widzenia), także gracza.
+## Granat: toczy siÄ™ z tarciem, odbija siÄ™ od Ĺ›cian (max 2 odbicia, trzecie = wybuch),
+## po zatrzymaniu od razu wybucha. Zabija w promieniu wybuchu (z liniÄ… widzenia), takĹĽe gracza.
 
 const Sfx := preload("res://scripts/sfx.gd")
 const FRICTION := 580.0
@@ -9,9 +9,10 @@ const NOISE_RADIUS := 900.0
 const MAX_BOUNCES := 2
 const BOOM_TIME := 0.45
 const ENEMY_FUSE := 1.7  # granat przeciwnika wybucha tyle sekund po zatrzymaniu
-const PLAYER_FUSE := 3.0  # granat gracza rzucony pod nogi (bliżej niż promień wybuchu)
+const PLAYER_FUSE := 3.0  # granat gracza rzucony pod nogi (bliĹĽej niĹĽ promieĹ„ wybuchu)
 const PLAYER_FAR_FUSE := 0.5  # daleki rzut gracza: tyle sekund po zatrzymaniu
 
+var blast := BLAST_RADIUS
 var vel := Vector2.ZERO
 var hostile := false  # granat przeciwnika: rani gracza i innych przeciwnikow
 var _bounces := 0
@@ -89,20 +90,20 @@ func _explode() -> void:
 	if not hostile:
 		lvl.director.boosted = true
 	for m in get_tree().get_nodes_in_group("mines"):
-		if not m.is_queued_for_deletion() and m.position.distance_to(position) < BLAST_RADIUS \
+		if not m.is_queued_for_deletion() and m.position.distance_to(position) < blast \
 				and lvl.has_line_of_sight(position, m.position):
 			m._detonate()
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_queued_for_deletion():
 			continue
 		var d: float = e.position.distance_to(position)
-		if d < BLAST_RADIUS and lvl.has_line_of_sight(position, e.position):
+		if d < blast and lvl.has_line_of_sight(position, e.position):
 			e.hit((e.position - position).normalized())
 		elif d < NOISE_RADIUS and not hostile:
 			e.scare(1.2)
 			e._hear(position)
 	var p: Node2D = lvl.player
-	if not p.dead and p.position.distance_to(position) < BLAST_RADIUS \
+	if not p.dead and p.position.distance_to(position) < blast \
 			and lvl.has_line_of_sight(position, p.position):
 		p.hp = 0.0
 		p.take_hit((position - p.position).normalized())
@@ -117,5 +118,5 @@ func _draw() -> void:
 		draw_texture_rect(ICON, Rect2(Vector2(-10, -10) * gs, Vector2(20, 20) * gs), false, Color(1.0, 0.6, 0.6) if hostile else Color.WHITE)
 		return
 	var k := _boom / BOOM_TIME
-	draw_circle(Vector2.ZERO, BLAST_RADIUS * minf(k * 2.0, 1.0), Color(1.0, 0.55, 0.1, 0.6 * (1.0 - k)))
-	draw_arc(Vector2.ZERO, BLAST_RADIUS * minf(k * 2.0, 1.0), 0.0, TAU, 48, Color(1.0, 0.9, 0.3, 1.0 - k), 3.0)
+	draw_circle(Vector2.ZERO, blast * minf(k * 2.0, 1.0), Color(1.0, 0.55, 0.1, 0.6 * (1.0 - k)))
+	draw_arc(Vector2.ZERO, blast * minf(k * 2.0, 1.0), 0.0, TAU, 48, Color(1.0, 0.9, 0.3, 1.0 - k), 3.0)

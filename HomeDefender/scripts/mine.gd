@@ -70,13 +70,24 @@ func _detonate() -> void:
 	var g := Node2D.new()
 	g.set_script(GrenadeScript)
 	g.position = position
+	g.blast = _blast()
 	get_parent().add_child(g)
 	g._explode()
 
 
+func _is_map2() -> bool:
+	var l := get_parent()
+	return "map_index" in l and l.map_index == 1
+
+
+func _blast() -> float:
+	return GrenadeScript.BLAST_RADIUS * (0.65 if _is_map2() else 1.0)
+
+
 func _draw() -> void:
-	draw_texture_rect(ICON, Rect2(-10, -10, 20, 20), false, Color(1, 1, 1, 0.5))
+	var s := 12.0 if _is_map2() else 20.0
+	draw_texture_rect(ICON, Rect2(-s / 2, -s / 2, s, s), false, Color(1, 1, 1, 0.5))
 	if get_local_mouse_position().length() < 16.0:
-		var r: float = GrenadeScript.BLAST_RADIUS
+		var r: float = _blast()
 		draw_circle(Vector2.ZERO, r, Color(1.0, 0.55, 0.1, 0.15))
 		draw_arc(Vector2.ZERO, r, 0.0, TAU, 64, Color(1.0, 0.55, 0.1, 0.8), 2.0)

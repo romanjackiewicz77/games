@@ -51,6 +51,7 @@ var _drone_hold := 0.0
 var _drone_moving := false
 var _shot_pos := Vector2.ZERO
 var _kamikaze := false
+var _kamikaze_lock := false  # kamikadze zobaczył gracza i leci prosto na niego
 var _drone_visited: Array[Vector2] = []
 var _drone_hear_cd := 0.0
 const DRONE_HEAR := 2.5
@@ -88,6 +89,7 @@ func _kamikaze_step(delta: float, lvl: Node) -> void:
 		lvl.add_child(g)
 		g._explode()
 		drone_down = 60.0
+		_kamikaze_lock = false
 		_shot_pos = position
 		say("Preparing a new drone!", 3.0)
 		return
@@ -159,9 +161,11 @@ func _drone_step(delta: float) -> void:
 			_drone_vel = Vector2.ZERO
 			drone_dir = (_shot_pos - position).angle()
 			_kamikaze = true
+			_kamikaze_lock = false
+			_drone_cd = 0.0
 			say("Kamikaze drone launched!", 2.0)
 		return
-	if _kamikaze:
+	if _kamikaze_lock:
 		_kamikaze_step(delta, lvl)
 		return
 	if drone_pos == Vector2.ZERO:
@@ -190,6 +194,10 @@ func _drone_step(delta: float) -> void:
 	if absf(angle_difference(drone_dir, pd.angle())) > DRONE_FOV * 0.5:
 		return
 	if not lvl.has_line_of_sight(drone_pos, player.position):
+		return
+	if _kamikaze:
+		_kamikaze_lock = true
+		say("Target locked!", 2.0)
 		return
 	_drone_cd = 8.0
 	_arrow_targets = [player.position] as Array[Vector2]

@@ -87,6 +87,7 @@ const MineScript := preload("res://scripts/mine.gd")
 const BOOTS_TIME := 30.0
 const SILENCER_SHOTS := 16  # 2 magazynki
 var grenades := 2
+var smoke_grenades := 0
 var weapon := 0  # 0 = pistolet, 1 = strzelba
 var _cooldown := 0.0
 const GrenadeScript := preload("res://scripts/grenade.gd")
@@ -195,6 +196,7 @@ func pickup(type: String) -> void:
 	match type:
 		"ammo": ammo_reserve += AMMO_PICKUP
 		"grenade": grenades += 1
+		"smoke": smoke_grenades += 1
 		"shells": shells_reserve += 2
 		"medkit": heal_left = HEAL_TIME
 		"silencer":
@@ -263,13 +265,21 @@ func use_action() -> void:
 	melee()
 
 
-func throw_grenade() -> void:
-	if dead or get_tree().paused or grenades <= 0:
+func throw_grenade(smoke := false) -> void:
+	if dead or get_tree().paused:
 		return
-	grenades -= 1
+	if smoke:
+		if smoke_grenades <= 0:
+			return
+		smoke_grenades -= 1
+	else:
+		if grenades <= 0:
+			return
+		grenades -= 1
 	Sfx.play("click")
 	var g := Node2D.new()
 	g.set_script(GrenadeScript)
+	g.smoke_only = smoke
 	g.position = global_position
 	var dist := (get_global_mouse_position() - global_position).length()
 	g.vel = Vector2.from_angle(aim_angle) * sqrt(2.0 * g.FRICTION * clampf(dist, 20.0, 560.0))
@@ -394,6 +404,8 @@ func _input(event: InputEvent) -> void:
 			use_action()
 		elif event.physical_keycode == KEY_E:
 			place_mine()
+		elif event.physical_keycode == KEY_G:
+			throw_grenade(true)
 		elif event.physical_keycode == KEY_R:
 			manual_reload()
 	if not (event is InputEventKey) or not event.pressed or event.echo:

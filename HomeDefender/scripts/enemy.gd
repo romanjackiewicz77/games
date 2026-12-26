@@ -715,7 +715,7 @@ func _watch_grenades(delta: float) -> void:
 		return
 	var lvl := get_parent()
 	for g in get_tree().get_nodes_in_group("grenades"):
-		if g._boom >= 0.0 or g in _seen_grenades:
+		if g._boom >= 0.0 or g.smoke_only or g in _seen_grenades:
 			continue
 		if g.hostile:
 			var gd: float = position.distance_to(g.position)
@@ -1110,7 +1110,7 @@ func _can_see_player() -> bool:
 	var lim: float = _sight() * player.visibility
 	for s in get_tree().get_nodes_in_group("smoke"):
 		if s.blocks(position, player.position):
-			lim *= s.SIGHT_FACTOR
+			lim *= s.sight_factor
 			break
 	if d > lim:
 		return false

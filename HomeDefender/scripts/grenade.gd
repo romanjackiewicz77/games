@@ -15,6 +15,7 @@ const PLAYER_FAR_FUSE := 0.5  # daleki rzut gracza: tyle sekund po zatrzymaniu
 var blast := BLAST_RADIUS
 var vel := Vector2.ZERO
 var hostile := false  # granat przeciwnika: rani gracza i innych przeciwnikow
+var smoke_only := false  # granat dymny: nikogo nie zabija, tylko wytwarza dym
 var _bounces := 0
 var _boom := -1.0
 var _fuse := 0.0
@@ -73,12 +74,25 @@ func _physics_process(delta: float) -> void:
 
 
 func _fuse_time() -> float:
+	if smoke_only:
+		return 0.5
 	if hostile:
 		return ENEMY_FUSE
 	return PLAYER_FUSE if position.distance_to(_origin) < BLAST_RADIUS else PLAYER_FAR_FUSE
 
 
 func _explode() -> void:
+	if smoke_only:
+		Sfx.play_at("bounce", position, -2.0)
+		var cloud := Node2D.new()
+		cloud.set_script(SmokeScript)
+		cloud.life = 15.0
+		cloud.radius = 170.0
+		cloud.sight_factor = 0.06
+		cloud.position = position
+		get_parent().add_child(cloud)
+		queue_free()
+		return
 	_boom = 0.0
 	var lvl := get_parent()
 	Sfx.play_at("boom", position)
@@ -115,7 +129,7 @@ func _draw() -> void:
 		var gs: float = get_parent().fx_scale if "fx_scale" in get_parent() else 1.0
 		if "map_index" in get_parent() and get_parent().map_index == 5:
 			gs *= 0.85
-		draw_texture_rect(ICON, Rect2(Vector2(-10, -10) * gs, Vector2(20, 20) * gs), false, Color(1.0, 0.6, 0.6) if hostile else Color.WHITE)
+		draw_texture_rect(ICON, Rect2(Vector2(-10, -10) * gs, Vector2(20, 20) * gs), false, Color(1.0, 0.6, 0.6) if hostile else (Color(0.4, 1.0, 0.4) if smoke_only else Color.WHITE))
 		return
 	var k := _boom / BOOM_TIME
 	draw_circle(Vector2.ZERO, blast * minf(k * 2.0, 1.0), Color(1.0, 0.55, 0.1, 0.6 * (1.0 - k)))

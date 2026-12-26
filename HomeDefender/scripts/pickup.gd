@@ -67,6 +67,9 @@ func _draw() -> void:
 		"grenade":
 			draw_texture_rect(GRENADE_ICON, Rect2(-13, -13, 26, 26), false)
 			label = "+1"
+		"smoke":
+			draw_texture_rect(GRENADE_ICON, Rect2(-13, -13, 26, 26), false, Color(0.4, 1.0, 0.4))
+			label = "G +1"
 		"shells":
 			draw_texture_rect(SHELLS_ICON, Rect2(-14, -14, 28, 28), false)
 			label = "+2"
@@ -92,7 +95,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(-12, 28), label, HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color(1, 1, 1))
 
 const NAMES := {"ammo": "Ammo (+2)", "medkit": "Medkit", "shotgun": "Shotgun",
-	"grenade": "Grenade", "shells": "Shotgun shells", "silencer": "Silencer", "boots": "Thermal insulation boots", "mine": "Invisible mine", "shield": "Shield", "uzi_mag": "Uzi magazine (+30)"}
+	"grenade": "Grenade", "smoke": "Smoke grenade (G)", "shells": "Shotgun shells", "silencer": "Silencer", "boots": "Thermal insulation boots", "mine": "Invisible mine", "shield": "Shield", "uzi_mag": "Uzi magazine (+30)"}
 
 
 func _draw_name() -> void:

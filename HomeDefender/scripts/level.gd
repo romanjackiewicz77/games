@@ -911,7 +911,9 @@ func _drop_type(e) -> String:
 		if shotgun_only:
 			return "shells"
 		return ["ammo", "shells", "ammo", "uzi_mag"][e.gun()]
-	return "grenade" if r < 0.94 else "medkit"
+	if r < 0.88:
+		return "grenade"
+	return "smoke" if r < 0.94 else "medkit"
 
 
 func _spawn_pickup(type: String, pos: Vector2, toss := false, ang := -1.0) -> void:

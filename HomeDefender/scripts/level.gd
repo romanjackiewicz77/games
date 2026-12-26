@@ -771,10 +771,11 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 		e.player = player
 		e.killed.connect(func(xp):
 			player.xp += xp
-			_spawn_pickup(_drop_type(e), e.position, true)
+			var a0 := randf() * TAU
+			_spawn_pickup(_drop_type(e), e.position, true, a0)
 			if e.gun() == 1:
-				_spawn_pickup("shells", e.position, true)
-				_spawn_pickup("shells", e.position, true)
+				_spawn_pickup("shells", e.position, true, a0 + TAU / 3.0)
+				_spawn_pickup("shells", e.position, true, a0 + TAU * 2.0 / 3.0)
 			Sfx.play_at("coin_drop", e.position)
 			if randf() < 0.15 and not shotgun_only:
 				_spawn_pickup("silencer", e.position, true)
@@ -802,7 +803,7 @@ func _drop_type(e) -> String:
 	return "grenade" if r < 0.94 else "medkit"
 
 
-func _spawn_pickup(type: String, pos: Vector2, toss := false) -> void:
+func _spawn_pickup(type: String, pos: Vector2, toss := false, ang := -1.0) -> void:
 	var p := Node2D.new()
 	p.set_script(PickupScript)
 	p.type = type
@@ -810,7 +811,8 @@ func _spawn_pickup(type: String, pos: Vector2, toss := false) -> void:
 	p.position = pos
 	if toss:
 		for _i in 40:
-			var to := pos + Vector2.from_angle(randf() * TAU) * randf_range(25.0, 75.0)
+			var a := randf() * TAU if ang < 0.0 or _i > 20 else ang + randf_range(-0.2, 0.2)
+			var to := pos + Vector2.from_angle(a) * randf_range(35.0, 75.0)
 			if _clear_of_walls(to) and has_line_of_sight(pos, to):
 				p.fly_to = to
 				break

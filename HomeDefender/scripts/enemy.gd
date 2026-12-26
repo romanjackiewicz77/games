@@ -50,7 +50,28 @@ var _drone_scan := 0.0
 var _drone_hold := 0.0
 var _drone_moving := false
 var _shot_pos := Vector2.ZERO
+var _kamikaze := false
+const KAMIKAZE_SPEED := 220.0
+const KAMIKAZE_BLAST := 50.0
 
+
+func _kamikaze_step(delta: float, lvl: Node) -> void:
+	if player.dead:
+		return
+	var to := player.position - drone_pos
+	if to.length() <= KAMIKAZE_BLAST:
+		var g := Node2D.new()
+		g.set_script(preload("res://scripts/grenade.gd"))
+		g.position = drone_pos
+		g.hostile = true
+		lvl.add_child(g)
+		g._explode()
+		drone_down = 60.0
+		_shot_pos = position
+		say("Preparing a new drone!", 3.0)
+		return
+	drone_dir = to.angle()
+	drone_pos = lvl.resolve_circle(drone_pos + to.normalized() * KAMIKAZE_SPEED * delta, 8.0)
 
 func shoot_drone() -> void:
 	drone_down = 60.0
@@ -111,7 +132,11 @@ func _drone_step(delta: float) -> void:
 			_drone_path_i = 0
 			_drone_vel = Vector2.ZERO
 			drone_dir = (_shot_pos - position).angle()
-			say("Drone launched!", 2.0)
+			_kamikaze = true
+			say("Kamikaze drone launched!", 2.0)
+		return
+	if _kamikaze:
+		_kamikaze_step(delta, lvl)
 		return
 	if drone_pos == Vector2.ZERO:
 		drone_pos = position
@@ -1325,10 +1350,11 @@ func _draw_drone() -> void:
 		var dv := Vector2.from_angle(ang)
 		var len: float = get_parent().ray_dist(drone_pos, dv, DRONE_RANGE * 0.6)
 		pts.append(c + dv * len)
-	draw_colored_polygon(pts, Color(0.2, 0.6, 1.0, 0.12))
-	draw_line(position - position, c, Color(0.2, 0.6, 1.0, 0.25), 1.0)
+	var dcol := Color(1.0, 0.15, 0.15) if _kamikaze else Color(0.2, 0.6, 1.0)
+	draw_colored_polygon(pts, Color(dcol, 0.12))
+	draw_line(position - position, c, Color(dcol, 0.25), 1.0)
 	var ds := 26.4 if get_parent().map_index == 5 else 17.6
-	draw_texture_rect(DRONE_ICON, Rect2(c - Vector2(ds, ds) * 0.5, Vector2(ds, ds)), false)
+	draw_texture_rect(DRONE_ICON, Rect2(c - Vector2(ds, ds) * 0.5, Vector2(ds, ds)), false, Color(1.0, 0.2, 0.2) if _kamikaze else Color.WHITE)
 
 
 func _draw() -> void:

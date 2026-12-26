@@ -15,7 +15,7 @@ var director: Node
 var _astar: AStarGrid2D
 const TILE := 12.0
 # nagrody za 10 przejętych fal: mapa -> [klucz, nazwa]
-const REWARDS := {0: ["boots", "thermal insulation boots"], 1: ["mines", "invisible mines"], 2: ["shield", "shield (3 enemy shots)"], 3: ["uzi", "Uzi (30-round magazines)"]}
+const REWARDS := {0: ["mines", "invisible mines"], 1: ["uzi", "Uzi (30-round magazines)"], 2: ["shield", "shield (3 enemy shots)"], 3: ["boots", "thermal insulation boots"]}
 
 const MAP_DEFS := [
 	{"map": "res://maps/map_01.txt", "plan": "res://maps/game_map_01.png", "roi": Rect2(250, 95, 1650, 1085), "key": "best", "scale": 1.0, "fx": 1.0, "zoom": 0.5775, "speed": 1.0, "cross": 1.0, "ui": 1.0, "pick": 1.0},

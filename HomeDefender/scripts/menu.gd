@@ -47,7 +47,7 @@ var _count_db := 0.0
 var _ric_t := 0.0
 var _count_label: Label
 const HOW := "GOAL\nSurvive wave after wave of armed intruders. A single hit leaves you almost dead.\n\nWAVES\nClear a wave to get a short break (7 s), then the next one starts. Every wave is bigger. Finish 10 waves on a map to unlock its reward.\n\nWOUNDS\nIf a bullet hits you while you still have a shield you survive. Without one you are left almost dead and start bleeding out: you have 45 s to pick up a medkit.\n\nENEMIES\nThey hunt in groups, check rooms and call for help. Armored ones take 2 hits (the first one breaks their armor). Use cover, shoot from the dark and stay out of sight when crouching.\n\nWEAPONS\nPistol, shotgun (close range), grenade (right click, 3 s fuse), silent knife (F, from behind). Unlocked by rewards: boots, mines, shield, Uzi.\n\nDROPS\nFallen enemies drop ammo for the weapon they used, sometimes a grenade or a medkit. Walk over items to pick them up.\n\nCOMBO\nKill 3 or more enemies at once to hear the crowd go wild.\n\nSee CONTROLS for the key list."
-const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\nE  -  place an invisible mine toward the cursor (map 2 reward)\nF next to a mine  -  pick it up again\nMines blow up on their own when an enemy comes close; with a group nearby they wait a moment for more enemies. Beware: the blast can hurt you too.\n1 | 2 | 3 (if UZI) | mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit kills."
+const CONTROLS := "WASD  -  move\nMouse  -  aim, left click - shoot\nRight click  -  throw grenade (3 s fuse)\nShift  -  run      Ctrl  -  crouch\nF  -  silent knife kill (from behind)\nE  -  place an invisible mine toward the cursor (map 2 reward)\nF next to a mine  -  pick it up again\nMines blow up on their own when an enemy comes close; with a group nearby they wait a moment for more enemies. Beware: the blast can hurt you too.\n1 | 2 | 3 (if UZI) | mouse wheel  -  switch weapon\nSpace  -  pause      R  -  reload (restart after death)\n\nSurvive the waves. A single hit leaves you almost dead - find a medkit within 45 s."
 
 var level: Node
 var _main: VBoxContainer
@@ -144,7 +144,7 @@ func _ready() -> void:
 	_how.visible = false
 	_how.add_theme_constant_override("separation", 14)
 	box.add_child(_how)
-	_how.add_child(_label(HOW, 13, Color(0.1, 0.1, 0.1)))
+	_how.add_child(_label(HOW, 15, Color(0.1, 0.1, 0.1)))
 	_how.add_child(_button("BACK", _toggle_how))
 	_maps = VBoxContainer.new()
 	_maps.visible = false

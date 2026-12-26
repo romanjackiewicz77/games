@@ -41,6 +41,8 @@ static func _build() -> void:
 	_sounds["ping"] = _tone(1500.0, 0.12, 14.0, 0.5, 1100.0)
 	_sounds["count_clock"] = _tone(1.0, 0.01, 1.0, 0.0)
 	_sounds["broken"] = _tone(1.0, 0.01, 1.0, 0.0)
+	for k in 5:
+		_sounds["wow_%d" % (k + 1)] = _tone(1.0, 0.01, 1.0, 0.0)
 	_sounds["hurt"] = _tone(140.0, 0.35, 6.0, 0.8, 60.0)
 	_sounds["laser"] = _tone(2200.0, 0.1, 8.0, 0.25)
 	_sounds["wave"] = _tone(520.0, 0.5, 4.0, 0.5, 780.0)

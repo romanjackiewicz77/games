@@ -64,6 +64,8 @@ var score := 0
 var kills := 0
 var combo := 0
 var combo_t := 0.0
+var _multi_n := 0
+var _multi_t := 0.0
 var light := 1.0  # mnożnik zasięgu widzenia przeciwników (ciemność = 0,55)
 var _torch_t := 0.0
 var event_text := ""
@@ -171,6 +173,12 @@ func on_enemy_killed(e: Node) -> void:
 	var gain: int = e.KINDS[e.kind]["xp"] * mini(combo, 5) * (2 if e.stealth_kill else 1)
 	score += gain
 	kills += 1
+	var now := Time.get_ticks_msec() / 1000.0
+	_multi_n = _multi_n + 1 if now - _multi_t < 1.0 else 1
+	_multi_t = now
+	if _multi_n >= 3:
+		_multi_n = 0
+		Sfx.play("wow_%d" % randi_range(1, 5))
 	if e.stealth_kill:
 		event_text = "Silent kill! x2"
 		event_time = 1.5

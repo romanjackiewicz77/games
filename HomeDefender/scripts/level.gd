@@ -772,6 +772,9 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 		e.killed.connect(func(xp):
 			player.xp += xp
 			_spawn_pickup(_drop_type(e), e.position, true)
+			if e.gun() == 1:
+				_spawn_pickup("shells", e.position, true)
+				_spawn_pickup("shells", e.position, true)
 			Sfx.play_at("coin_drop", e.position)
 			if randf() < 0.15 and not shotgun_only:
 				_spawn_pickup("silencer", e.position, true)

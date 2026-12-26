@@ -42,12 +42,18 @@ var guard_of: Node2D
 
 
 var drone_down := 0.0
+var _shot_pos := Vector2.ZERO
 
 
 func shoot_drone() -> void:
-	drone_down = 30.0
-	say("Drone down!", 2.5)
+	drone_down = 60.0
+	_shot_pos = drone_pos
+	say("Preparing a new drone!", 3.0)
 	Sfx.play_at("kill", drone_pos)
+	for o in get_tree().get_nodes_in_group("enemies"):
+		if o != self and o.kind != 7 and o.position.distance_to(position) < 700.0:
+			o.say("Observer is rebuilding the drone.", 3.0)
+			break
 
 
 func _drone_step(delta: float) -> void:
@@ -55,6 +61,10 @@ func _drone_step(delta: float) -> void:
 	if drone_down > 0.0:
 		drone_down -= delta
 		drone_pos = position
+		if drone_down <= 0.0:
+			_drone_target = _shot_pos
+			drone_dir = (_shot_pos - position).angle()
+			say("Drone launched!", 2.0)
 		return
 	if drone_pos == Vector2.ZERO:
 		drone_pos = position
@@ -1203,8 +1213,11 @@ func _pick_patrol() -> void:
 
 func _draw_drone() -> void:
 	if drone_down > 0.0:
-		return
-	var c := drone_pos - position
+		var f := ThemeDB.fallback_font
+		var s := str(ceili(drone_down))
+		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+		draw_string(f, Vector2(-w * 0.5, -RADIUS - 14.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(0.8, 0.1, 0.1))
+		return := drone_pos - position
 	var a := drone_dir
 	var pts := PackedVector2Array([c])
 	for i in 13:

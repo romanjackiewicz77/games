@@ -533,7 +533,16 @@ func _physics_process(delta: float) -> void:
 	_bleed(delta)
 	boots_t = maxf(boots_t - delta, 0.0)
 	in_shadow = (get_parent() as Node2D).call("in_shadow", position)
-	visibility = (0.5 if crouching else 1.0) * (SHADOW_VISIBILITY if in_shadow else 1.0)
+	if in_shadow:
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if e.is_queued_for_deletion() or not e.has_torch():
+				continue
+			var tp: Vector2 = position - e.position
+			if tp.length() < 380.0 and absf(angle_difference(e.facing, tp.angle())) < 0.4 \
+					and (get_parent() as Node2D).call("has_line_of_sight", e.position, position):
+				in_shadow = false
+				break
+	visibility = (0.5 if crouching else 1.0) * (SHADOW_VISIBILITY if in_shadow else 1.0) = (0.5 if crouching else 1.0) * (SHADOW_VISIBILITY if in_shadow else 1.0)
 	var moving := velocity.length() > 10.0
 	noise_radius = 0.0
 	if moving:

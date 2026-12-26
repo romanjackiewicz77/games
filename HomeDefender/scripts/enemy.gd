@@ -93,6 +93,12 @@ var _charge := 0.0  # snajper: czas do strzału (laser widoczny)
 var _flash := 0.0
 var stealth_kill := false
 var _stuck_time := 0.0
+const JUMP_TIME := 0.3
+var _jump_t := 0.0
+var _jump_cd := 0.0
+var _crowd_t := 0.0
+var _jump_from := Vector2.ZERO
+var _jump_to := Vector2.ZERO
 var _stuck_count := 0
 var _wp_idx := -1
 var _wp_best := INF
@@ -595,6 +601,12 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 
+	if _jump_t > 0.0:
+		_jump_t = maxf(_jump_t - delta, 0.0)
+		var k := 1.0 - _jump_t / JUMP_TIME
+		position = _jump_from.lerp(_jump_to, k)
+		queue_redraw()
+		return
 	if _suppress > 0.0 and not _sees and _t >= SPAWN_SHIELD:
 		_suppress_step(delta)
 		queue_redraw()
@@ -695,11 +707,56 @@ func _physics_process(delta: float) -> void:
 	if vel != Vector2.ZERO:
 		var before := position
 		position = get_parent().resolve_circle(position + vel * delta, RADIUS)
-		_check_stuck(delta, vel, position.distance_to(before))
+		var moved := position.distance_to(before)
+		_check_stuck(delta, vel, moved)
+		_crowd_check(delta, vel, moved)
 	else:
 		_stuck_time = 0.0
+		_crowd_t = 0.0
 	_separate()
 	queue_redraw()
+
+
+## Tłok: gdy wróg chce iść, ale w grupie prawie stoi, skacze do wolnego miejsca (maks. 4 średnice ciała).
+func _crowd_check(delta: float, vel: Vector2, moved: float) -> void:
+	_jump_cd = maxf(_jump_cd - delta, 0.0)
+	if moved >= vel.length() * delta * 0.4:
+		_crowd_t = 0.0
+		return
+	var near := 0
+	for o in get_tree().get_nodes_in_group("enemies"):
+		if o != self and not o._dead and position.distance_to(o.position) < RADIUS * 2.6:
+			near += 1
+	if near < 2:
+		_crowd_t = 0.0
+		return
+	_crowd_t += delta
+	if _crowd_t < 0.6 or _jump_cd > 0.0:
+		return
+	var lvl := get_parent()
+	var base := vel.normalized()
+	for dist in [RADIUS * 8.0, RADIUS * 6.0, RADIUS * 4.0, RADIUS * 3.0]:
+		for a in [0.0, 0.4, -0.4, 0.8, -0.8]:
+			var dir := base.rotated(a)
+			if lvl.ray_dist(position, dir, dist + RADIUS) < dist + RADIUS:
+				continue
+			var dest: Vector2 = position + dir * dist
+			if lvl.resolve_circle(dest, RADIUS).distance_to(dest) > 1.0 or _spot_taken(dest):
+				continue
+			_jump_from = position
+			_jump_to = dest
+			_jump_t = JUMP_TIME
+			_jump_cd = 2.0
+			_crowd_t = 0.0
+			return
+	_crowd_t = 0.0
+
+
+func _spot_taken(p: Vector2) -> bool:
+	for o in get_tree().get_nodes_in_group("enemies"):
+		if o != self and not o._dead and p.distance_to(o.position) < RADIUS * 2.0:
+			return true
+	return false
 
 
 ## Wrogowie nie nakładają się na siebie (dopuszczalne 5% zagłębienia) – rozsuwają się nawzajem.

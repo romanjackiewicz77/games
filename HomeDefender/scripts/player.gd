@@ -542,7 +542,7 @@ func _physics_process(delta: float) -> void:
 					and (get_parent() as Node2D).call("has_line_of_sight", e.position, position):
 				in_shadow = false
 				break
-	visibility = (0.5 if crouching else 1.0) * (SHADOW_VISIBILITY if in_shadow else 1.0) = (0.5 if crouching else 1.0) * (SHADOW_VISIBILITY if in_shadow else 1.0)
+	visibility = (0.5 if crouching else 1.0) * (SHADOW_VISIBILITY if in_shadow else 1.0)
 	var moving := velocity.length() > 10.0
 	noise_radius = 0.0
 	if moving:

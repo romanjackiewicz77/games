@@ -24,6 +24,8 @@ func _ready() -> void:
 	var l := get_parent()
 	if "fx_scale" in l:
 		scale = Vector2.ONE * l.fx_scale
+	if "map_index" in l and l.map_index == 5:
+		scale *= 0.25
 
 
 func _physics_process(delta: float) -> void:

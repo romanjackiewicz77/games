@@ -1321,7 +1321,8 @@ func _draw_drone() -> void:
 		pts.append(c + dv * len)
 	draw_colored_polygon(pts, Color(0.2, 0.6, 1.0, 0.12))
 	draw_line(position - position, c, Color(0.2, 0.6, 1.0, 0.25), 1.0)
-	draw_texture_rect(DRONE_ICON, Rect2(c - Vector2(8.8, 8.8), Vector2(17.6, 17.6)), false)
+	var ds := 26.4 if get_parent().map_index == 5 else 17.6
+	draw_texture_rect(DRONE_ICON, Rect2(c - Vector2(ds, ds) * 0.5, Vector2(ds, ds)), false)
 
 
 func _draw() -> void:

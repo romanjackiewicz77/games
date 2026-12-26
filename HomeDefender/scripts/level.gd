@@ -780,7 +780,7 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 				_spawn_pickup("silencer", e.position, true)
 			if randf() < 0.07 and boots_unlocked():
 				_spawn_pickup("boots", e.position, true)
-			if randf() < 0.06 and is_unlocked("mines"):
+			if randf() < 0.4 and is_unlocked("mines"):
 				_spawn_pickup("mine", e.position, true)
 			if randf() < 0.06 and is_unlocked("shield"):
 				_spawn_pickup("shield", e.position, true)

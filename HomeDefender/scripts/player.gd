@@ -202,7 +202,7 @@ func pickup(type: String) -> void:
 			silencer_shots += SILENCER_SHOTS
 		"uzi_mag": uzi_reserve += UZI_MAG
 		"boots": boots_t += BOOTS_TIME
-		"mine": mines += 1
+		"mine": mines += 2
 		"shield":
 			shield_hits += 2 if shield_taken else 3
 			shield_taken = true

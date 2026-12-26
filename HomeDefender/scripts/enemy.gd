@@ -41,8 +41,21 @@ var escort: Node2D
 var guard_of: Node2D
 
 
+var drone_down := 0.0
+
+
+func shoot_drone() -> void:
+	drone_down = 30.0
+	say("Drone down!", 2.5)
+	Sfx.play_at("kill", drone_pos)
+
+
 func _drone_step(delta: float) -> void:
 	var lvl := get_parent()
+	if drone_down > 0.0:
+		drone_down -= delta
+		drone_pos = position
+		return
 	if drone_pos == Vector2.ZERO:
 		drone_pos = position
 		_drone_target = position
@@ -1189,6 +1202,8 @@ func _pick_patrol() -> void:
 
 
 func _draw_drone() -> void:
+	if drone_down > 0.0:
+		return
 	var c := drone_pos - position
 	var a := drone_dir
 	var pts := PackedVector2Array([c])

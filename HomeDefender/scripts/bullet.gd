@@ -60,6 +60,9 @@ func _physics_process(delta: float) -> void:
 func _hits_target(level: Node) -> bool:
 	if from_player:
 		for e in get_tree().get_nodes_in_group("enemies"):
+			if e.kind == 7 and e.drone_down <= 0.0 and e.drone_pos.distance_squared_to(position) < 289.0:
+				e.shoot_drone()
+				return true
 			if e.position.			distance_squared_to(position) < 400.0:
 				e.hit(direction)
 				return true

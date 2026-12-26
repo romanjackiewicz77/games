@@ -46,7 +46,6 @@ static func _build() -> void:
 		_sounds["wow_%d" % (k + 1)] = _tone(1.0, 0.01, 1.0, 0.0)
 	_sounds["hurt"] = _tone(140.0, 0.35, 6.0, 0.8, 60.0)
 	_sounds["laser"] = _tone(2200.0, 0.1, 8.0, 0.25)
-	_sounds["wave"] = _tone(520.0, 0.5, 4.0, 0.5, 780.0)
 	_sounds["alarm"] = _siren()
 	_sounds["reload"] = _reload_sound(false)
 	_sounds["rack"] = _reload_sound(true)

@@ -49,6 +49,62 @@ var enemy_spawns: Array[Vector2] = []
 var player: CharacterBody2D
 var show_grid := false
 var overview := false
+var edit_mode := false
+var _brush := 1
+var _edit_msg := ""
+
+
+## Tryb rysowania kolizji (F8): LPM = ściana, PPM = usuń, [ ] = rozmiar pędzla, F9 = zapis do pliku mapy.
+func _toggle_edit() -> void:
+	edit_mode = not edit_mode
+	show_grid = show_grid or edit_mode
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.process_mode = Node.PROCESS_MODE_DISABLED if edit_mode else Node.PROCESS_MODE_INHERIT
+	_edit_msg = ""
+	queue_redraw()
+
+
+func _edit_paint() -> void:
+	queue_redraw()
+	var left := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var right := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	if not (left or right):
+		return
+	var m := get_local_mouse_position() / TILE
+	var c0 := int(floorf(m.x))
+	var r0 := int(floorf(m.y))
+	for dr in range(-_brush + 1, _brush):
+		for dc in range(-_brush + 1, _brush):
+			var c := c0 + dc
+			var r := r0 + dr
+			if c < 0 or r < 0 or r >= rows or c >= cols or grid[r][c] == "E" or grid[r][c] == "P":
+				continue
+			var ch := "#" if left else "."
+			grid[r] = grid[r].substr(0, c) + ch + grid[r].substr(c + 1)
+
+
+func _save_map() -> void:
+	var f := FileAccess.open(map_path, FileAccess.READ)
+	if f == null:
+		_edit_msg = "Błąd odczytu mapy"
+		return
+	var out: PackedStringArray = []
+	var i := 0
+	for line in f.get_as_text().split("\n"):
+		var text := line.strip_edges(false, true)
+		if text.is_empty() or text.begins_with(";"):
+			out.append(text)
+		else:
+			out.append(grid[i])
+			i += 1
+	f.close()
+	var w := FileAccess.open(map_path, FileAccess.WRITE)
+	if w == null:
+		_edit_msg = "Błąd zapisu mapy"
+		return
+	w.store_string("\n".join(out))
+	w.close()
+	_edit_msg = "Zapisano %s" % map_path
 var _plan: Texture2D
 var _shadow_tex: Texture2D
 var _shadow_img: Image
@@ -282,6 +338,8 @@ func _start_event() -> void:
 
 
 func _process(delta: float) -> void:
+	if edit_mode:
+		_edit_paint()
 	combo_t = maxf(combo_t - delta, 0.0)
 	if combo_t <= 0.0:
 		combo = 0
@@ -885,6 +943,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			e.queue_free()
 		wave = 5
 		_spawn_enemies(START_ENEMIES + 2 * (wave - 1), wave)
+	elif event.keycode == KEY_F8:
+		_toggle_edit()
+	elif event.keycode == KEY_F9 and edit_mode:
+		_save_map()
+	elif event.keycode == KEY_BRACKETRIGHT and edit_mode:
+		_brush = mini(_brush + 1, 6)
+	elif event.keycode == KEY_BRACKETLEFT and edit_mode:
+		_brush = maxi(_brush - 1, 1)
 	elif event.keycode == KEY_F1:
 		show_grid = not show_grid
 		queue_redraw()
@@ -914,3 +980,13 @@ func _draw() -> void:
 				"S": color = Color(0.5, 0, 0.5, 0.45)
 			if color.a > 0:
 				draw_rect(Rect2(Vector2(c, r) * TILE, Vector2(TILE, TILE)), color)
+	if edit_mode:
+		var m := get_local_mouse_position() / TILE
+		var tl := (Vector2(floorf(m.x), floorf(m.y)) - Vector2(_brush - 1, _brush - 1)) * TILE
+		draw_rect(Rect2(tl, Vector2(2 * _brush - 1, 2 * _brush - 1) * TILE), Color(1, 1, 1, 0.9), false, 1.0)
+		var cam := player.get_node("Camera") as Camera2D
+		var pos := cam.get_screen_center_position() - get_viewport_rect().size * 0.5 / cam.zoom
+		var s := 1.0 / cam.zoom.x
+		draw_set_transform(pos + Vector2(20, 40) * s, 0.0, Vector2(s, s))
+		draw_string(ThemeDB.fallback_font, Vector2.ZERO, "EDYCJA: LPM ściana, PPM usuń, [ ] pędzel %d, F9 zapis, F8 wyjście  %s" % [_brush, _edit_msg], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 0))
+		draw_set_transform(Vector2.ZERO)

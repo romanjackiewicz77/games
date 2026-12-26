@@ -371,6 +371,8 @@ var _last_shift := -1.0
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and get_parent().edit_mode:
+		return
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
 		shoot()
@@ -500,7 +502,7 @@ func _next_weapon(step: int) -> int:
 
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
-	if weapon == 2 and not dead and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if weapon == 2 and not dead and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not get_parent().edit_mode:
 		shoot()
 	if _uzi_player != null and _uzi_player.playing and (dead or weapon != 2 or Time.get_ticks_msec() / 1000.0 - _uzi_last > 0.12):
 		_uzi_sound_stop()

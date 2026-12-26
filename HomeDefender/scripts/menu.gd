@@ -326,7 +326,15 @@ func _build_preview(root: Control) -> void:
 		if i >= 0:
 			_sel = i)
 	_play = play
-	col.add_child(play)
+	var play_wrap := Control.new()
+	play_wrap.custom_minimum_size = Vector2(0, 15)
+	play_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	play.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	play.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	play.offset_top = -19.0
+	play.offset_bottom = 15.0
+	play_wrap.add_child(play)
+	col.add_child(play_wrap)
 
 
 func _items() -> Array:
@@ -432,7 +440,7 @@ func _process(d: float) -> void:
 	if _tracks.visible and (items[_sel] as Control).get_parent() == _tr_row:
 		_pointer.position = Vector2(r.position.x + (r.size.x - 34.0) * 0.5, r.position.y - 28.0)
 	if _count > 0.0:
-		_count_label.position = Vector2(_pointer.position.x - _count_label.size.x - 10.0, _pointer.position.y - 26.0 - _count_label.size.y * 0.5)
+		_count_label.position = Vector2(_pointer.position.x - _count_label.size.x - 10.0, _pointer.position.y - 7.0 - _count_label.size.y * 0.5)
 	_eq.visible = _tracks.visible
 	if _tracks.visible:
 		_update_tracks()

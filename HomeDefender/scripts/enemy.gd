@@ -1161,6 +1161,11 @@ func _draw() -> void:
 	if _flash > 0.0:
 		col = Color(1, 1, 1)
 	draw_circle(Vector2.ZERO, RADIUS, col)
+	var letter: String = KINDS[kind]["name"].substr(0, 1)
+	var lf := ThemeDB.fallback_font
+	var lsz := 24
+	var lw := lf.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, lsz).x
+	draw_string(lf, Vector2(-lw * 0.5, lf.get_ascent(lsz) * 0.5 - 1.0), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, lsz, Color.BLACK)
 	if _hp > 1:
 		draw_arc(Vector2.ZERO, RADIUS + 3.0, 0.0, TAU, 24, Color(0.75, 0.8, 0.9), 4.0)
 	if _hp_show > 0.0:

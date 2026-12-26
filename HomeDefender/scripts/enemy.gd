@@ -77,6 +77,11 @@ const KAMIKAZE_SPEED := 220.0
 const KAMIKAZE_BLAST := 50.0
 
 
+## Czas odbudowy drona: na mapie 2 o połowę krótszy.
+func _rebuild_time() -> float:
+	return 30.0 if get_parent().map_index == 1 else 60.0
+
+
 func _kamikaze_step(delta: float, lvl: Node) -> void:
 	if player.dead:
 		return
@@ -88,7 +93,7 @@ func _kamikaze_step(delta: float, lvl: Node) -> void:
 		g.hostile = true
 		lvl.add_child(g)
 		g._explode()
-		drone_down = 60.0
+		drone_down = _rebuild_time()
 		_kamikaze_lock = false
 		_shot_pos = position
 		say("Preparing a new drone!", 3.0)
@@ -97,7 +102,7 @@ func _kamikaze_step(delta: float, lvl: Node) -> void:
 	drone_pos = lvl.resolve_circle(drone_pos + to.normalized() * KAMIKAZE_SPEED * delta, 8.0)
 
 func shoot_drone() -> void:
-	drone_down = 60.0
+	drone_down = _rebuild_time()
 	_shot_pos = drone_pos
 	say("Preparing a new drone!", 3.0)
 	Sfx.play_at("kill", drone_pos)

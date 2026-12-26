@@ -415,7 +415,7 @@ func react_shot(pos: Vector2, dir: Vector2, silenced: bool) -> void:
 
 
 func _try_dodge(pos: Vector2, dir: Vector2) -> void:
-	if state == State.SEARCH or _dodge_time > 0.0 or randf() >= KINDS[kind]["dodge"]:
+	if _dodge_time > 0.0 or randf() >= KINDS[kind]["dodge"]:
 		return
 	var rel := position - pos
 	var along := rel.dot(dir)

@@ -53,6 +53,7 @@ var level: Node
 var _main: VBoxContainer
 var _help: VBoxContainer
 var _how: VBoxContainer
+var _about: VBoxContainer
 var _maps: VBoxContainer
 var _preview: Control
 var _bldg: TextureRect
@@ -132,6 +133,7 @@ func _ready() -> void:
 	_main.add_child(_button("SETTINGS", _toggle_settings))
 	_main.add_child(_button("HOW TO PLAY", _toggle_how))
 	_main.add_child(_button("CONTROLS", _toggle_help))
+	_main.add_child(_button("ABOUT", _toggle_about))
 	_main.add_child(_button("SOUNDTRACK", _toggle_tracks))
 	_main.add_child(_button("QUIT", func(): get_tree().quit()))
 	_main.add_child(_spacer(10))
@@ -154,6 +156,12 @@ func _ready() -> void:
 	how_scroll.add_child(how_lbl)
 	_how.add_child(how_scroll)
 	_how.add_child(_button("BACK", _toggle_how))
+	_about = VBoxContainer.new()
+	_about.visible = false
+	_about.add_theme_constant_override("separation", 14)
+	box.add_child(_about)
+	_about.add_child(_label("", 15, Color(0.1, 0.1, 0.1)))
+	_about.add_child(_button("BACK", _toggle_about))
 	_maps = VBoxContainer.new()
 	_maps.visible = false
 	_maps.add_theme_constant_override("separation", 14)
@@ -362,6 +370,8 @@ func _items() -> Array:
 		return [_help.get_child(1)]
 	if _how.visible:
 		return [_how.get_child(1)]
+	if _about.visible:
+		return [_about.get_child(1)]
 	if _maps.visible:
 		var ml: Array = []
 		for i in range(1, _maps.get_child_count() - 1):
@@ -380,7 +390,7 @@ func _items() -> Array:
 		var tl: Array = _track_btns.duplicate()
 		tl.append_array([_tr_prev, _tr_play, _tr_stop, _tr_next, _tr_vol, _tr_back])
 		return tl
-	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3), _main.get_child(4), _main.get_child(5)]
+	return [_main.get_child(0), _main.get_child(1), _main.get_child(2), _main.get_child(3), _main.get_child(4), _main.get_child(5), _main.get_child(6)]
 
 
 func _show_intro() -> void:
@@ -718,6 +728,12 @@ func _toggle_how() -> void:
 	_sel = 0
 
 
+func _toggle_about() -> void:
+	_about.visible = not _about.visible
+	_main.visible = not _about.visible
+	_sel = 0
+
+
 func _start() -> void:
 	if _count > 0.0:
 		return
@@ -842,6 +858,8 @@ func _input(event: InputEvent) -> void:
 			_toggle_help()
 		elif _how.visible:
 			_toggle_how()
+		elif _about.visible:
+			_toggle_about()
 		else:
 			_open_quit()
 		get_viewport().set_input_as_handled()

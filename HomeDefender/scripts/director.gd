@@ -370,9 +370,10 @@ func alert_group(src: Node) -> void:
 func _try_flank(all: Array, lvl: Node, delta: float) -> void:
 	var pp: Vector2 = player.position
 	if pp.distance_to(_still_pos) > 60.0:
+		var was_long := _still_time >= FLANK_STILL
 		_still_pos = pp
 		_still_time = 0.0
-		if revealed:
+		if revealed or was_long:
 			revealed = false
 			for e in all:
 				e.unreveal()
@@ -401,6 +402,7 @@ func _try_flank(all: Array, lvl: Node, delta: float) -> void:
 			var pt: Vector2 = pp + Vector2.from_angle(base + a * s) * 280.0
 			if lvl.find_path(e.position, pt).size() > 1 and lvl.has_line_of_sight(pt, pp):
 				e._goto(pt)
+				e.say("I'll finish him off in a moment!", 3.0)
 				e._flank_time = 8.0
 				e._tac = e.Tac.OPEN
 				_flank_cd = 10.0

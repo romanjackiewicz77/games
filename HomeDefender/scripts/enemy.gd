@@ -489,6 +489,8 @@ var _revealed := false
 func reveal(pos: Vector2) -> void:
 	if _sees or state == State.ATTACK or _t < SPAWN_SHIELD or _dead or _flee_time > 0.0:
 		return
+	if not _revealed:
+		say("I'll finish him off in a moment!", 3.0)
 	_revealed = true
 	_trail_on = false
 	_last_known = pos
@@ -504,7 +506,8 @@ func reveal(pos: Vector2) -> void:
 
 
 func unreveal() -> void:
-	if not _revealed:
+	_flank_time = 0.0
+	if not _revealed and not (state == State.ALERT and not _sees and _t >= SPAWN_SHIELD):
 		return
 	_revealed = false
 	if not _sees and state == State.ALERT:

@@ -42,6 +42,9 @@ var guard_of: Node2D
 
 
 var drone_down := 0.0
+var _drone_vel := Vector2.ZERO
+var _drone_path := PackedVector2Array()
+var _drone_path_i := 0
 var _shot_pos := Vector2.ZERO
 
 
@@ -63,6 +66,9 @@ func _drone_step(delta: float) -> void:
 		drone_pos = position
 		if drone_down <= 0.0:
 			_drone_target = _shot_pos
+			_drone_path = PackedVector2Array()
+			_drone_path_i = 0
+			_drone_vel = Vector2.ZERO
 			drone_dir = (_shot_pos - position).angle()
 			say("Drone launched!", 2.0)
 		return
@@ -70,16 +76,31 @@ func _drone_step(delta: float) -> void:
 		drone_pos = position
 		_drone_target = position
 	_drone_cd = maxf(_drone_cd - delta, 0.0)
-	if drone_pos.distance_to(_drone_target) < 30.0:
-		for _i in 20:
-			var t := position + Vector2.from_angle(randf() * TAU) * randf_range(250.0, 900.0)
-			if not lvl.is_blocked(floori(t.x / lvl.TILE), floori(t.y / lvl.TILE)):
+	if _drone_path_i >= _drone_path.size():
+		var cand: Array[Vector2] = []
+		if _drone_target != Vector2.ZERO and drone_pos.distance_to(_drone_target) > 60.0:
+			cand.append(_drone_target)
+		for _i in 12:
+			cand.append(drone_pos + Vector2.from_angle(randf() * TAU) * randf_range(250.0, 900.0))
+		for t in cand:
+			var p: PackedVector2Array = lvl.find_path(drone_pos, t)
+			if p.size() > 1:
+				_drone_path = p
+				_drone_path_i = 1
 				_drone_target = t
 				break
-		_drone_cd = maxf(_drone_cd, 0.0)
-	var to := _drone_target - drone_pos
-	drone_dir = rotate_toward(drone_dir, to.angle(), 4.0 * delta)
-	drone_pos += Vector2.from_angle(drone_dir) * DRONE_SPEED * delta
+		if _drone_path_i >= _drone_path.size():
+			_drone_target = Vector2.ZERO
+	var want := Vector2.ZERO
+	if _drone_path_i < _drone_path.size():
+		var wp := _drone_path[_drone_path_i]
+		if drone_pos.distance_to(wp) < 40.0:
+			_drone_path_i += 1
+		want = (wp - drone_pos).normalized() * DRONE_SPEED
+	_drone_vel = _drone_vel.move_toward(want, 220.0 * delta)
+	drone_pos = lvl.resolve_circle(drone_pos + _drone_vel * delta, 8.0)
+	if _drone_vel.length() > 20.0:
+		drone_dir = rotate_toward(drone_dir, _drone_vel.angle(), 5.0 * delta)
 	if _drone_cd > 0.0 or player.dead or _t < SPAWN_SHIELD:
 		return
 	var pd := player.position - drone_pos

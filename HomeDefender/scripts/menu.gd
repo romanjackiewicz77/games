@@ -254,7 +254,7 @@ func _ready() -> void:
 	root.add_child(_eq)
 	_eq_levels.resize(EQ_BARS)
 	box.add_child(_label("W/S or arrows - move    Enter / Space - select    Esc - back", 13, Color(0.45, 0.45, 0.45)))
-	var credit := _label("Games from Nowhere Studio | Roman Jackiewicz came up with the idea.", 10, Color(0.8, 0.0, 0.0))
+	var credit := _label("Games from Nowhere Studio", 10, Color(0.8, 0.0, 0.0))
 	credit.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	credit.offset_left = -900.0

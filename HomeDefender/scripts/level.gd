@@ -873,6 +873,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event.keycode == KEY_F5:
 		player.shield_hits += 2 if player.shield_taken else 3
 		player.shield_taken = true
+	elif event.keycode == KEY_F7:
+		for e in get_tree().get_nodes_in_group("enemies"):
+			e.queue_free()
+		wave = 5
+		_spawn_enemies(START_ENEMIES + 2 * (wave - 1), wave)
 	elif event.keycode == KEY_F1:
 		show_grid = not show_grid
 		queue_redraw()

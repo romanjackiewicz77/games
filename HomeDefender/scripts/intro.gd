@@ -89,6 +89,8 @@ func _ready() -> void:
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color(0.35, 0.35, 0.35))
 	_slide.add_child(hint)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await get_tree().create_timer(2.0, true, false, true).timeout
 	if not _done:
 		_show(0)

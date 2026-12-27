@@ -32,6 +32,7 @@ const KINDS := [
 ]
 
 const ShellScript := preload("res://scripts/shell.gd")
+const HEAVY_GUN := preload("res://items/heavy_gun.png")
 const HEAVY_RANGE := 1000.0
 const HEAVY_HALF_FOV := deg_to_rad(32.5)
 const HEAVY_DEPLOY := 15.0
@@ -1554,6 +1555,12 @@ func _draw_heavy_fov() -> void:
 		pts.append(dv * lvl.ray_dist(position, dv, HEAVY_RANGE))
 	var col := Color(1.0, 0.3, 0.1, 0.14) if _hv_phase == 2 else Color(1.0, 0.8, 0.2, 0.06)
 	draw_colored_polygon(pts, col)
+	if _hv_phase >= 1:
+		var k := 1.0 if _hv_phase == 2 else 1.0 - _hv_timer / HEAVY_DEPLOY
+		var sz := 56.0 * maxf(k, 0.2)
+		draw_set_transform(Vector2.from_angle(facing) * (RADIUS + 22.0), facing, Vector2.ONE)
+		draw_texture_rect(HEAVY_GUN, Rect2(-sz * 0.5, -sz * 0.5, sz, sz), false, Color(1, 1, 1, 0.4 + 0.6 * k))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _hv_phase == 1:
 		var f := ThemeDB.fallback_font
 		draw_string(f, Vector2(-8.0, -RADIUS - 14.0), str(ceili(_hv_timer)), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.9, 0.5, 0.1))

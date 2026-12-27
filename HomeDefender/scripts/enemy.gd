@@ -1470,8 +1470,11 @@ func _heavy_sees() -> bool:
 	if not lvl.has_line_of_sight(position, p.position):
 		return false
 	for s in get_tree().get_nodes_in_group("smoke"):
-		if s.blocks(position, p.position) and randf() > s.sight_factor:
-			return false
+		if s.blocks(position, p.position):
+			rng *= s.sight_factor
+			break
+	if d > rng:
+		return false
 	return true
 
 

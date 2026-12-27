@@ -349,7 +349,7 @@ func shoot() -> void:
 			level.event_time = 2.5
 
 
-func take_hit(from_dir := Vector2.ZERO) -> void:
+func take_hit(from_dir := Vector2.ZERO, damage := HIT_DAMAGE) -> void:
 	if dead:
 		return
 	if shield_hits > 0 and hp > 0.0:
@@ -361,7 +361,7 @@ func take_hit(from_dir := Vector2.ZERO) -> void:
 	hit_time = 0.9
 	Sfx.play("hurt")
 	get_parent().shake(12.0)
-	hp = maxf(hp - max_hp * HIT_DAMAGE, 0.0)
+	hp = maxf(hp - max_hp * damage, 0.0)
 	if hp <= 0.0:
 		_die()
 const RING_INTERVAL := 0.4

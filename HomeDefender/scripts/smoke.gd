@@ -6,6 +6,7 @@ const FADE := 1.5
 const SIGHT_FACTOR := 0.2  # zasięg widzenia przez dym: -80%
 
 var life := LIFETIME
+var puff := 1.0
 var sight_factor := SIGHT_FACTOR
 
 var radius := 112.0
@@ -24,7 +25,7 @@ func _ready() -> void:
 	for i in 28:
 		_puffs.append({
 			"p": Vector2.from_angle(randf() * TAU) * radius / s * sqrt(randf()),
-			"r": randf_range(22.0, 46.0),
+			"r": randf_range(22.0, 46.0) * puff,
 			"ph": randf() * TAU,
 			"sp": randf_range(0.6, 1.6),
 			"g": randf_range(0.45, 0.7),

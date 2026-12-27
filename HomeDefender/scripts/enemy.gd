@@ -27,8 +27,25 @@ const KINDS := [
 	{"name": "Shotgunner", "color": Color(0.85, 0.15, 0.15), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.0, "spread": 14.0, "fov_search": 70.0, "fov_shoot": 60.0, "xp": 50, "pellets": 6},
 	{"name": "Hunter", "color": Color(0.1, 0.45, 0.3), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.6, "spread": 0.4, "fov_search": 40.0, "fov_shoot": 30.0, "xp": 70, "sight": 1400.0},
 	{"name": "Thermal", "color": Color(0.2, 0.75, 0.95), "dodge": 0.1, "forget": 0.0, "slow": 0.0, "cover": 0.7, "spread": 8.0, "fov_search": 70.0, "fov_shoot": 35.0, "xp": 55, "thermal": true},
-	{"name": "Observer", "color": Color(0.9, 0.9, 0.9), "dodge": 0.0, "forget": 1.0, "slow": 0.0, "cover": 0.0, "spread": 30.0, "fov_search": 0.0, "fov_shoot": 0.0, "xp": 45}
+	{"name": "Observer", "color": Color(0.9, 0.9, 0.9), "dodge": 0.0, "forget": 1.0, "slow": 0.0, "cover": 0.0, "spread": 30.0, "fov_search": 0.0, "fov_shoot": 0.0, "xp": 45},
+	{"name": "Heavy", "color": Color(0.3, 0.33, 0.22), "dodge": 0.0, "forget": 0.0, "slow": 0.0, "cover": 0.0, "spread": 0.0, "fov_search": 65.0, "fov_shoot": 65.0, "xp": 90, "hp": 3}
 ]
+
+const ShellScript := preload("res://scripts/shell.gd")
+const HEAVY_RANGE := 1000.0
+const HEAVY_HALF_FOV := deg_to_rad(32.5)
+const HEAVY_DEPLOY := 15.0
+const HEAVY_SPEED := 110.0
+var _hv_phase := 0  # 0 marsz, 1 rozkładanie, 2 stanowisko
+var _hv_spot := Vector2.ZERO
+var _hv_base := 0.0
+var _hv_timer := 0.0
+var _hv_sweep := 0.0
+var _hv_target := false
+var _hv_lost := 0.0
+var _hv_burst := 0
+var _hv_cd := 0.0
+var _hv_init := false
 
 const DRONE_SPEED := 170.0
 const DRONE_ICON := preload("res://items/drone.png")
@@ -819,6 +836,9 @@ func _physics_process(delta: float) -> void:
 			say(get_parent().director.REPLIES.pick_random(), 3.0)
 	if kind == 7:
 		_drone_step(delta)
+	if kind == 8:
+		_heavy_step(delta)
+		return
 	_sees = _can_see_player()
 	_icon_time = 0.0 if _sees else maxf(_icon_time - delta, 0.0)
 	if _t >= SPAWN_SHIELD:
@@ -1400,6 +1420,143 @@ func _pick_patrol() -> void:
 	_path_i = 0
 
 
+## Ciężkozbrojny: szuka miejsca z najdłuższym widokiem, rozkłada karabin (15 s), strzela
+## seriami granatów co 0,25 s. Na stanowisku widzi 1000 px w stożku 65°, bardzo czuły na ruch.
+func _heavy_pick_spot() -> void:
+	var lvl := get_parent()
+	var best: Array = []
+	for _i in 70:
+		var p: Vector2 = lvl._random_floor_pos()
+		var mx := 0.0
+		var sum := 0.0
+		var ang := 0.0
+		for k in 16:
+			var a := TAU * float(k) / 16.0
+			var d: float = lvl.ray_dist(p, Vector2.from_angle(a), HEAVY_RANGE)
+			sum += d
+			if d > mx:
+				mx = d
+				ang = a
+		best.append({"p": p, "s": mx + 0.5 * sum / 16.0, "a": ang})
+	best.sort_custom(func(x, y): return x["s"] > y["s"])
+	for i in mini(8, best.size()):
+		var path: PackedVector2Array = lvl.find_path(position, best[i]["p"])
+		if path.size() > 1:
+			_hv_spot = best[i]["p"]
+			_hv_base = best[i]["a"]
+			_path = path
+			_path_i = 1
+			return
+	_hv_spot = position
+	_hv_base = facing
+	_path = PackedVector2Array()
+
+
+func _heavy_sees() -> bool:
+	var p: Node2D = player
+	if p.dead:
+		return false
+	var d := position.distance_to(p.position)
+	var moving: bool = p.noise_radius > 0.0
+	var rng: float = HEAVY_RANGE if moving else HEAVY_RANGE * float(p.visibility)
+	if d > rng:
+		return false
+	if absf(angle_difference(facing, (p.position - position).angle())) > HEAVY_HALF_FOV:
+		return false
+	var lvl := get_parent()
+	if not lvl.has_line_of_sight(position, p.position):
+		return false
+	for s in get_tree().get_nodes_in_group("smoke"):
+		if s.blocks(position, p.position) and randf() > s.sight_factor:
+			return false
+	return true
+
+
+func _heavy_step(delta: float) -> void:
+	if not _hv_init:
+		_hv_init = true
+		facing = randf() * TAU
+		_heavy_pick_spot()
+	_sees = false
+	if _hv_phase == 0:
+		_hv_target = false
+		if _heavy_sees():
+			_hv_phase = 1
+			_hv_timer = HEAVY_DEPLOY
+			_hv_base = facing
+			say("Contact! Deploying!", 2.0)
+		elif _path_i >= _path.size():
+			_hv_phase = 1
+			_hv_timer = HEAVY_DEPLOY
+		else:
+			var tgt := _path[_path_i]
+			var to := tgt - position
+			if to.length() < 8.0:
+				_path_i += 1
+			else:
+				facing = lerp_angle(facing, to.angle(), minf(delta * 6.0, 1.0))
+				position += to.normalized() * HEAVY_SPEED * delta
+				position = get_parent().resolve_circle(position, RADIUS)
+	elif _hv_phase == 1:
+		_hv_timer -= delta
+		facing = lerp_angle(facing, _hv_base, minf(delta * 2.0, 1.0))
+		if _hv_timer <= 0.0:
+			_hv_phase = 2
+			say("Gun ready.", 2.0)
+	else:
+		_hv_deployed(delta)
+	queue_redraw()
+
+
+func _hv_deployed(delta: float) -> void:
+	_hv_cd = maxf(_hv_cd - delta, 0.0)
+	var seen := _heavy_sees()
+	if seen:
+		_hv_target = true
+		_hv_lost = 0.0
+		_sees = true
+		var want := (player.position - position).angle()
+		facing = rotate_toward(facing, want, 3.0 * delta)
+	elif _hv_target:
+		_hv_lost += delta
+		if _hv_lost > 2.0:
+			_hv_target = false
+			_hv_burst = 0
+	if not _hv_target:
+		_hv_sweep += delta * 0.6
+		facing = lerp_angle(facing, _hv_base + sin(_hv_sweep) * 0.9, minf(delta * 3.0, 1.0))
+		return
+	if _hv_cd > 0.0:
+		return
+	if _hv_burst >= 6:
+		_hv_burst = 0
+		_hv_cd = 1.5
+		return
+	if seen and absf(angle_difference(facing, (player.position - position).angle())) < 0.12:
+		_hv_burst += 1
+		_hv_cd = 0.25
+		var sh := Node2D.new()
+		sh.set_script(ShellScript)
+		sh.position = position + Vector2.from_angle(facing) * (RADIUS + 10.0)
+		sh.direction = Vector2.from_angle(facing)
+		get_parent().add_child(sh)
+		Sfx.play_at("enemy_shot", position)
+
+
+func _draw_heavy_fov() -> void:
+	var pts := PackedVector2Array([Vector2.ZERO])
+	var lvl := get_parent()
+	for i in 17:
+		var a := facing - HEAVY_HALF_FOV + 2.0 * HEAVY_HALF_FOV * float(i) / 16.0
+		var dv := Vector2.from_angle(a)
+		pts.append(dv * lvl.ray_dist(position, dv, HEAVY_RANGE))
+	var col := Color(1.0, 0.3, 0.1, 0.14) if _hv_phase == 2 else Color(1.0, 0.8, 0.2, 0.06)
+	draw_colored_polygon(pts, col)
+	if _hv_phase == 1:
+		var f := ThemeDB.fallback_font
+		draw_string(f, Vector2(-8.0, -RADIUS - 14.0), str(ceili(_hv_timer)), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.9, 0.5, 0.1))
+
+
 func _draw_drone() -> void:
 	if drone_down > 0.0:
 		var f := ThemeDB.fallback_font
@@ -1429,6 +1586,8 @@ func _draw_drone() -> void:
 func _draw() -> void:
 	if kind == 7:
 		_draw_drone()
+	elif kind == 8:
+		_draw_heavy_fov()
 	else:
 		_draw_fov()
 	if KINDS[kind].has("thermal"):

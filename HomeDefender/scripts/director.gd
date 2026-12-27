@@ -121,7 +121,7 @@ func _track_rooms(all: Array, lvl: Node) -> void:
 		var r: int = lvl.room_of(e.position)
 		if r < 0:
 			continue
-		if _rooms_ready and not vigilant and _attackers.is_empty() and e.kind >= 1 and e.kind != 7 \
+		if _rooms_ready and not vigilant and _attackers.is_empty() and e.kind >= 1 and e.kind < 7 \
 				and e.role != e.Role.SCOUT and _clock - visited.get(r, -1e9) > VIGIL_NEW_AFTER:
 			e.start_vigil(lvl.best_view_spot(r, e.SIGHT_RANGE))
 			vigilant = true
@@ -166,7 +166,7 @@ func _update_groups(all: Array) -> void:
 	for gi in g:
 		var best = null
 		for e in sorted:
-			if e.group == gi and e.kind != 7 and (best == null or mini(e.kind, 2) > mini(best.kind, 2)):
+			if e.group == gi and e.kind != 7 and e.kind != 8 and (best == null or mini(e.kind, 2) > mini(best.kind, 2)):
 				best = e
 		if best != null:
 			group_leaders.append(best)
@@ -418,7 +418,7 @@ func _assign_escorts(all: Array) -> void:
 			continue
 		var best = null
 		for e in all:
-			if e.kind == 7 or e.role == e.Role.LEADER or is_instance_valid(e.guard_of):
+			if e.kind == 7 or e.kind == 8 or e.role == e.Role.LEADER or is_instance_valid(e.guard_of):
 				continue
 			if best == null or e.position.distance_to(o.position) < best.position.distance_to(o.position):
 				best = e
@@ -430,7 +430,7 @@ func _assign_escorts(all: Array) -> void:
 ## Dron znalazł gracza: informowani przeciwnicy zachodzą go z różnych stron (zasadzka).
 func ambush(pos: Vector2, src: Node) -> void:
 	var lvl: Node = src.get_parent()
-	var who := get_tree().get_nodes_in_group("enemies").filter(func(e): return e != src and e.kind != 7 \
+	var who := get_tree().get_nodes_in_group("enemies").filter(func(e): return e != src and e.kind < 7 \
 			and not e._dead and e.state != e.State.ATTACK and e._flee_time <= 0.0)
 	if who.is_empty():
 		return

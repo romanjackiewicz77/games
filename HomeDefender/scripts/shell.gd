@@ -93,8 +93,8 @@ func _explode(direct: bool) -> void:
 	var cloud := Node2D.new()
 	cloud.set_script(SmokeScript)
 	cloud.life = 2.0
-	cloud.radius = 40.0
-	cloud.puff = 0.6
+	cloud.radius = 80.0
+	cloud.puff = 1.2
 	cloud.sight_factor = 0.3
 	cloud.position = position
 	lvl.add_child(cloud)

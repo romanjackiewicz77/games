@@ -429,6 +429,8 @@ func hit(dir: Vector2) -> void:
 
 
 func react_shot(pos: Vector2, dir: Vector2, silenced: bool) -> void:
+	if kind == 8:
+		return
 	_try_dodge(pos, dir)
 	if silenced:
 		return
@@ -491,7 +493,7 @@ func _suppress_step(delta: float) -> void:
 
 ## Dbanie o własne życie zależne od typu (0 = lekkomyślny, 1 = bardzo ostrożny).
 ## Wybuch granatu, zauważenie gracza i śmierć kolegi na oczach wzmagają ostrożność na kilka sekund.
-const CAUTION := [0.15, 0.5, 0.85, 0.4, 0.1, 0.9, 0.6, 0.5]
+const CAUTION := [0.15, 0.5, 0.85, 0.4, 0.1, 0.9, 0.6, 0.5, 0.0]
 const FEAR_TIME := 8.0
 var _fear := 0.0
 var _wary_cd := 0.0
@@ -548,7 +550,7 @@ func unreveal() -> void:
 
 
 func _hear(pos: Vector2) -> void:
-	if _sees or state == State.ATTACK:
+	if kind == 8 or _sees or state == State.ATTACK:
 		return
 	_icon_time = ICON_TIME
 	_trail_on = false

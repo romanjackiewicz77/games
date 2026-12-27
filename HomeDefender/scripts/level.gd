@@ -885,6 +885,14 @@ func _spawn_enemies(count: int, wave := 1, extra := false) -> void:
 		e.player = player
 		e.killed.connect(func(xp):
 			player.xp += xp
+			if e.kind == 8:
+				_spawn_pickup(["grenade", "smoke", "medkit"].pick_random(), e.position, true)
+				if randf() < 0.5 and is_unlocked("shield"):
+					_spawn_pickup("shield", e.position, true)
+				if randf() < 0.5 and boots_unlocked():
+					_spawn_pickup("boots", e.position, true)
+				Sfx.play_at("coin_drop", e.position)
+				return
 			var a0 := randf() * TAU
 			_spawn_pickup(_drop_type(e), e.position, true, a0)
 			if e.gun() == 1:

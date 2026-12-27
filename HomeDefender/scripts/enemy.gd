@@ -1558,7 +1558,7 @@ func _draw_heavy_fov() -> void:
 	if _hv_phase >= 1:
 		var k := 1.0 if _hv_phase == 2 else 1.0 - _hv_timer / HEAVY_DEPLOY
 		var sz := 22.0 * maxf(k, 0.2)
-		draw_set_transform(Vector2.from_angle(facing) * (RADIUS + 14.0), facing + deg_to_rad(60.0), Vector2.ONE)
+		draw_set_transform(Vector2.from_angle(facing) * (RADIUS + 14.0 + 16.0 * k), facing + deg_to_rad(50.0), Vector2.ONE)
 		draw_texture_rect(HEAVY_GUN, Rect2(-sz * 0.5, -sz * 0.5, sz, sz), false, Color(1, 1, 1, 0.4 + 0.6 * k))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _hv_phase == 1:
